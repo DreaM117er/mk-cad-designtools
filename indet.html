@@ -1,0 +1,3761 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>客製化鍵盤側視圖機構模擬計算器 | Light03 ME Simulator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Smooth custom scrollbars for dark engineering workstation */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    /* CAD viewport & 1D Type-C drag handle */
+    #cad-svg {
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .usbc-1d-handle {
+      cursor: ew-resize;
+      touch-action: none;
+    }
+    .usbc-1d-handle:hover .usbc-hover-ring {
+      opacity: 1;
+    }
+    .usbc-1d-handle.is-dragging {
+      cursor: grabbing;
+    }
+    .usbc-1d-handle.is-dragging .usbc-hover-ring {
+      opacity: 1;
+      stroke: #38bdf8;
+    }
+
+    /* Collapsible accordion body using clean display toggle (never clips) */
+    .accordion-body.is-collapsed {
+      display: none;
+    }
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+    }
+    .accordion-btn[aria-expanded="false"] .accordion-chevron {
+      transform: rotate(-90deg);
+    }
+
+    /* Prevent mobile auto-zoom on number inputs (16px on mobile, compact 12px on desktop) */
+    input[type="number"] {
+      font-size: 16px;
+    }
+    @media (min-width: 640px) {
+      input[type="number"] {
+        font-size: 12px;
+      }
+    }
+
+    /* Larger touch thumb for range sliders on mobile */
+    input[type="range"] {
+      height: 6px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 18px;
+      height: 18px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30">
+
+  <!-- Top Navigation Bar & Quick Presets -->
+  <header class="border-b border-slate-800 bg-slate-900/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-[1780px] mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400 font-mono font-bold text-xs tracking-wider shrink-0">
+          CAD
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-slate-100 leading-tight">
+            客製化鍵盤側視圖機構模擬計算器
+          </h1>
+          <p class="text-[11px] text-slate-400 hidden sm:block">
+            規格書級熱插拔座與偏移 · 逐排獨立 1u 軸距 · 獨立小板 / 主 PCB 直裝 · 桌機原生捲動 &amp; 手機釘選
+          </p>
+        </div>
+      </div>
+
+      <!-- 4 Quick Presets -->
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button id="btn-preset-choc" type="button"
+          class="px-2.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition active:scale-95">
+          安全預設 (Choc v1 3.5°)
+        </button>
+        <button id="btn-preset-thin" type="button"
+          class="px-2.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sky-300 transition active:scale-95">
+          極限前高 (4.8°)
+        </button>
+        <button id="btn-preset-mx" type="button"
+          class="px-2.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 transition active:scale-95">
+          MX Cherry 範例 (5.0°)
+        </button>
+        <button id="btn-preset-mainpcb" type="button"
+          class="px-2.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition active:scale-95">
+          主 PCB 直裝範例
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace: Native Desktop Scroll + Right Sticky CAD + Mobile Top Viewport -->
+  <main class="flex-1 max-w-[1780px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left Parameter Control Sidebar (Mobile: order-2, Desktop: order-1) -->
+    <aside class="order-2 lg:order-1 lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+
+      <!-- Precision Info & Expand/Collapse All Bar -->
+      <div class="rounded-xl bg-slate-900 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-slate-400">
+          <span>輸入精度</span>
+          <span class="px-1.5 py-0.5 rounded bg-slate-800 font-mono text-[11px] text-sky-400">0.001</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-expand-all" type="button"
+            class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 transition">
+            全部展開
+          </button>
+          <button id="btn-collapse-all" type="button"
+            class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-300 transition">
+            全部收合
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================================================================
+           PANEL 1: Type-C Module (Independent Daughterboard / Main PCB Direct)
+           ================================================================== -->
+      <section class="rounded-xl bg-slate-900 border border-cyan-500/35 overflow-hidden">
+        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-cyan-950/35 border-b border-slate-800 flex items-center justify-between text-left"
+          aria-expanded="true" data-target="acc-body-1">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300">1. Type-C 模組設定</span>
+            <span id="badge-panel1-dim" class="text-[10px] font-mono text-cyan-400/90">8.94×3.39</span>
+          </div>
+          <svg class="accordion-chevron w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="acc-body-1" class="accordion-body p-3 space-y-3">
+          <!-- Master Toggle: Enable / Disable Type-C Module Simulation -->
+          <div class="rounded-lg bg-slate-950/90 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-xs font-semibold text-slate-200">啟用 Type-C 模組模擬</span>
+              <span class="block text-[10px] text-slate-500">關閉時隱藏小板/母座並排除相關干涉</span>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer shrink-0">
+              <input id="chk-typec-enabled" type="checkbox" checked class="sr-only peer" />
+              <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-cyan-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+            </label>
+          </div>
+
+          <div id="msg-typec-disabled" class="hidden rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2 text-[11px] text-slate-400 leading-relaxed">
+            Type-C 小板／母座模擬已關閉。目前僅檢核主 PCB、熱插拔座、軸體與外殼機構。
+          </div>
+
+          <!-- All Type-C Controls Wrapper -->
+          <div id="wrap-typec-all" class="space-y-3">
+            <!-- Mount Target: Daughterboard vs Main PCB Direct -->
+            <div>
+              <span class="block text-xs text-slate-300 font-medium mb-1.5">Type-C 安裝方式</span>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+                <button id="btn-typec-db" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                  獨立小板
+                </button>
+                <button id="btn-typec-main" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                  主 PCB 直裝
+                </button>
+              </div>
+            </div>
+
+            <!-- Type-C Orientation: Side (8.94x3.39) vs North-Facing (7.40x3.39) -->
+            <div>
+              <span class="block text-xs text-slate-300 font-medium mb-1.5">Type-C 剖面朝向</span>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+                <button id="btn-usbc-dir-side" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                  側向 (8.94×3.39)
+                </button>
+                <button id="btn-usbc-dir-north" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                  朝北向 (7.40×3.39)
+                </button>
+              </div>
+              <p id="usbc-dir-desc" class="text-[11px] text-slate-500 mt-1 leading-snug"></p>
+            </div>
+
+            <!-- Type-C Package: Standard SMT vs Mid-Mount (沉板 C 口) -->
+            <div class="space-y-2">
+              <div>
+                <span class="block text-xs text-slate-300 font-medium mb-1.5">C 口封裝類型</span>
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+                  <button id="btn-usbc-type-smt" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    標準貼片 (SMT)
+                  </button>
+                  <button id="btn-usbc-type-midmount" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    沉板 C 口 (Mid)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mid-Mount Sink Depth Controls -->
+              <div id="wrap-midmount-controls" class="hidden rounded-lg bg-indigo-950/25 border border-indigo-500/35 p-2.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label for="inp-usbc_sink" class="text-xs text-indigo-200 leading-tight flex-1">
+                    沉板下沉深度
+                    <span class="block text-[10px] font-mono text-indigo-400/80">吃進板厚減少 Z 凸出</span>
+                  </label>
+                  <div class="relative flex items-center w-28 shrink-0">
+                    <input id="inp-usbc_sink" type="number" step="0.001" value="1.600"
+                      class="w-full rounded-lg bg-slate-950 border border-indigo-500/40 focus:border-indigo-400 px-2 py-1 pr-7 text-right font-mono text-indigo-200 outline-none" />
+                    <span class="absolute right-2 text-[10px] font-mono text-indigo-400">mm</span>
+                  </div>
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <button id="btn-sink-08" type="button" class="sink-chip px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">
+                    沉板 0.80
+                  </button>
+                  <button id="btn-sink-flush" type="button" class="sink-chip px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">
+                    齊平板厚
+                  </button>
+                  <button id="btn-sink-center" type="button" class="sink-chip px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">
+                    置中對稱
+                  </button>
+                </div>
+                <div id="badge-midmount-protrusion" class="text-[10px] font-mono text-indigo-300/90">
+                  沉板凸出：--
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-controls: Independent Daughterboard -->
+            <div id="wrap-db-controls" class="space-y-3">
+              <div class="rounded-lg bg-slate-950/90 border border-slate-800 px-3 py-1.5 flex items-center justify-between text-xs">
+                <span class="text-slate-400">小板 PCB 厚度</span>
+                <span id="badge-db-pcb-sync" class="font-mono font-semibold text-emerald-400">跟隨主 PCB 1.60 mm</span>
+              </div>
+
+              <!-- DB Install Angle -->
+              <div>
+                <span class="block text-xs text-slate-300 font-medium mb-1.5">小板安裝傾角</span>
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+                  <button id="btn-mode-floor" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    平行底板
+                  </button>
+                  <button id="btn-mode-pcb" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    平行主 PCB
+                  </button>
+                </div>
+                <p id="mode-desc" class="text-[11px] text-slate-500 mt-1 leading-snug"></p>
+              </div>
+
+              <!-- DB Receptacle Orientation -->
+              <div>
+                <span class="block text-xs text-slate-300 font-medium mb-1.5">小板母座朝向</span>
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+                  <button id="btn-orient-bottom" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    面朝底部
+                  </button>
+                  <button id="btn-orient-top" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    面朝主 PCB
+                  </button>
+                </div>
+              </div>
+
+              <!-- DB Width -->
+              <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800/80">
+                <label for="inp-d_db" class="text-xs text-slate-300 leading-tight flex-1">
+                  小板 PCB 側視寬度
+                  <span id="lbl-db-min-w" class="block text-[10px] font-mono text-slate-500">最小 ≥ 8.940 mm</span>
+                </label>
+                <div class="relative flex items-center w-28 shrink-0">
+                  <input id="inp-d_db" type="number" step="0.001" value="18.000"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-400 px-2 py-1.5 pr-7 text-right font-mono text-slate-100 outline-none" />
+                  <span class="absolute right-2 text-[10px] font-mono text-slate-500">mm</span>
+                </div>
+              </div>
+
+              <!-- DB Vertical Gap -->
+              <div class="flex items-center justify-between gap-2">
+                <label id="lbl-db-vgap" for="inp-db_vgap" class="text-xs text-slate-300 leading-tight flex-1">
+                  距底板內面墊高間隙
+                </label>
+                <div class="relative flex items-center w-28 shrink-0">
+                  <input id="inp-db_vgap" type="number" step="0.001" value="0.000"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-400 px-2 py-1.5 pr-7 text-right font-mono text-slate-100 outline-none" />
+                  <span class="absolute right-2 text-[10px] font-mono text-slate-500">mm</span>
+                </div>
+              </div>
+
+              <!-- DB Horizontal Position inside Bottom Space -->
+              <div class="pt-1 border-t border-slate-800/80">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <label for="inp-db_pos" class="text-xs text-slate-300">小板距後壁內側距離</label>
+                  <div class="relative flex items-center w-28 shrink-0">
+                    <input id="inp-db_pos" type="number" step="0.001" value="1.000"
+                      class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-cyan-400 px-2 py-1 pr-7 text-right font-mono text-slate-100 outline-none" />
+                    <span class="absolute right-2 text-[10px] font-mono text-slate-500">mm</span>
+                  </div>
+                </div>
+                <input id="rng-db_pos" type="range" min="0" max="70" step="0.05" value="1"
+                  class="w-full accent-slate-400 cursor-pointer bg-slate-800 rounded-lg" />
+                <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+                  <span>後壁 0.00</span>
+                  <span id="lbl-db-pos-max">上限 --</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Sub-controls: Main PCB Direct Mount -->
+            <div id="wrap-main-controls" class="space-y-3 hidden">
+              <div>
+                <span class="block text-xs text-slate-300 font-medium mb-1.5">主 PCB 直裝面</span>
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+                  <button id="btn-main-bottom" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    主 PCB 底面
+                  </button>
+                  <button id="btn-main-top" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+                    主 PCB 頂面
+                  </button>
+                </div>
+                <p id="main-side-desc" class="text-[11px] text-slate-500 mt-1 leading-snug"></p>
+              </div>
+            </div>
+
+            <!-- Shared 1D Type-C Translation Slider (works for both DB & Main PCB Direct) -->
+            <div class="rounded-lg bg-cyan-950/20 p-2.5 border border-cyan-500/25">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label id="lbl-usbc-slide" for="inp-usbc_offset" class="text-xs text-cyan-200 font-medium">
+                  母座於小板 1D 平移
+                </label>
+                <div class="relative flex items-center w-28 shrink-0">
+                  <input id="inp-usbc_offset" type="number" step="0.001" value="4.530"
+                    class="w-full rounded-lg bg-slate-950 border border-cyan-500/40 focus:border-cyan-400 px-2 py-1 pr-7 text-right font-mono text-cyan-200 outline-none" />
+                  <span class="absolute right-2 text-[10px] font-mono text-cyan-500">mm</span>
+                </div>
+              </div>
+              <input id="rng-usbc_offset" type="range" min="0" max="9.06" step="0.01" value="4.53"
+                class="w-full accent-cyan-400 cursor-pointer bg-slate-800 rounded-lg" />
+              <div class="flex justify-between text-[10px] font-mono text-cyan-400/80 mt-0.5">
+                <span id="lbl-usbc-min">0.00 (後緣)</span>
+                <span id="lbl-usbc-max">上限 9.06 (前緣)</span>
+              </div>
+              <div id="badge-usbc-north-status" class="hidden mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border"></div>
+              <p class="text-[10px] text-slate-400 mt-1">
+                可直接在剖面圖點擊並左右拖動 Type-C 母座進行 1D 平移
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PANEL 2: Tilt, Case Walls & Auto-Calculated PCB Size Summary + Modal Trigger
+           ================================================================== -->
+      <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+          aria-expanded="true" data-target="acc-body-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">2. 傾角、外殼與 PCB 縱深</span>
+          </div>
+          <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="acc-body-2" class="accordion-body p-3 space-y-2.5">
+          <!-- Tilt & Bottom & Walls -->
+          <div id="group-case" class="space-y-2.5"></div>
+
+          <!-- Clean Auto-Calculated PCB Dimension Status Card + Modal Button -->
+          <div class="pt-2.5 border-t border-slate-800/90 space-y-2">
+            <div class="rounded-xl bg-slate-950/90 border border-sky-500/30 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-sky-300">PCB 尺寸與前後壁距摘要</span>
+                <span id="badge-pcb-mode" class="px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono text-emerald-300">
+                  自動聯動
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-500">PCB 縱深 L</span>
+                  <span id="sum-pcb-l" class="font-mono font-bold text-slate-100">-- mm</span>
+                </div>
+                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-500">外殼總長 (含前後壁)</span>
+                  <span id="sum-case-total" class="font-mono font-bold text-sky-300">-- mm</span>
+                </div>
+                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-500">後排距後壁內側</span>
+                  <span id="sum-rear-dist" class="font-mono font-semibold text-slate-200">-- mm</span>
+                </div>
+                <div class="rounded-lg bg-slate-900/90 border border-slate-800 px-2.5 py-1.5">
+                  <span class="block text-[10px] text-slate-500">前排距前壁內側</span>
+                  <span id="sum-front-dist" class="font-mono font-semibold text-slate-200">-- mm</span>
+                </div>
+              </div>
+
+              <button id="btn-open-pcb-modal" type="button"
+                class="w-full mt-1 px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-xs font-semibold text-sky-200 transition active:scale-[0.98] flex items-center justify-center gap-1.5">
+                <span>⚙️</span>
+                <span>PCB 尺寸與前後壁距細節調整</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PANEL 3: PCB, Plate, Tolerance Gap & Datasheet Hotswap Socket (4 Modes + LED Facing)
+           ================================================================== -->
+      <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+          aria-expanded="true" data-target="acc-body-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">3. PCB、定位板與熱插拔座</span>
+          </div>
+          <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="acc-body-3" class="accordion-body p-3 space-y-3">
+          <!-- Main PCB, Gap (+ Choc 1.2 / Choc 1.6 / GLP 1.2 / MX 3.5 Chips), Plate -->
+          <div id="group-pcb" class="space-y-2.5"></div>
+
+          <!-- Hotswap Socket Datasheet Selector (2x2 Grid: Choc, GLP 2.0, MX, Solder) -->
+          <div class="pt-2.5 border-t border-slate-800/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-amber-300">熱插拔座 / 焊接方式</span>
+              <span id="badge-hs-spec" class="text-[10px] font-mono text-slate-400">Kailh CPG135001S30</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+              <button id="btn-hs-choc" type="button" class="px-2 py-2 rounded-md text-[11px] font-semibold transition text-center">
+                Choc 軸座
+              </button>
+              <button id="btn-hs-glp2" type="button" class="px-2 py-2 rounded-md text-[11px] font-semibold transition text-center">
+                GLP 2.0 軸座
+              </button>
+              <button id="btn-hs-mx" type="button" class="px-2 py-2 rounded-md text-[11px] font-semibold transition text-center">
+                MX 軸座
+              </button>
+              <button id="btn-hs-solder" type="button" class="px-2 py-2 rounded-md text-[11px] font-semibold transition text-center">
+                直接焊接
+              </button>
+            </div>
+
+            <p id="hs-spec-note" class="text-[11px] text-slate-400 leading-snug bg-slate-950/70 border border-slate-800/80 rounded-lg px-2.5 py-1.5"></p>
+
+            <!-- LED Facing & Center Offset Controls (Hidden in Direct Solder mode) -->
+            <div id="wrap-led-facing" class="space-y-2 pt-1 border-t border-slate-800/70">
+              <div>
+                <span class="block text-xs text-slate-300 font-medium mb-1.5">軸體燈口朝向 (控制軸座偏移)</span>
+                <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+                  <button id="btn-led-rear" type="button" class="px-2 py-2 rounded-md text-[11px] font-semibold transition text-center">
+                    燈口朝後壁 (北向)
+                  </button>
+                  <button id="btn-led-front" type="button" class="px-2 py-2 rounded-md text-[11px] font-semibold transition text-center">
+                    燈口朝前壁 (南向)
+                  </button>
+                </div>
+              </div>
+              <div class="rounded-lg bg-slate-950/90 border border-cyan-500/25 px-2.5 py-1.5 flex items-center justify-between text-[11px]">
+                <span class="text-slate-400">軸座中心點平移</span>
+                <span id="badge-hs-offset" class="font-mono font-semibold text-cyan-300">往前壁 +1.354 mm</span>
+              </div>
+            </div>
+
+            <!-- Socket Protrusion Below PCB OR Direct Solder Pin Length -->
+            <div class="flex items-center justify-between gap-2">
+              <label for="inp-h_socket" class="text-xs text-slate-300 leading-tight flex-1">
+                <span id="lbl-hs-depth-text">PCB 下凸出深度</span>
+                <span id="sub-hs-depth" class="block text-[10px] font-mono text-slate-500">規格書預設 1.800 mm</span>
+              </label>
+              <div class="relative flex items-center w-28 shrink-0">
+                <input id="inp-h_socket" type="number" step="0.001" value="1.800"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 px-2 py-1.5 pr-7 text-right font-mono text-slate-100 outline-none" />
+                <span class="absolute right-2 text-[10px] font-mono text-slate-500">mm</span>
+              </div>
+            </div>
+
+            <!-- Socket Side-View Width + Quick Toggle Chips (Hidden in Direct Solder mode) -->
+            <div id="wrap-hs-width" class="space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <label for="inp-w_socket" class="text-xs text-slate-300 leading-tight flex-1">
+                  軸座側視寬度
+                  <span class="block text-[10px] font-mono text-slate-500">依擺放方向切換</span>
+                </label>
+                <div class="relative flex items-center w-28 shrink-0">
+                  <input id="inp-w_socket" type="number" step="0.001" value="6.850"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 px-2 py-1.5 pr-7 text-right font-mono text-slate-100 outline-none" />
+                  <span class="absolute right-2 text-[10px] font-mono text-slate-500">mm</span>
+                </div>
+              </div>
+              <div id="hs-width-chips" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- Effective Bottom Protrusion Indicator -->
+            <div class="rounded-lg bg-slate-950/90 border border-slate-800 px-2.5 py-1.5 flex items-center justify-between gap-2 text-[11px]">
+              <span id="lbl-eff-socket" class="text-slate-400 shrink-0">實際底部凸出</span>
+              <span id="badge-eff-socket" class="font-mono font-semibold text-amber-300 text-right">1.80 mm</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PANEL 4: Switch Profile (6 Specs), Locked 14mm, Global & Per-Row 1u Pitch, Units & Caps
+           ================================================================== -->
+      <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+          aria-expanded="true" data-target="acc-body-4">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">4. 軸體、1u 軸距與鍵帽</span>
+          </div>
+          <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="acc-body-4" class="accordion-body p-3 space-y-3">
+          <!-- 6 Datasheet Switch Profiles -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-medium text-slate-300">軸體規格分類 (規格書校準)</span>
+              <span id="badge-sw-total" class="px-1.5 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 font-mono text-[10px] text-amber-300">
+                PCB上總高 8.00 mm
+              </span>
+            </div>
+            <div id="switch-profile-grid" class="grid grid-cols-2 gap-1.5"></div>
+          </div>
+
+          <!-- Locked Switch XY Width (14.000 mm) -->
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+            <label class="text-xs text-slate-300 leading-tight flex-1 flex items-center gap-1.5">
+              <span>軸體 XY 寬度</span>
+              <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] text-amber-300 font-mono">
+                🔒 已鎖定
+              </span>
+            </label>
+            <div class="relative flex items-center w-28 shrink-0">
+              <input id="inp-w_sw" type="number" value="14.000" readonly tabindex="-1"
+                class="w-full rounded-lg bg-slate-950/60 border border-slate-800 px-2 py-1.5 pr-7 text-right font-mono text-slate-400 cursor-not-allowed outline-none" />
+              <span class="absolute right-2 text-[10px] font-mono text-slate-600">mm</span>
+            </div>
+          </div>
+
+          <!-- Global 1u Switch-to-Switch Pitch (Syncs all rows) + Quick Pills -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <label for="inp-p_1u" class="text-xs text-slate-200 font-medium leading-tight flex-1">
+                1u 軸距 (全部同步)
+                <span class="block text-[10px] font-mono text-slate-500">基準 19.050 · 修改將同步各排</span>
+              </label>
+              <div class="relative flex items-center w-28 shrink-0">
+                <input id="inp-p_1u" type="number" step="0.001" value="19.050"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 px-2 py-1.5 pr-7 text-right font-mono text-slate-100 outline-none" />
+                <span class="absolute right-2 text-[10px] font-mono text-slate-500">mm</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-pitch="19.050" class="pitch-chip px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">
+                MX標準 19.05
+              </button>
+              <button type="button" data-pitch="18.000" class="pitch-chip px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">
+                Choc 18.00
+              </button>
+              <button type="button" data-pitch="17.000" class="pitch-chip px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[10px] font-mono text-slate-300 transition">
+                Choc 17.00
+              </button>
+            </div>
+          </div>
+
+          <!-- 1u Keycap XY Width (Slider + Free Input) + Auto-Calculated Gap -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label for="inp-w_cap_1u" class="text-xs text-slate-200 font-medium leading-tight flex-1">
+                  鍵帽 1u XY 寬度
+                  <span class="block text-[10px] font-mono text-slate-500">預設 18.000 · 自由調整</span>
+                </label>
+                <div class="relative flex items-center w-28 shrink-0">
+                  <input id="inp-w_cap_1u" type="number" step="0.001" value="18.000"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 px-2 py-1 pr-7 text-right font-mono text-slate-100 outline-none" />
+                  <span class="absolute right-2 text-[10px] font-mono text-slate-500">mm</span>
+                </div>
+              </div>
+              <input id="rng-w_cap_1u" type="range" min="16" max="19.05" step="0.05" value="18"
+                class="w-full accent-amber-400 cursor-pointer bg-slate-800 rounded-lg" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-500 mt-0.5">
+                <span>16.00</span>
+                <span>17.50</span>
+                <span>18.00</span>
+                <span>19.05</span>
+              </div>
+            </div>
+
+            <!-- Read-only Auto-Calculated Keycap Gap -->
+            <div class="rounded-lg bg-slate-950/90 border border-slate-800 px-3 py-1.5 flex items-center justify-between text-xs">
+              <span class="text-slate-400">鍵帽空隙 (軸距 − 1u帽寬)</span>
+              <span id="badge-cap-gap" class="font-mono font-bold text-sky-300">1.050 mm</span>
+            </div>
+          </div>
+
+          <!-- Switch Z-Stack & Keycap Height Inputs (All freely adjustable) -->
+          <div id="group-switch-z" class="pt-2 border-t border-slate-800/80 space-y-2.5"></div>
+
+          <!-- Row Count (1~6) & Per-Row Unit + Individual Pitch Selector -->
+          <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <label for="inp-n_rows" class="text-xs text-slate-200 font-medium">按鍵列數 (1~6 列)</label>
+              <div class="flex items-center gap-1">
+                <button id="btn-reset-pitches" type="button"
+                  class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 transition">
+                  重設軸距 19.05
+                </button>
+                <button id="btn-reset-units" type="button"
+                  class="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 transition">
+                  全部重設 1u
+                </button>
+                <input id="inp-n_rows" type="number" step="1" min="1" max="6" value="4"
+                  class="w-14 rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 px-1.5 py-1 text-center font-mono text-slate-100 outline-none" />
+              </div>
+            </div>
+            <div id="row-units-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Workspace: CAD Viewport + KPIs + Diagnostics (Mobile: order-1, Desktop: order-2 sticky) -->
+    <section class="order-1 lg:order-2 lg:col-span-8 xl:col-span-9 lg:sticky lg:top-[68px] flex flex-col gap-3.5 min-w-0">
+
+      <!-- Interactive CAD Cross-Section Viewport (Pin-able on Mobile) -->
+      <div id="cad-viewport-card" class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden flex flex-col">
+        <!-- Viewport Toolbar -->
+        <div class="px-3 sm:px-4 py-2 bg-slate-800/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2 text-xs text-slate-200 font-medium">
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span>CAD 側視剖面圖</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 rounded-md bg-cyan-500/15 border border-cyan-400/30 text-cyan-300 text-[11px]">
+              ◀ ▶ 拖動 Type-C 母座 1D 平移
+            </span>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-300">
+            <!-- Mobile Pin Button -->
+            <button id="btn-mobile-pin" type="button"
+              class="lg:hidden px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-200 transition">
+              📌 釘選剖面圖
+            </button>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="toggle-dims" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500" />
+              <span>標註</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="toggle-caps" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500" />
+              <span>軸帽</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input id="toggle-zones" type="checkbox" checked class="rounded border-slate-600 bg-slate-800 text-sky-500" />
+              <span>淨空</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- SVG Canvas -->
+        <div class="relative w-full bg-[#090f1e] overflow-hidden">
+          <svg id="cad-svg" class="w-full h-[300px] sm:h-[420px] xl:h-[455px] block" preserveAspectRatio="xMidYMid meet">
+            <defs>
+              <pattern id="grid-minor" width="5" height="5" patternUnits="userSpaceOnUse">
+                <path d="M 5 0 L 0 0 0 5" fill="none" stroke="#1e293b" stroke-width="0.22" />
+              </pattern>
+              <pattern id="grid-major" width="20" height="20" patternUnits="userSpaceOnUse">
+                <rect width="20" height="20" fill="url(#grid-minor)" />
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#334155" stroke-width="0.38" />
+              </pattern>
+              <pattern id="hatch-danger" width="2.2" height="2.2" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                <rect width="2.2" height="2.2" fill="rgba(239, 68, 68, 0.42)" />
+                <line x1="0" y1="0" x2="0" y2="2.2" stroke="#ef4444" stroke-width="0.7" />
+              </pattern>
+              <pattern id="hatch-clearance" width="3.2" height="3.2" patternTransform="rotate(-45 0 0)" patternUnits="userSpaceOnUse">
+                <line x1="0" y1="0" x2="0" y2="3.2" stroke="rgba(56, 189, 248, 0.18)" stroke-width="0.45" />
+              </pattern>
+              <filter id="led-glow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="0.55" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+              <marker id="arr-gray-s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 8 2 L 2 5 L 8 8 z" fill="#94a3b8" />
+              </marker>
+              <marker id="arr-gray-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 2 2 L 8 5 L 2 8 z" fill="#94a3b8" />
+              </marker>
+              <marker id="arr-sky-s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 8 2 L 2 5 L 8 8 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arr-sky-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                <path d="M 2 2 L 8 5 L 2 8 z" fill="#38bdf8" />
+              </marker>
+              <marker id="arr-cyan-s" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+                <path d="M 8 2 L 2 5 L 8 8 z" fill="#22d3ee" />
+              </marker>
+              <marker id="arr-cyan-e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">
+                <path d="M 2 2 L 8 5 L 2 8 z" fill="#22d3ee" />
+              </marker>
+            </defs>
+
+            <g id="layer-grid"></g>
+            <g id="layer-desk"></g>
+            <g id="layer-zones"></g>
+            <g id="layer-bottom-case"></g>
+            <g id="layer-pcb"></g>
+            <g id="layer-switches"></g>
+            <g id="layer-upper-case"></g>
+            <g id="layer-typec"></g>
+            <g id="layer-collisions"></g>
+            <g id="layer-dims"></g>
+          </svg>
+
+          <!-- Compact HUD Pill -->
+          <div class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700/80 text-[10px] sm:text-[11px] font-mono text-slate-300 backdrop-blur">
+            <span id="hud-line">載入中...</span>
+          </div>
+
+          <!-- Legend -->
+          <div class="px-3 py-1.5 border-t border-slate-800/80 bg-slate-950/80 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[10px] sm:text-[11px] text-slate-400">
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-slate-500 inline-block"></i>底殼</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-slate-300 inline-block"></i>上蓋</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-emerald-600 inline-block"></i>PCB</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-pink-500/70 inline-block"></i>板隙</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-zinc-400 inline-block"></i>定位板</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-amber-500 inline-block"></i>熱插拔座 / 針腳</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-sky-300 shadow-[0_0_6px_#38bdf8] inline-block"></i>LED 燈口</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-cyan-400 inline-block"></i>Type-C</span>
+            <span class="inline-flex items-center gap-1"><i class="w-2.5 h-2.5 rounded-sm bg-blue-500 inline-block"></i>鍵帽</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-Card KPI Strip (Strictly 2 decimals) -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between">
+          <span class="text-[11px] text-slate-400">外殼前高 (Front)</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-front-case" class="text-lg font-mono font-bold text-slate-100">--</span>
+            <span class="text-xs font-mono text-slate-400">mm</span>
+          </div>
+          <span class="text-[10px] text-slate-500 mt-0.5">桌面至前緣上蓋</span>
+        </div>
+
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between">
+          <span class="text-[11px] text-slate-400">外殼後高 (Rear)</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-rear-case" class="text-lg font-mono font-bold text-slate-100">--</span>
+            <span class="text-xs font-mono text-slate-400">mm</span>
+          </div>
+          <span class="text-[10px] text-slate-500 mt-0.5">桌面至後緣上蓋</span>
+        </div>
+
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between">
+          <span class="text-[11px] text-slate-400">前排鍵帽前高</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-r4-cap" class="text-lg font-mono font-bold text-sky-300">--</span>
+            <span class="text-xs font-mono text-slate-400">mm</span>
+          </div>
+          <span class="text-[10px] text-slate-500 mt-0.5">最前排鍵帽頂面</span>
+        </div>
+
+        <div id="kpi-floor-card" class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between transition-colors">
+          <span class="text-[11px] text-slate-400">Type-C 底部餘量</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-floor-margin" class="text-lg font-mono font-bold text-emerald-400">--</span>
+            <span class="text-xs font-mono text-slate-400">mm</span>
+          </div>
+          <span id="kpi-floor-sub" class="text-[10px] text-slate-500 mt-0.5">對底板內面餘量</span>
+        </div>
+
+        <div id="kpi-top-card" class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between transition-colors">
+          <span id="kpi-top-label" class="text-[11px] text-slate-400">上方機構餘量</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-top-margin" class="text-lg font-mono font-bold text-emerald-400">--</span>
+            <span class="text-xs font-mono text-slate-400">mm</span>
+          </div>
+          <span id="kpi-top-sub" class="text-[10px] text-slate-500 mt-0.5">對軸座 / 主PCB</span>
+        </div>
+
+        <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between">
+          <span class="text-[11px] text-slate-400">最小建議傾角</span>
+          <div class="mt-1 flex items-baseline gap-1">
+            <span id="kpi-min-tilt" class="text-lg font-mono font-bold text-amber-300">--</span>
+            <span class="text-xs font-mono text-slate-400">°</span>
+          </div>
+          <span class="text-[10px] text-slate-500 mt-0.5">二分法精準反推</span>
+        </div>
+      </div>
+
+      <!-- Diagnostics & Error Alerts Panel -->
+      <div class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <div id="diag-banner" class="px-4 py-2.5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 transition-colors">
+          <div class="flex items-center gap-2.5">
+            <span id="diag-icon" class="text-base">✅</span>
+            <div>
+              <h2 id="diag-title" class="text-xs sm:text-sm font-bold">機構干涉與安全公差檢核</h2>
+              <p id="diag-subtitle" class="text-[11px] opacity-80">即時偵測底板貫穿、偏移軸座撞擊、側壁干涉與逐排鍵帽空隙</p>
+            </div>
+          </div>
+          <div id="diag-badges" class="flex items-center gap-2 text-xs font-mono"></div>
+        </div>
+        <div id="diag-list" class="p-3 sm:p-4 space-y-2 text-xs"></div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       INDEPENDENT MODAL 1: PCB Size & Front/Rear Wall Margin Fine Adjustment
+       ======================================================================== -->
+  <div id="pcb-modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4">
+    <div id="pcb-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pcb-modal-title"
+      class="w-full max-w-lg rounded-2xl bg-slate-900 border border-sky-500/40 shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+
+      <!-- Modal Header -->
+      <div class="px-4 py-3 bg-slate-800/80 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">⚙️</span>
+          <div>
+            <h3 id="pcb-modal-title" class="text-sm font-bold text-slate-100">PCB 尺寸與前後壁距細節調整</h3>
+            <p class="text-[11px] text-slate-400">調整數值時背景 CAD 剖面圖會同步即時更新</p>
+          </div>
+        </div>
+        <button id="btn-close-pcb-modal-x" type="button"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 space-y-4 overflow-y-auto">
+
+        <!-- Auto-link PCB L Toggle -->
+        <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-3 flex items-center justify-between gap-3">
+          <div>
+            <span class="block text-xs font-semibold text-slate-200">自動聯動 PCB 縱深 L</span>
+            <span class="block text-[11px] text-slate-400 mt-0.5">開啟時依列數、Unit、逐排軸距與前後壁距自動計算 L</span>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input id="chk-auto-pcb-l" type="checkbox" checked class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-700 rounded-full peer peer-checked:bg-sky-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+
+        <!-- Manual PCB L Input (Strictly clamped >= L_min) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inp-modal-pcb-l" class="text-xs text-slate-200 font-medium">
+              PCB 縱深 L (前後內壁淨距)
+              <span id="lbl-modal-lmin" class="block text-[10px] font-mono text-sky-400">最小下限 L_min = -- mm</span>
+            </label>
+            <div class="relative flex items-center w-32 shrink-0">
+              <input id="inp-modal-pcb-l" type="number" step="0.001" value="81.150"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-400 disabled:opacity-50 disabled:cursor-not-allowed px-2.5 py-1.5 pr-8 text-right font-mono text-slate-100 outline-none" />
+              <span class="absolute right-2.5 text-[10px] font-mono text-slate-500">mm</span>
+            </div>
+          </div>
+          <div id="msg-lmin-clamp" class="hidden rounded-lg bg-amber-950/40 border border-amber-500/40 px-2.5 py-1.5 text-[11px] text-amber-300">
+            🔒 不得小於鍵區最小需求縱深 L_min，已自動鉗制回安全下限。
+          </div>
+        </div>
+
+        <!-- Rear & Front Wall Margins -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+          <div>
+            <label for="inp-rear-margin" class="block text-xs text-slate-300 font-medium mb-1">
+              後排距後壁內側距離
+            </label>
+            <div class="relative flex items-center">
+              <input id="inp-rear-margin" type="number" step="0.001" value="3.000"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-400 px-2.5 py-1.5 pr-8 text-right font-mono text-slate-100 outline-none" />
+              <span class="absolute right-2.5 text-[10px] font-mono text-slate-500">mm</span>
+            </div>
+          </div>
+          <div>
+            <label for="inp-front-margin" class="block text-xs text-slate-300 font-medium mb-1">
+              前排距前壁內側距離
+            </label>
+            <div class="relative flex items-center">
+              <input id="inp-front-margin" type="number" step="0.001" value="3.000"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-400 px-2.5 py-1.5 pr-8 text-right font-mono text-slate-100 outline-none" />
+              <span class="absolute right-2.5 text-[10px] font-mono text-slate-500">mm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra Space Alignment Selector (when L > L_min) -->
+        <div class="pt-2 border-t border-slate-800">
+          <span class="block text-xs text-slate-300 font-medium mb-1.5">額外空間對齊基準 (當 L &gt; L_min 時生效)</span>
+          <div class="grid grid-cols-3 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
+            <button id="btn-align-rear" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+              靠後壁基準
+            </button>
+            <button id="btn-align-front" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+              靠前壁基準
+            </button>
+            <button id="btn-align-center" type="button" class="px-2 py-2 rounded-md text-xs font-semibold transition text-center">
+              均分置中
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Calculated Summary Box -->
+        <div class="rounded-xl bg-slate-950 border border-slate-800 p-3 space-y-2">
+          <div class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">即時計算摘要</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
+            <div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 border border-slate-800">
+              <span class="block text-[10px] font-sans text-slate-500">鍵區總跨距</span>
+              <span id="mod-sum-span" class="text-slate-200 font-semibold">-- mm</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 border border-slate-800">
+              <span class="block text-[10px] font-sans text-slate-500">最小縱深 L_min</span>
+              <span id="mod-sum-lmin" class="text-sky-300 font-semibold">-- mm</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 border border-slate-800">
+              <span class="block text-[10px] font-sans text-slate-500">實際 PCB 縱深 L</span>
+              <span id="mod-sum-l" class="text-emerald-300 font-bold">-- mm</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 border border-slate-800">
+              <span class="block text-[10px] font-sans text-slate-500">實際後壁距</span>
+              <span id="mod-sum-rear" class="text-slate-200">-- mm</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 border border-slate-800">
+              <span class="block text-[10px] font-sans text-slate-500">實際前壁距</span>
+              <span id="mod-sum-front" class="text-slate-200">-- mm</span>
+            </div>
+            <div class="bg-slate-900/90 rounded-lg px-2.5 py-1.5 border border-slate-800">
+              <span class="block text-[10px] font-sans text-slate-500">外殼總長</span>
+              <span id="mod-sum-total" class="text-amber-300 font-bold">-- mm</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-4 py-3 bg-slate-800/60 border-t border-slate-800 flex justify-end">
+        <button id="btn-close-pcb-modal" type="button"
+          class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition active:scale-95">
+          套用並關閉
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       INDEPENDENT MODAL 2: Gateron Low Profile (GLP 2.0 vs GLP 3.0) Selector
+       ======================================================================== -->
+  <div id="glp-modal-backdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-3 sm:p-4">
+    <div id="glp-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="glp-modal-title"
+      class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-500/45 shadow-2xl overflow-hidden flex flex-col">
+
+      <!-- Modal Header -->
+      <div class="px-4 py-3 bg-amber-950/35 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔧</span>
+          <div>
+            <h3 id="glp-modal-title" class="text-sm font-bold text-amber-200">請選擇 Gateron GLP 規格版本</h3>
+            <p class="text-[11px] text-slate-400">GLP 2.0 與 GLP 3.0 採用的熱插拔座與偏移量不同</p>
+          </div>
+        </div>
+        <button id="btn-close-glp-modal-x" type="button"
+          class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 space-y-3">
+        <!-- Option 1: GLP 2.0 -->
+        <button id="btn-choose-glp2" type="button"
+          class="w-full text-left rounded-xl bg-slate-950 hover:bg-amber-950/30 border border-amber-500/40 hover:border-amber-400 p-3.5 transition active:scale-[0.99] space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-amber-300">GLP 2.0 規格 (專用熱插拔座)</span>
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-[10px] font-mono text-amber-200">偏移 2.350 mm</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            套用 <strong class="text-slate-100">Gateron GLP 2.0 熱插拔座</strong>：PCB 下凸 <span class="font-mono text-amber-200">1.85 mm</span>、剖寬 <span class="font-mono text-amber-200">5.40 / 15.10 mm</span>、入板凸台 <span class="font-mono text-amber-200">1.15 mm</span>（適用 1.20 mm PCB）、中心點平移 <span class="font-mono text-cyan-300">2.350 mm</span>。
+          </p>
+        </button>
+
+        <!-- Option 2: GLP 3.0 -->
+        <button id="btn-choose-glp3" type="button"
+          class="w-full text-left rounded-xl bg-slate-950 hover:bg-sky-950/30 border border-sky-500/40 hover:border-sky-400 p-3.5 transition active:scale-[0.99] space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="text-xs sm:text-sm font-bold text-sky-300">GLP 3.0 規格 (相容 MX 熱插拔座)</span>
+            <span class="px-2 py-0.5 rounded bg-sky-500/20 text-[10px] font-mono text-sky-200">偏移 0.800 mm</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-relaxed">
+            維持 GLP 3.0 結構並直接採用 <strong class="text-slate-100">MX 熱插拔座 (Kailh CPG151101S11-16)</strong>：PCB 下凸 <span class="font-mono text-sky-200">1.85 mm</span>、剖寬 <span class="font-mono text-sky-200">5.89 / 14.50 mm</span>、中心點平移 <span class="font-mono text-cyan-300">0.800 mm</span>。
+          </p>
+        </button>
+
+        <!-- Option 3: Direct Solder Quick Option -->
+        <div class="pt-1 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <button id="btn-choose-glp-solder" type="button"
+            class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-emerald-300 transition active:scale-95">
+            改用直接焊接 (針腳 2.90 mm)
+          </button>
+          <button id="btn-cancel-glp-modal" type="button"
+            class="px-3.5 py-2 rounded-lg bg-slate-800/70 hover:bg-slate-700 text-xs text-slate-300 transition">
+            取消
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 客製化鍵盤側視圖機構模擬計算器 (Light03 ME Simulator — Full Datasheet Edition)
+     * ----------------------------------------------------------------------------
+     * 座標系統 (mm):
+     *   - 全域座標 (x, y): y = 0 為桌面 (Desk), y 向上為正; x = 0 為後側壁外緣底部基準。
+     *   - 主板局部座標 (u, v):
+     *       u = 0 為外殼後側壁外緣
+     *       u_pcb_rear   = t_wall_rear
+     *       u_pcb_front  = t_wall_rear + L_pcb
+     *       u_case_front = t_wall_rear + L_pcb + t_wall_front (= L_total)
+     *       v = 0 為「主 PCB 底面」, v 垂直主板向上為正。
+     *       基向量: e_u = (cos θ, -sin θ), e_v = (sin θ, cos θ)。
+     * ============================================================================
+     */
+
+    const USBC_W_SIDE = 8.940;
+    const USBC_L_NORTH = 7.400;
+    const USBC_H = 3.390;
+    const USBC_NORTH_MIN_OFF = -3.000;
+    const USBC_NORTH_RECESS_WARN = 2.000;
+    const USBC_NORTH_PAD_SMT = 1.700;
+    const USBC_NORTH_PAD_MID = 1.000;
+    const LOCKED_SW_W = 14.000;
+    const UNIT_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
+
+    const getUsbcProfileLen = (s) => (s.usbc_dir === 'north' ? USBC_L_NORTH : USBC_W_SIDE);
+
+    // Official Datasheet Hotswap Socket Specs (with exact Center Offset & GLP 2.0)
+    const HOTSWAP_SPECS = {
+      choc_hs: {
+        id: 'choc_hs',
+        name: 'Choc 軸座',
+        partNo: 'Kailh CPG135001S30',
+        depth: 1.800,
+        bossDepth: 1.250,     // Total 3.05 - 1.80 = 1.25 mm into PCB
+        recPcb: 1.60,
+        width: 6.850,
+        centerOffset: 1.354,  // Choc v1/v2 center offset = 1.354 mm
+        widthPresets: [
+          { label: '縱向 6.850', val: 6.850 },
+          { label: '橫向含焊腳 13.150', val: 13.150 }
+        ],
+        note: 'Kailh CPG135001S30：總高 3.05 mm，入板凸台 1.25 mm，PCB 下凸出 1.80 mm，中心點挪移 1.354 mm（建議 PCB ≥ 1.60 mm）。'
+      },
+      glp2_hs: {
+        id: 'glp2_hs',
+        name: 'GLP 2.0 軸座',
+        partNo: 'Gateron GLP 2.0',
+        depth: 1.850,
+        bossDepth: 1.150,     // Total 3.00 - 1.85 = 1.15 mm into PCB (1.20 mm PCB spec)
+        recPcb: 1.20,
+        width: 5.400,
+        centerOffset: 2.350,  // GLP 2.0 center offset = 2.350 mm
+        widthPresets: [
+          { label: '縱向 5.400', val: 5.400 },
+          { label: '橫向含焊腳 15.100', val: 15.100 }
+        ],
+        note: 'Gateron GLP 2.0：總高 3.00 mm，入板凸台 1.15 mm（規格書適用 1.20 mm PCB），PCB 下凸出 1.85 mm，中心點挪移 2.350 mm。'
+      },
+      mx_hs: {
+        id: 'mx_hs',
+        name: 'MX 軸座',
+        partNo: 'Kailh CPG151101S11-16',
+        depth: 1.850,         // Body 1.80 mm, Section A-A max 1.85 mm
+        bossDepth: 1.250,     // Total 3.05 - 1.80 = 1.25 mm into PCB
+        recPcb: 1.60,
+        width: 5.890,
+        centerOffset: 0.800,  // MX center offset = 0.800 mm
+        widthPresets: [
+          { label: '縱向 5.890', val: 5.890 },
+          { label: '橫向含焊腳 14.500', val: 14.500 }
+        ],
+        note: 'Kailh CPG151101S11-16：總高 3.05 mm，本體 1.80 / 截面 A-A 1.85 mm，入板凸台 1.25 mm，中心點挪移 0.800 mm（建議 PCB ≥ 1.60 mm）。'
+      },
+      solder: {
+        id: 'solder',
+        name: '直接焊接',
+        partNo: '無熱插拔座 (針腳直焊)',
+        depth: 0.000,
+        bossDepth: 0.000,
+        recPcb: 1.20,
+        width: 5.000,
+        centerOffset: 0.000,  // No socket offset in direct solder mode
+        widthPresets: [],
+        note: '直接焊接模式：以「軸體針腳長度 − 主 PCB 厚度」計算實際底部凸出深度（MX 3.30 / Choc 3.00 / GLP 2.90 mm），無熱插拔座中心平移。'
+      }
+    };
+
+    // 6 Datasheet-Calibrated Switch Profiles (with pinLen for direct solder & postLen for hotswap)
+    const SWITCH_PROFILES = {
+      choc_v1: {
+        id: 'choc_v1',
+        label: 'LP Choc v1',
+        sub: 'PG1350 · 8.00mm',
+        family: 'lp',
+        defaultHs: 'choc_hs',
+        pinLen: 3.000,       // Direct solder pin length = 3.000 mm
+        postLen: 2.200,      // PG1350 center post below PCB top
+        g_plate: 1.200,      // Choc: 1.200 or 1.600 freely selectable (default 1.200)
+        t_plate: 1.200,
+        h_sw_top: 2.600,     // 1.200 + 1.200 + 2.600 = 5.000 mm housing above PCB
+        h_stem: 3.000,       // + 3.000 = 8.000 mm total above PCB
+        h_cap: 4.500,
+        h_cap_insert: 2.200,
+        h_upper: 4.500
+      },
+      choc_v2: {
+        id: 'choc_v2',
+        label: 'LP Choc v2',
+        sub: 'PG1353 · 8.40mm',
+        family: 'lp',
+        defaultHs: 'choc_hs',
+        pinLen: 3.000,       // Direct solder pin length = 3.000 mm
+        postLen: 3.300,      // PG1353 center post below PCB top
+        g_plate: 1.200,      // Choc: 1.200 or 1.600 freely selectable (default 1.200)
+        t_plate: 1.200,
+        h_sw_top: 2.900,     // 1.200 + 1.200 + 2.900 = 5.300 mm housing above PCB
+        h_stem: 3.100,       // + 3.100 = 8.400 mm total above PCB
+        h_cap: 5.000,
+        h_cap_insert: 2.400,
+        h_upper: 4.800
+      },
+      lp_gateron: {
+        id: 'lp_gateron',
+        label: 'LP Gateron',
+        sub: 'GLP 2.0 · 9.20mm',
+        family: 'lp',
+        defaultHs: 'glp2_hs',
+        pinLen: 2.900,       // Direct solder pin length = 2.900 mm
+        postLen: 2.600,      // KS-27 center post below PCB top
+        g_plate: 1.200,      // GLP standard gap = 1.200 mm
+        t_plate: 1.200,
+        h_sw_top: 3.450,     // 1.200 + 1.200 + 3.450 = 5.850 mm housing above PCB
+        h_stem: 3.350,       // + 3.350 = 9.200 mm total above PCB
+        h_cap: 5.200,
+        h_cap_insert: 2.500,
+        h_upper: 5.200
+      },
+      mx_cherry: {
+        id: 'mx_cherry',
+        label: 'MX Cherry',
+        sub: 'PG1511F · 15.00mm',
+        family: 'mx',
+        defaultHs: 'mx_hs',
+        pinLen: 3.300,       // Direct solder pin length = 3.300 mm
+        postLen: 3.300,      // PG1511F pin/post below PCB top
+        g_plate: 3.500,      // 3.500 + 1.500 = 5.000 mm standard MX plate spec
+        t_plate: 1.500,
+        h_sw_top: 6.200,     // 5.000 + 6.200 = 11.200 mm housing above PCB
+        h_stem: 3.800,       // + 3.800 = 15.000 mm total above PCB
+        h_cap: 7.400,
+        h_cap_insert: 3.800,
+        h_upper: 10.000
+      },
+      mx_oem: {
+        id: 'mx_oem',
+        label: 'MX OEM',
+        sub: 'PG1511F · 15.00mm',
+        family: 'mx',
+        defaultHs: 'mx_hs',
+        pinLen: 3.300,
+        postLen: 3.300,
+        g_plate: 3.500,
+        t_plate: 1.500,
+        h_sw_top: 6.200,
+        h_stem: 3.800,
+        h_cap: 9.400,
+        h_cap_insert: 3.800,
+        h_upper: 10.500
+      },
+      mx_xda: {
+        id: 'mx_xda',
+        label: 'MX XDA/DSA',
+        sub: 'PG1511F · 15.00mm',
+        family: 'mx',
+        defaultHs: 'mx_hs',
+        pinLen: 3.300,
+        postLen: 3.300,
+        g_plate: 3.500,
+        t_plate: 1.500,
+        h_sw_top: 6.200,
+        h_stem: 3.800,
+        h_cap: 8.500,
+        h_cap_insert: 3.800,
+        h_upper: 10.000
+      }
+    };
+
+    // Dynamic numeric input groups
+    const INPUT_GROUPS = {
+      case: [
+        { id: 'theta',        label: '鍵盤傾角 θ',           unit: '°',  min: 0,   max: 15 },
+        { id: 't_bot',        label: '底板厚度 t_bot',       unit: 'mm', min: 0.2, max: 12 },
+        { id: 'c_front',      label: '前緣內部淨空 (PCB底至底板)', unit: 'mm', min: 0, max: 25 },
+        { id: 't_wall_rear',  label: '後側壁厚度 (Rear Wall)', unit: 'mm', min: 0.4, max: 15 },
+        { id: 't_wall_front', label: '前側壁厚度 (Front Wall)', unit: 'mm', min: 0.4, max: 15 },
+        { id: 'h_upper',      label: '上殼包覆高度 (高出 PCB)', unit: 'mm', min: 0,   max: 25 },
+      ],
+      pcb: [
+        { id: 't_pcb',   label: '主 PCB 厚度 (同步小板)', unit: 'mm', min: 0.4, max: 3.2 },
+        { id: 'g_plate', label: 'PCB 與定位板公差空隙',  unit: 'mm', min: -2,  max: 10 },
+        { id: 't_plate', label: '定位板厚度 t_plate',    unit: 'mm', min: 0.4, max: 5 },
+      ],
+      switchZ: [
+        { id: 'h_sw_top',     label: '軸體上蓋高 (定位板上)', unit: 'mm', min: 0.5, max: 15 },
+        { id: 'h_stem',       label: '軸心露出高度',         unit: 'mm', min: 0.5, max: 10 },
+        { id: 'h_cap',        label: '鍵帽總高 (自由調整)',   unit: 'mm', min: 1.0, max: 20 },
+        { id: 'h_cap_insert', label: '軸心插入／裙邊深度',    unit: 'mm', min: 0.0, max: 10 },
+      ]
+    };
+
+    // 4 Quick Presets
+    const PRESETS = {
+      choc: {
+        theta: 3.500, t_bot: 2.000, c_front: 2.200, t_wall_rear: 2.000, t_wall_front: 2.000, h_upper: 4.500,
+        t_pcb: 1.600, g_plate: 1.200, t_plate: 1.200,
+        hs_mode: 'choc_hs', led_facing: 'rear', glp_version: '2.0',
+        h_socket: 1.800, w_socket: 6.850, pin_len: 3.000,
+        sw_profile: 'choc_v1', h_sw_top: 2.600, h_stem: 3.000, h_cap: 4.500, h_cap_insert: 2.200,
+        p_1u: 19.050, w_cap_1u: 18.000,
+        n_rows: 4,
+        row_units: [1, 1, 1, 1, 1, 1],
+        row_pitches: [19.050, 19.050, 19.050, 19.050, 19.050, 19.050],
+        auto_pcb_l: true, L_pcb: 81.150, rear_margin: 3.000, front_margin: 3.000, key_align: 'rear',
+        typec_enabled: true, usbc_dir: 'side', usbc_type: 'smt', usbc_sink: 1.600,
+        typec_mount: 'daughterboard', d_db: 18.000, db_mode: 'parallel_floor', db_orient: 'top',
+        db_pos: 1.000, db_gap_floor: 0.000, db_gap_pcb: 2.000, main_side: 'bottom', usbc_offset: 4.530
+      },
+      thin: {
+        theta: 4.800, t_bot: 1.400, c_front: 2.000, t_wall_rear: 2.000, t_wall_front: 2.000, h_upper: 4.200,
+        t_pcb: 1.600, g_plate: 1.200, t_plate: 1.200,
+        hs_mode: 'choc_hs', led_facing: 'rear', glp_version: '2.0',
+        h_socket: 1.800, w_socket: 6.850, pin_len: 3.000,
+        sw_profile: 'choc_v1', h_sw_top: 2.600, h_stem: 3.000, h_cap: 4.500, h_cap_insert: 2.200,
+        p_1u: 19.050, w_cap_1u: 18.000,
+        n_rows: 4,
+        row_units: [1, 1, 1, 1, 1, 1],
+        row_pitches: [19.050, 19.050, 19.050, 19.050, 19.050, 19.050],
+        auto_pcb_l: true, L_pcb: 81.150, rear_margin: 3.000, front_margin: 3.000, key_align: 'rear',
+        typec_enabled: true, usbc_dir: 'side', usbc_type: 'smt', usbc_sink: 1.600,
+        typec_mount: 'daughterboard', d_db: 18.000, db_mode: 'parallel_floor', db_orient: 'top',
+        db_pos: 1.000, db_gap_floor: 0.000, db_gap_pcb: 2.000, main_side: 'bottom', usbc_offset: 4.530
+      },
+      mx: {
+        theta: 5.000, t_bot: 2.000, c_front: 2.500, t_wall_rear: 2.500, t_wall_front: 2.500, h_upper: 10.000,
+        t_pcb: 1.600, g_plate: 3.500, t_plate: 1.500,
+        hs_mode: 'mx_hs', led_facing: 'rear', glp_version: '2.0',
+        h_socket: 1.850, w_socket: 5.890, pin_len: 3.300,
+        sw_profile: 'mx_cherry', h_sw_top: 6.200, h_stem: 3.800, h_cap: 7.400, h_cap_insert: 3.800,
+        p_1u: 19.050, w_cap_1u: 18.000,
+        n_rows: 4,
+        row_units: [1, 1, 1, 1, 1, 1],
+        row_pitches: [19.050, 19.050, 19.050, 19.050, 19.050, 19.050],
+        auto_pcb_l: true, L_pcb: 81.150, rear_margin: 3.000, front_margin: 3.000, key_align: 'rear',
+        typec_enabled: true, usbc_dir: 'side', usbc_type: 'smt', usbc_sink: 1.600,
+        typec_mount: 'daughterboard', d_db: 18.000, db_mode: 'parallel_floor', db_orient: 'top',
+        db_pos: 1.000, db_gap_floor: 0.000, db_gap_pcb: 2.000, main_side: 'bottom', usbc_offset: 4.530
+      },
+      mainpcb: {
+        theta: 3.500, t_bot: 2.000, c_front: 2.200, t_wall_rear: 2.000, t_wall_front: 2.000, h_upper: 4.500,
+        t_pcb: 1.600, g_plate: 1.200, t_plate: 1.200,
+        hs_mode: 'choc_hs', led_facing: 'rear', glp_version: '2.0',
+        h_socket: 1.800, w_socket: 6.850, pin_len: 3.000,
+        sw_profile: 'choc_v1', h_sw_top: 2.600, h_stem: 3.000, h_cap: 4.500, h_cap_insert: 2.200,
+        p_1u: 19.050, w_cap_1u: 18.000,
+        n_rows: 4,
+        row_units: [1, 1, 1, 1, 1, 1],
+        row_pitches: [19.050, 19.050, 19.050, 19.050, 19.050, 19.050],
+        auto_pcb_l: false, L_pcb: 92.000, rear_margin: 12.000, front_margin: 3.000, key_align: 'front',
+        typec_enabled: true, usbc_dir: 'north', usbc_type: 'midmount', usbc_sink: 1.600,
+        typec_mount: 'main_pcb', d_db: 18.000, db_mode: 'parallel_floor', db_orient: 'top',
+        db_pos: 1.000, db_gap_floor: 0.000, db_gap_pcb: 2.000, main_side: 'bottom', usbc_offset: 0.000
+      }
+    };
+
+    // Live application state
+    const state = JSON.parse(JSON.stringify(PRESETS.choc));
+    let usbcDragCtx = null;
+    let mobilePinned = false;
+    let lMinClampTimer = null;
+
+    // Formatters
+    const fmt2 = (n) => (Number.isFinite(n) ? n.toFixed(2) : '--');
+    const fmt3 = (n) => (Number.isFinite(n) ? n.toFixed(3) : '0.000');
+    const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+    /**
+     * Helper: Human-readable switch label (includes GLP 2.0 / 3.0 distinction)
+     */
+    function getSwitchDisplayLabel(s) {
+      const prof = SWITCH_PROFILES[s.sw_profile] || SWITCH_PROFILES.choc_v1;
+      if (s.sw_profile === 'lp_gateron') {
+        return s.glp_version === '3.0' ? 'LP Gateron (GLP 3.0)' : 'LP Gateron (GLP 2.0)';
+      }
+      return prof.label;
+    }
+
+    /**
+     * Compute per-row key zone span, L_min, and enforce PCB L >= L_min and Type-C bounds
+     */
+    function computePcbSpanAndEnforce(s) {
+      const nRows = clamp(Math.round(s.n_rows), 1, 6);
+      s.n_rows = nRows;
+
+      if (!Array.isArray(s.row_pitches) || s.row_pitches.length < 6) {
+        s.row_pitches = [s.p_1u, s.p_1u, s.p_1u, s.p_1u, s.p_1u, s.p_1u];
+      }
+
+      let totalPitch = 0;
+      let minPitch = Infinity;
+      let maxPitch = -Infinity;
+      let minGap = Infinity;
+      let maxGap = -Infinity;
+      let firstGap = 0;
+      let lastGap = 0;
+
+      for (let i = 0; i < nRows; i++) {
+        const p1u = Number.isFinite(s.row_pitches[i]) ? s.row_pitches[i] : s.p_1u;
+        const unit = s.row_units[i] || 1;
+        const gap = p1u - s.w_cap_1u;
+
+        totalPitch += unit * p1u;
+        if (i === 0) firstGap = gap;
+        if (i === nRows - 1) lastGap = gap;
+        if (p1u < minPitch) minPitch = p1u;
+        if (p1u > maxPitch) maxPitch = p1u;
+        if (gap < minGap) minGap = gap;
+        if (gap > maxGap) maxGap = gap;
+      }
+
+      // Exact outer-edge-to-outer-edge keycap span across per-row pitches
+      const keyZoneSpan = Math.max(0, totalPitch - firstGap / 2 - lastGap / 2);
+      const L_min = Math.max(20, s.rear_margin + keyZoneSpan + s.front_margin);
+
+      if (s.auto_pcb_l) {
+        s.L_pcb = Math.round(L_min * 1000) / 1000;
+      } else if (s.L_pcb < L_min) {
+        s.L_pcb = Math.round(L_min * 1000) / 1000;
+      }
+
+      // Enforce Type-C & daughterboard geometric bounds inside L_pcb
+      const usbcLen = getUsbcProfileLen(s);
+      const minUsbc = s.usbc_dir === 'north' ? USBC_NORTH_MIN_OFF : 0;
+      if (s.typec_mount === 'daughterboard') {
+        s.d_db = Math.max(usbcLen, s.d_db);
+        const maxDbPos = Math.max(0, s.L_pcb - s.d_db);
+        s.db_pos = clamp(s.db_pos, 0, maxDbPos);
+        const maxUsbc = Math.max(0, s.d_db - usbcLen);
+        s.usbc_offset = clamp(s.usbc_offset, minUsbc, maxUsbc);
+      } else {
+        const maxUsbc = Math.max(0, s.L_pcb - usbcLen);
+        s.usbc_offset = clamp(s.usbc_offset, minUsbc, maxUsbc);
+      }
+
+      const uniformPitch = Math.abs(maxPitch - minPitch) < 0.0005;
+      return {
+        capGap: firstGap,
+        minGap,
+        maxGap,
+        minPitch,
+        maxPitch,
+        uniformPitch,
+        firstGap,
+        lastGap,
+        keyZoneSpan,
+        L_min
+      };
+    }
+
+    /**
+     * Effective bottom protrusion below Main PCB + Signed Center Offset
+     * - Direct Solder: effDepth = max(0, pin_len - t_pcb), signedOffset = 0, no postExceeds warning
+     * - Hotswap Socket: effDepth = max(h_socket, postLen - t_pcb), signedOffset based on LED facing
+     */
+    function computeEffectiveSocketDepth(s) {
+      const prof = SWITCH_PROFILES[s.sw_profile] || SWITCH_PROFILES.choc_v1;
+      const hsSpec = HOTSWAP_SPECS[s.hs_mode] || HOTSWAP_SPECS.choc_hs;
+
+      if (s.hs_mode === 'solder') {
+        const pinLen = Math.max(0, Number.isFinite(s.pin_len) ? s.pin_len : prof.pinLen);
+        const effDepth = Math.max(0, pinLen - s.t_pcb);
+        return {
+          prof,
+          hsSpec,
+          isSolder: true,
+          pinLen,
+          postProtrusion: 0,
+          userDepth: effDepth,
+          effDepth,
+          postExceeds: false,
+          signedOffset: 0
+        };
+      }
+
+      const postProtrusion = Math.max(0, prof.postLen - s.t_pcb);
+      const userDepth = Math.max(0, s.h_socket);
+      const effDepth = Math.max(userDepth, postProtrusion);
+      const postExceeds = postProtrusion > userDepth + 0.001;
+      // LED on rear side (North) -> socket sits on opposite front side (+u)
+      // LED on front side (South) -> socket sits on opposite rear side (-u)
+      const signedOffset = s.led_facing === 'rear' ? hsSpec.centerOffset : -hsSpec.centerOffset;
+
+      return {
+        prof,
+        hsSpec,
+        isSolder: false,
+        pinLen: prof.pinLen,
+        postProtrusion,
+        userDepth,
+        effDepth,
+        postExceeds,
+        signedOffset
+      };
+    }
+
+    /**
+     * 2D SAT Intersection Test between two convex polygons (returns penetration depth > 0)
+     */
+    function polygonsOverlapSAT(polyA, polyB) {
+      const polys = [polyA, polyB];
+      let minOverlap = Infinity;
+      for (let p = 0; p < 2; p++) {
+        const poly = polys[p];
+        for (let i = 0; i < poly.length; i++) {
+          const a = poly[i];
+          const b = poly[(i + 1) % poly.length];
+          const nx = -(b.y - a.y);
+          const ny = b.x - a.x;
+          const len = Math.hypot(nx, ny);
+          if (len < 1e-9) continue;
+          const ax = nx / len, ay = ny / len;
+
+          let minA = Infinity, maxA = -Infinity;
+          for (const pt of polyA) {
+            const proj = pt.x * ax + pt.y * ay;
+            if (proj < minA) minA = proj;
+            if (proj > maxA) maxA = proj;
+          }
+          let minB = Infinity, maxB = -Infinity;
+          for (const pt of polyB) {
+            const proj = pt.x * ax + pt.y * ay;
+            if (proj < minB) minB = proj;
+            if (proj > maxB) maxB = proj;
+          }
+
+          const overlap = Math.min(maxA, maxB) - Math.max(minA, minB);
+          if (overlap <= 0.0005) return 0;
+          if (overlap < minOverlap) minOverlap = overlap;
+        }
+      }
+      return minOverlap;
+    }
+
+    /**
+     * Complete Analytical 2D Geometry & Collision Engine
+     */
+    function computeGeometry(s) {
+      const spanInfo = computePcbSpanAndEnforce(s);
+      const { capGap, minGap, maxGap, minPitch, maxPitch, uniformPitch, firstGap, keyZoneSpan, L_min } = spanInfo;
+      const sockInfo = computeEffectiveSocketDepth(s);
+
+      const rad  = (s.theta * Math.PI) / 180;
+      const cosT = Math.cos(rad);
+      const sinT = Math.sin(rad);
+
+      const u_pcb_rear   = s.t_wall_rear;
+      const u_pcb_front  = s.t_wall_rear + s.L_pcb;
+      const L_total      = s.t_wall_rear + s.L_pcb + s.t_wall_front;
+
+      // Anchor: Main PCB front-bottom corner (u_pcb_front, 0) sits at y = t_bot + c_front
+      const y0 = s.t_bot + s.c_front + u_pcb_front * sinT;
+
+      const pt = (u, v) => ({
+        x: u * cosT + v * sinT,
+        y: y0 - u * sinT + v * cosT
+      });
+
+      const toUV = (x, y) => {
+        const dy = y - y0;
+        return {
+          u: x * cosT - dy * sinT,
+          v: x * sinT + dy * cosT
+        };
+      };
+
+      // Vertical stackup in PCB-local v (v=0 is Main PCB bottom)
+      const v_pcb_top   = s.t_pcb;
+      const v_plate_bot = v_pcb_top + s.g_plate;
+      const v_plate_top = v_plate_bot + s.t_plate;
+      const v_sw_top    = v_plate_top + s.h_sw_top;
+      const v_stem_top  = v_sw_top + s.h_stem;
+      const v_cap_bot   = v_stem_top - s.h_cap_insert;
+      const v_cap_top   = v_cap_bot + s.h_cap;
+      const v_upper_top = v_pcb_top + s.h_upper;
+      const sw_total_above_pcb = s.g_plate + s.t_plate + s.h_sw_top + s.h_stem;
+
+      // Key row layout with actual rear/front margins & alignment when L_pcb > L_min
+      const extraL = Math.max(0, s.L_pcb - L_min);
+      let actualRearDist  = s.rear_margin;
+      let actualFrontDist = s.front_margin;
+      if (s.key_align === 'rear') {
+        actualFrontDist = s.front_margin + extraL;
+      } else if (s.key_align === 'front') {
+        actualRearDist = s.rear_margin + extraL;
+      } else {
+        actualRearDist  = s.rear_margin + extraL / 2;
+        actualFrontDist = s.front_margin + extraL / 2;
+      }
+
+      // Per-row slot calculation aligning R1 rear keycap edge strictly to u_pcb_rear + actualRearDist
+      const rows = [];
+      const nRows = s.n_rows;
+      let slotCursorU = u_pcb_rear + actualRearDist - firstGap / 2;
+      for (let i = 0; i < nRows; i++) {
+        const unit = s.row_units[i] || 1;
+        const row1uPitch = Number.isFinite(s.row_pitches[i]) ? s.row_pitches[i] : s.p_1u;
+        const rowPitch = unit * row1uPitch;
+        const rowCapGap = row1uPitch - s.w_cap_1u;
+        const capW = Math.max(4, rowPitch - rowCapGap);
+        const uc = slotCursorU + rowPitch / 2;
+        rows.push({
+          idx: i,
+          label: `R${i + 1}`,
+          unit,
+          row1uPitch,
+          rowPitch,
+          rowCapGap,
+          capW,
+          uc,
+          uCapRear: uc - capW / 2,
+          uCapFront: uc + capW / 2
+        });
+        slotCursorU += rowPitch;
+      }
+
+      // Case Front / Rear Heights & Front-most Keycap Height
+      const p_rear_top  = pt(0, v_upper_top);
+      const p_front_top = pt(L_total, v_upper_top);
+      const rear_case_h  = p_rear_top.y;
+      const front_case_h = p_front_top.y;
+
+      const lastRow = rows[rows.length - 1];
+      const p_r4_top = pt(lastRow.uc + (lastRow.capW * 0.78) / 2, v_cap_top);
+      const r4_cap_h = p_r4_top.y;
+
+      // Inner cavity X boundaries
+      const x_rear_inner  = pt(u_pcb_rear, 0).x;
+      const x_front_inner = pt(u_pcb_front, 0).x;
+
+      // Hotswap Socket / Direct Solder Pin Polygons under each switch (with center translation!)
+      const sockW = s.hs_mode === 'solder' ? 5.000 : Math.max(1.0, s.w_socket);
+      const sockDepth = sockInfo.effDepth;
+      const sockOffset = sockInfo.signedOffset;
+      let sockRearWallPen = 0;
+      let sockFrontWallPen = 0;
+      const sockWallHitIndices = new Set();
+
+      const socketBoxes = rows.map(r => {
+        const sockCenterU = r.uc + sockOffset;
+        const u1 = sockCenterU - sockW / 2;
+        const u2 = sockCenterU + sockW / 2;
+        const poly = [pt(u1, 0), pt(u2, 0), pt(u2, -sockDepth), pt(u1, -sockDepth)];
+
+        if (sockDepth > 0.001) {
+          if (u1 < u_pcb_rear - 0.001) {
+            sockRearWallPen = Math.max(sockRearWallPen, u_pcb_rear - u1);
+            sockWallHitIndices.add(r.idx);
+          }
+          if (u2 > u_pcb_front + 0.001) {
+            sockFrontWallPen = Math.max(sockFrontWallPen, u2 - u_pcb_front);
+            sockWallHitIndices.add(r.idx);
+          }
+        }
+        return { idx: r.idx, centerU: sockCenterU, u1, u2, vTop: 0, vBot: -sockDepth, poly };
+      });
+
+      // Switch above-PCB boxes (for Main PCB Top-mount Type-C collision check)
+      const switchUpperBoxes = rows.map(r => {
+        const u1 = r.uc - LOCKED_SW_W / 2;
+        const u2 = r.uc + LOCKED_SW_W / 2;
+        const poly = [pt(u1, v_pcb_top), pt(u2, v_pcb_top), pt(u2, v_sw_top), pt(u1, v_sw_top)];
+        return { idx: r.idx, u1, u2, poly };
+      });
+
+      // Lowest socket / pin clearance to bottom floor (reflects shifted socket positions)
+      let front_sock_margin = pt(u_pcb_front, 0).y - s.t_bot;
+      if (sockDepth > 0.001 && socketBoxes.length > 0) {
+        front_sock_margin = Math.min(...socketBoxes.flatMap(sb => sb.poly.map(p => p.y))) - s.t_bot;
+      }
+
+      // =========================================================================
+      // Type-C Geometry (Independent Daughterboard OR Main PCB Direct, SMT / Mid-mount)
+      // =========================================================================
+      const usbcLen = getUsbcProfileLen(s);
+      const usbcSink = s.usbc_type === 'midmount' ? clamp(s.usbc_sink, 0, USBC_H) : 0;
+      const usbc_pad_limit = s.usbc_type === 'midmount' ? USBC_NORTH_PAD_MID : USBC_NORTH_PAD_SMT;
+
+      let dbPcbPoly = null;
+      let usbcPoly = null;
+      let usbcCenter = null;
+      let usbcAngleDeg = 0;
+      let usbcVTop = null;
+      let usbcVBot = null;
+      let midProtAbove = 0;
+      let midProtBelow = 0;
+
+      let floor_margin = Infinity;
+      let floor_crit = null;
+      let db_pcb_floor_hit = false;
+      let usbc_floor_hit = false;
+
+      let top_margin = Infinity;
+      let top_crit = null;
+      let hits_main_pcb = false;
+      let hits_socket = false;
+      let hits_plate_or_sw = false;
+      let socket_overlap = 0;
+      const hitSocketIndices = new Set();
+
+      let hits_rear_wall = false;
+      let hits_front_wall = false;
+      let usbc_inward = 0;
+      let usbc_outward = 0;
+      let usbc_recess_warn = false;
+      let usbc_pad_alarm = false;
+
+      if (s.typec_enabled) {
+        if (s.typec_mount === 'daughterboard') {
+          const db_t_pcb = s.t_pcb;
+          if (s.db_mode === 'parallel_floor') {
+            const x1 = x_rear_inner + s.db_pos;
+            const x2 = x1 + s.d_db;
+            const ux1 = x1 + s.usbc_offset;
+            const ux2 = ux1 + usbcLen;
+
+            let pcbYBot, pcbYTop, uYBot, uYTop;
+            if (s.db_orient === 'bottom') {
+              uYBot   = s.t_bot + s.db_gap_floor;
+              uYTop   = uYBot + USBC_H;
+              pcbYBot = uYTop - usbcSink;
+              pcbYTop = pcbYBot + db_t_pcb;
+            } else {
+              pcbYBot = s.t_bot + s.db_gap_floor;
+              pcbYTop = pcbYBot + db_t_pcb;
+              uYBot   = pcbYTop - usbcSink;
+              uYTop   = uYBot + USBC_H;
+            }
+            midProtAbove = Math.max(0, uYTop - pcbYTop);
+            midProtBelow = Math.max(0, pcbYBot - uYBot);
+
+            dbPcbPoly = [
+              { x: x1, y: pcbYTop }, { x: x2, y: pcbYTop },
+              { x: x2, y: pcbYBot }, { x: x1, y: pcbYBot }
+            ];
+            usbcPoly = [
+              { x: ux1, y: uYTop }, { x: ux2, y: uYTop },
+              { x: ux2, y: uYBot }, { x: ux1, y: uYBot }
+            ];
+            usbcCenter = { x: (ux1 + ux2) / 2, y: (uYBot + uYTop) / 2 };
+            usbcAngleDeg = 0;
+          } else {
+            // Parallel to Main PCB
+            const u1 = u_pcb_rear + s.db_pos;
+            const u2 = u1 + s.d_db;
+            const uu1 = u1 + s.usbc_offset;
+            const uu2 = uu1 + usbcLen;
+
+            let pcbVTop, pcbVBot, uVTop, uVBot;
+            if (s.db_orient === 'bottom') {
+              pcbVTop = -s.db_gap_pcb;
+              pcbVBot = pcbVTop - db_t_pcb;
+              uVTop   = pcbVBot + usbcSink;
+              uVBot   = uVTop - USBC_H;
+            } else {
+              uVTop   = -s.db_gap_pcb;
+              uVBot   = uVTop - USBC_H;
+              pcbVTop = uVBot + usbcSink;
+              pcbVBot = pcbVTop - db_t_pcb;
+            }
+            midProtAbove = Math.max(0, uVTop - pcbVTop);
+            midProtBelow = Math.max(0, pcbVBot - uVBot);
+
+            dbPcbPoly = [pt(u1, pcbVTop), pt(u2, pcbVTop), pt(u2, pcbVBot), pt(u1, pcbVBot)];
+            usbcPoly  = [pt(uu1, uVTop), pt(uu2, uVTop), pt(uu2, uVBot), pt(uu1, uVBot)];
+            usbcCenter = pt((uu1 + uu2) / 2, (uVTop + uVBot) / 2);
+            usbcAngleDeg = s.theta;
+          }
+        } else {
+          // Main PCB Direct Mount (SMT or Mid-mount)
+          const uu1 = u_pcb_rear + s.usbc_offset;
+          const uu2 = uu1 + usbcLen;
+          if (s.main_side === 'bottom') {
+            usbcVTop = 0 + usbcSink;
+            usbcVBot = usbcVTop - USBC_H;
+          } else {
+            usbcVBot = v_pcb_top - usbcSink;
+            usbcVTop = usbcVBot + USBC_H;
+          }
+          midProtAbove = Math.max(0, usbcVTop - v_pcb_top);
+          midProtBelow = Math.max(0, 0 - usbcVBot);
+
+          usbcPoly = [pt(uu1, usbcVTop), pt(uu2, usbcVTop), pt(uu2, usbcVBot), pt(uu1, usbcVBot)];
+          usbcCenter = pt((uu1 + uu2) / 2, (usbcVTop + usbcVBot) / 2);
+          usbcAngleDeg = s.theta;
+        }
+
+        // North-facing insertion depth & mounting pad boundary checks
+        if (s.usbc_dir === 'north') {
+          usbc_inward  = Math.max(0, s.usbc_offset);
+          usbc_outward = Math.max(0, -s.usbc_offset);
+          usbc_recess_warn = usbc_inward > USBC_NORTH_RECESS_WARN + 0.0005;
+          usbc_pad_alarm = s.usbc_type === 'midmount'
+            ? (usbc_outward > USBC_NORTH_PAD_MID + 0.0005)
+            : (usbc_outward >= USBC_NORTH_PAD_SMT - 0.0005);
+        }
+
+        // =========================================================================
+        // Exact Collision & Clearance Solver
+        // =========================================================================
+        const typecPts = [
+          ...(dbPcbPoly ? dbPcbPoly.map(p => ({ ...p, part: 'dbPcb' })) : []),
+          ...usbcPoly.map(p => ({ ...p, part: 'usbc' }))
+        ];
+
+        // 1. Floor clearance
+        typecPts.forEach(p => {
+          const m = p.y - s.t_bot;
+          if (m < floor_margin) {
+            floor_margin = m;
+            floor_crit = { ...p, margin: m };
+          }
+          if (m < -0.001) {
+            if (p.part === 'dbPcb') db_pcb_floor_hit = true;
+            if (p.part === 'usbc')  usbc_floor_hit = true;
+          }
+        });
+
+        // 2. Top / Side機構 interference
+        if (s.typec_mount === 'daughterboard') {
+          let pcbMargin = Infinity;
+          typecPts.forEach(p => {
+            const uv = toUV(p.x, p.y);
+            const mPcb = -uv.v;
+            if (mPcb < pcbMargin) {
+              pcbMargin = mPcb;
+              top_crit = { ...p, uv, margin: mPcb };
+            }
+            if (mPcb < -0.001) hits_main_pcb = true;
+          });
+
+          let sockMargin = Infinity;
+          if (sockDepth > 0.001) {
+            socketBoxes.forEach(sb => {
+              const ov1 = polygonsOverlapSAT(dbPcbPoly, sb.poly);
+              const ov2 = polygonsOverlapSAT(usbcPoly, sb.poly);
+              const maxOv = Math.max(ov1, ov2);
+              if (maxOv > 0.001) {
+                hits_socket = true;
+                socket_overlap = Math.max(socket_overlap, maxOv);
+                hitSocketIndices.add(sb.idx);
+              }
+              typecPts.forEach(p => {
+                const uv = toUV(p.x, p.y);
+                if (uv.u >= sb.u1 - 0.01 && uv.u <= sb.u2 + 0.01) {
+                  const mS = (-sockDepth) - uv.v;
+                  if (mS < sockMargin) sockMargin = mS;
+                }
+              });
+            });
+          }
+          top_margin = Math.min(pcbMargin, sockMargin);
+          if (hits_socket && top_margin > -socket_overlap) {
+            top_margin = -socket_overlap;
+          }
+        } else {
+          // Main PCB Direct: check bottom sockets if protruding below PCB, and top plate/switches if protruding above PCB
+          const uu1 = u_pcb_rear + s.usbc_offset;
+          const uu2 = uu1 + usbcLen;
+          const checksBottom = usbcVBot < -0.001;
+          const checksTop    = usbcVTop > v_pcb_top + 0.001;
+
+          let botSockMargin = Infinity;
+          if (checksBottom && sockDepth > 0.001) {
+            socketBoxes.forEach(sb => {
+              const ov = polygonsOverlapSAT(usbcPoly, sb.poly);
+              if (ov > 0.001) {
+                hits_socket = true;
+                socket_overlap = Math.max(socket_overlap, ov);
+                hitSocketIndices.add(sb.idx);
+              }
+              const gap = Math.max(sb.u1 - uu2, uu1 - sb.u2);
+              if (gap < botSockMargin) botSockMargin = gap;
+            });
+            if (hits_socket) botSockMargin = -socket_overlap;
+          }
+
+          let topPlateMargin = Infinity;
+          if (checksTop) {
+            const plateClear = v_plate_bot - usbcVTop;
+            let swHitOv = 0;
+            switchUpperBoxes.forEach(swb => {
+              const ov = polygonsOverlapSAT(usbcPoly, swb.poly);
+              if (ov > 0.001) {
+                hits_plate_or_sw = true;
+                swHitOv = Math.max(swHitOv, ov);
+              }
+            });
+            if (plateClear < -0.001) hits_plate_or_sw = true;
+            topPlateMargin = hits_plate_or_sw ? Math.min(plateClear, -swHitOv) : plateClear;
+          }
+
+          if (checksBottom && checksTop) {
+            top_margin = Math.min(Number.isFinite(botSockMargin) ? botSockMargin : 9.99, topPlateMargin);
+          } else if (checksBottom) {
+            top_margin = Number.isFinite(botSockMargin) ? botSockMargin : 9.99;
+          } else if (checksTop) {
+            top_margin = topPlateMargin;
+          } else {
+            top_margin = 9.99;
+          }
+        }
+
+        // 3. Inner wall bounds check
+        hits_rear_wall  = typecPts.some(p => p.x < x_rear_inner - 0.02);
+        hits_front_wall = typecPts.some(p => p.x > x_front_inner + 0.02);
+      }
+
+      return {
+        rad, cosT, sinT, pt, toUV,
+        capGap, minGap, maxGap, minPitch, maxPitch, uniformPitch,
+        keyZoneSpan, L_min, extraL,
+        actualRearDist, actualFrontDist,
+        u_pcb_rear, u_pcb_front, L_total,
+        x_rear_inner, x_front_inner,
+        v_pcb_top, v_plate_bot, v_plate_top, v_sw_top, v_stem_top, v_cap_bot, v_cap_top, v_upper_top,
+        sw_total_above_pcb,
+        p_rear_top, p_front_top, p_r4_top,
+        rear_case_h, front_case_h, r4_cap_h,
+        rows, sockInfo, sockW, sockDepth, sockOffset, socketBoxes, front_sock_margin,
+        sockRearWallPen, sockFrontWallPen, sockWallHitIndices,
+        usbcLen, usbcSink, usbc_pad_limit, midProtAbove, midProtBelow, usbcVTop, usbcVBot,
+        usbc_inward, usbc_outward, usbc_recess_warn, usbc_pad_alarm,
+        dbPcbPoly, usbcPoly, usbcCenter, usbcAngleDeg,
+        floor_margin, floor_crit, db_pcb_floor_hit, usbc_floor_hit,
+        top_margin, top_crit, hits_main_pcb, hits_socket, hits_plate_or_sw, socket_overlap, hitSocketIndices,
+        hits_rear_wall, hits_front_wall
+      };
+    }
+
+    /**
+     * Numerical Binary Search: Minimum Non-Interfering Tilt Angle (0.00° ~ 25.00°)
+     */
+    function solveMinTiltAngle(s) {
+      const isClear = (deg) => {
+        const g = computeGeometry({ ...s, theta: deg });
+        if (!s.typec_enabled) {
+          return g.front_sock_margin >= -0.0005;
+        }
+        const noBottomHit = g.floor_margin >= -0.0005 && g.front_sock_margin >= -0.0005;
+        const noUpperHit  = !g.hits_main_pcb && !g.hits_socket && !g.hits_plate_or_sw;
+        if (s.typec_mount === 'daughterboard') {
+          return noBottomHit && noUpperHit && g.top_margin >= -0.0005;
+        }
+        return noBottomHit && noUpperHit;
+      };
+
+      if (isClear(0)) return 0;
+      let hi = 25;
+      if (!isClear(hi)) return NaN;
+
+      let lo = 0;
+      for (let i = 0; i < 32; i++) {
+        const mid = (lo + hi) / 2;
+        if (isClear(mid)) hi = mid;
+        else lo = mid;
+      }
+      return hi;
+    }
+
+    /**
+     * Engineering Diagnostics & Rule Checker
+     */
+    function evaluateDiagnostics(s, g, minTilt) {
+      const items = [];
+      const err  = (title, detail) => items.push({ level: 'error', title, detail });
+      const warn = (title, detail) => items.push({ level: 'warn',  title, detail });
+
+      // 1. Bottom plate & Rear/Front Wall thickness (MJF PA12 rules)
+      if (s.t_bot < 0.80) {
+        err('底板壁厚過薄 (破裂危險)', `底板厚度 ${fmt2(s.t_bot)} mm (< 0.80 mm)，MJF PA12 極易翹曲破裂。`);
+      } else if (s.t_bot < 1.20) {
+        warn('底板壁厚低於建議值', `底板厚度 ${fmt2(s.t_bot)} mm (< 1.20 mm)，建議 ≥ 1.20 mm 確保剛性。`);
+      }
+
+      if (s.t_wall_rear < 0.80) {
+        err('後側壁過薄', `後側壁厚度 ${fmt2(s.t_wall_rear)} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。`);
+      } else if (s.t_wall_rear < 1.20) {
+        warn('後側壁偏薄', `後側壁厚度 ${fmt2(s.t_wall_rear)} mm (< 1.20 mm)，建議 ≥ 1.20 mm。`);
+      }
+
+      if (s.t_wall_front < 0.80) {
+        err('前側壁過薄', `前側壁厚度 ${fmt2(s.t_wall_front)} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。`);
+      } else if (s.t_wall_front < 1.20) {
+        warn('前側壁偏薄', `前側壁厚度 ${fmt2(s.t_wall_front)} mm (< 1.20 mm)，建議 ≥ 1.20 mm。`);
+      }
+
+      // 2. Hotswap Socket Datasheet Checks (Skipped in Direct Solder mode)
+      const hsSpec = HOTSWAP_SPECS[s.hs_mode];
+      if (s.hs_mode !== 'solder') {
+        if (s.t_pcb < hsSpec.bossDepth) {
+          warn(
+            `主 PCB 過薄，${hsSpec.name}入板凸台會凸出頂面`,
+            `${hsSpec.partNo} 規格書入板凸台深度為 ${fmt2(hsSpec.bossDepth)} mm，目前主 PCB 厚度僅 ${fmt2(s.t_pcb)} mm，會導致軸座凸台頂起軸體底面（建議 PCB ≥ ${fmt2(hsSpec.recPcb)} mm）。`
+          );
+        }
+        if (g.sockInfo.postExceeds) {
+          warn(
+            '軸體中心柱穿透深度大於熱插拔座高度',
+            `${getSwitchDisplayLabel(s)} 中心柱長 ${fmt2(g.sockInfo.prof.postLen)} mm，扣除 PCB (${fmt2(s.t_pcb)} mm) 後向下凸出 ${fmt2(g.sockInfo.postProtrusion)} mm，大於軸座設定值 ${fmt2(g.sockInfo.userDepth)} mm；已自動改用 <strong>${fmt2(g.sockInfo.effDepth)} mm</strong> 計算底部干涉。`
+          );
+        }
+      }
+
+      // 2b. Shifted Hotswap Socket vs Rear / Front Inner Wall Interference
+      if (g.sockRearWallPen > 0.001) {
+        err(
+          '平移後熱插拔座撞擊後側壁內面',
+          `${hsSpec.name}向後壁偏移 (${fmt3(g.sockOffset)} mm) 後，R1 軸座已超出主 PCB 後緣並貫穿後側壁達 <strong>${fmt2(g.sockRearWallPen)} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬後壁距，或改為「燈口朝後壁 (北向)」。`
+        );
+      }
+      if (g.sockFrontWallPen > 0.001) {
+        err(
+          '平移後熱插拔座撞擊前側壁內面',
+          `${hsSpec.name}向前壁偏移 (+${fmt3(g.sockOffset)} mm) 後，最前排軸座已超出主 PCB 前緣並貫穿前側壁達 <strong>${fmt2(g.sockFrontWallPen)} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬前壁距，或改為「燈口朝前壁 (南向)」。`
+        );
+      }
+
+      // 3. MX 5.00 mm Plate Reference Check
+      if (g.sockInfo.prof.family === 'mx') {
+        const mxPlateSum = s.g_plate + s.t_plate;
+        if (Math.abs(mxPlateSum - 5.00) > 0.20) {
+          warn(
+            'MX 定位板基準高度偏離標準 5.00 mm',
+            `目前「板隙 (${fmt2(s.g_plate)}) + 定位板 (${fmt2(s.t_plate)}) = ${fmt2(mxPlateSum)} mm」，偏離 MX 標準 5.00 mm ±0.20 mm，可能導致軸體卡扣無法鎖緊或虛位。`
+          );
+        }
+      }
+
+      // 4. Type-C Floor, Upper/Socket/Plate & North-Facing Pad/Depth Checks
+      if (s.typec_enabled) {
+        if (g.floor_margin < -0.001) {
+          const targetName = s.typec_mount === 'daughterboard' ? '獨立 Type-C 小板' : '主 PCB 直裝 Type-C 母座';
+          const advice = Number.isFinite(minTilt)
+            ? `建議將鍵盤傾角提高至 <strong>${fmt2(minTilt)}°</strong> 以上，或增加前緣內部淨空。`
+            : `請增加前緣內部淨空或調整 Type-C 位置。`;
+          err(
+            `${targetName}貫穿底板內面`,
+            `向下穿透底板達 <strong>${fmt2(Math.abs(g.floor_margin))} mm</strong>！${advice}`
+          );
+        } else if (g.floor_margin < 0.35 && !(s.typec_mount === 'daughterboard' && s.db_mode === 'parallel_floor')) {
+          warn(
+            'Type-C 底部餘量偏緊',
+            `目前距離底板內面僅 ${fmt2(g.floor_margin)} mm (< 0.35 mm)，建議預留 ≥ 0.35 mm 公差。`
+          );
+        }
+
+        // 5. Type-C Upper / Socket / Plate Interference
+        const sockTerm = s.hs_mode === 'solder' ? '直焊針腳底部' : '熱插拔軸座底部';
+        if (s.typec_mount === 'daughterboard') {
+          if (g.hits_main_pcb) {
+            err('小板撞擊主 PCB 底面', `小板模組已向上貫穿主 PCB，請提高傾角或調降小板高度。`);
+          } else if (g.hits_socket) {
+            const advice = Number.isFinite(minTilt)
+              ? `建議提高傾角至 <strong>${fmt2(minTilt)}°</strong> 以上，或左右平移母座／調整燈口朝向避開軸座。`
+              : `請增加傾角或調整小板位置。`;
+            err(`小板撞擊${sockTerm}`, `與${sockTerm}發生碰撞（干涉 <strong>${fmt2(Math.abs(g.top_margin))} mm</strong>）！${advice}`);
+          } else if (g.top_margin < 0.30) {
+            warn('小板上方餘量偏緊', `小板距離上方軸座 / 主 PCB 僅 ${fmt2(g.top_margin)} mm (< 0.30 mm)。`);
+          }
+        } else {
+          if (g.hits_socket) {
+            err(`主 PCB 直裝母座與${sockTerm}側向碰撞`, `母座與鄰近${sockTerm}重疊（干涉 <strong>${fmt2(Math.abs(g.top_margin))} mm</strong>），請左右拖動母座至無軸座區、切換燈口朝向或加寬前後壁距。`);
+          }
+          if (g.hits_plate_or_sw) {
+            const topProtrude = Math.max(0, (g.usbcVTop || 0) - g.v_pcb_top);
+            err('主 PCB 直裝母座撞擊定位板／軸體', `母座高出主 PCB 頂面 ${fmt2(topProtrude)} mm，與上方定位板（板隙 ${fmt2(s.g_plate)} mm）或軸體發生碰撞！建議調整沉板深度、於定位板局部開窗或改裝底面。`);
+          }
+          if (!g.hits_socket && !g.hits_plate_or_sw && g.top_margin < 0.40) {
+            warn('直裝母座與周邊機構間距偏緊', `與鄰近軸座／定位板距離僅 ${fmt2(g.top_margin)} mm (< 0.40 mm)。`);
+          }
+        }
+
+        // 5b. North-facing (7.40 x 3.39) Insertion Depth & Mounting Pad Boundary Checks
+        if (s.usbc_dir === 'north') {
+          const pkgLbl = s.usbc_type === 'midmount' ? '沉板 Type-C' : '標準貼片 Type-C';
+          if (g.usbc_recess_warn) {
+            warn(
+              `${pkgLbl}內縮超過 2.00 mm — 公頭插入深度警告`,
+              `目前 C 口向板內退縮 <strong>${fmt2(g.usbc_inward)} mm</strong> (> 2.00 mm)，Type-C 公頭外殼可能受阻於板緣或後壁導致插不到底、接觸不良，建議將內縮量控制在 2.00 mm 以內。`
+            );
+          }
+          if (g.usbc_pad_alarm) {
+            const limitTxt = s.usbc_type === 'midmount' ? '超過 1.00 mm' : '達 1.70 mm 以上';
+            warn(
+              `${pkgLbl}向外移動超限 — 接觸固定焊盤警報`,
+              `目前 C 口向外探出板緣 <strong>${fmt2(g.usbc_outward)} mm</strong>（${limitTxt}），已觸及／越過前排固定焊盤區！`
+            );
+            err(
+              s.typec_mount === 'daughterboard'
+                ? '小板 PCB 長度錯誤 (接觸固定焊盤越界)'
+                : '小板 / 主 PCB 長度錯誤 (接觸固定焊盤越界)',
+              `${pkgLbl}向外偏移 ${fmt2(g.usbc_outward)} mm 已觸發固定焊盤警報，導致焊盤懸空或超出板邊！請將母座往板內移回（向外偏移須 ${s.usbc_type === 'midmount' ? '≤ 1.00 mm' : '< 1.70 mm'}）或修正 PCB 長度設計。`
+            );
+          }
+        }
+      }
+
+      // 6. Front-most Hotswap Socket / Solder Pin vs Floor
+      if (g.front_sock_margin < -0.001) {
+        const partLbl = s.hs_mode === 'solder' ? '最前排直焊針腳' : '最前排熱插拔座／軸柱';
+        err(
+          `${partLbl}撞擊底板`,
+          `前排底部凸出 (${fmt2(g.sockDepth)} mm) 貫穿底板內面 <strong>${fmt2(Math.abs(g.front_sock_margin))} mm</strong>，請將「前緣內部淨空」至少調高至 ${fmt2(g.sockDepth + 0.30)} mm。`
+        );
+      } else if (g.front_sock_margin < 0.25) {
+        warn('最前排底部淨空偏緊', `距離底板內面僅餘 ${fmt2(g.front_sock_margin)} mm (< 0.25 mm)。`);
+      }
+
+      // 7. Per-Row 1u Pitch, Keycap Width & Adjacent Pair Gap Validation
+      const pitchTooSmallRows = g.rows.filter(r => r.row1uPitch < LOCKED_SW_W - 0.0005);
+      if (pitchTooSmallRows.length > 0) {
+        const listStr = pitchTooSmallRows.map(r => `${r.label} (${fmt2(r.row1uPitch)} mm)`).join('、');
+        err('部分列 1u 軸距小於鎖定軸體寬度 (14.00 mm)', `${listStr} 軸距小於 14.00 mm，相鄰軸體本體將會直接互撞！`);
+      }
+      if (s.w_cap_1u < LOCKED_SW_W - 0.0005) {
+        err('鍵帽 1u 寬度小於軸體寬度', `目前鍵帽寬度 ${fmt2(s.w_cap_1u)} mm 小於鎖定軸寬 14.00 mm。`);
+      }
+
+      if (g.rows.length === 1) {
+        const g0 = g.rows[0].rowCapGap;
+        if (g0 < -0.0005) {
+          err('R1 鍵帽寬度大於該列軸距', `R1 鍵帽 1u 寬度 (${fmt2(s.w_cap_1u)} mm) 大於軸距 (${fmt2(g.rows[0].row1uPitch)} mm)！`);
+        } else if (g0 < 0.40) {
+          warn('R1 鍵帽空隙偏窄', `R1 鍵帽空隙僅 ${fmt2(g0)} mm (< 0.40 mm)。`);
+        }
+      } else {
+        const negPairs = [];
+        const tightPairs = [];
+        for (let i = 0; i < g.rows.length - 1; i++) {
+          const rA = g.rows[i];
+          const rB = g.rows[i + 1];
+          const pairGap = (rA.rowCapGap + rB.rowCapGap) / 2;
+          if (pairGap < -0.0005) {
+            negPairs.push(`${rA.label}-${rB.label} (${fmt2(pairGap)} mm)`);
+          } else if (pairGap < 0.40) {
+            tightPairs.push(`${rA.label}-${rB.label} (${fmt2(pairGap)} mm)`);
+          }
+        }
+        if (negPairs.length > 0) {
+          err('相鄰鍵帽碰撞重疊', `以下相鄰列鍵帽空隙為負值，按鍵將會互撞卡鍵：${negPairs.join('、')}！`);
+        } else if (tightPairs.length > 0) {
+          warn('相鄰鍵帽空隙過窄', `以下相鄰列鍵帽空隙小於 0.40 mm，按壓易刮擦：${tightPairs.join('、')}。`);
+        }
+      }
+
+      // 8. Negative Plate Gap
+      if (s.g_plate < 0) {
+        err('PCB 與定位板公差空隙為負值', `目前空隙 ${fmt2(s.g_plate)} mm，定位板與主 PCB 重疊！`);
+      }
+
+      return items;
+    }
+
+    /**
+     * Render All UI Readouts, KPIs, Modal Summaries & Diagnostics (2 decimals on KPIs)
+     */
+    function renderReadouts(s, g, minTilt, diags) {
+      // KPI Strip
+      document.getElementById('kpi-front-case').textContent = fmt2(g.front_case_h);
+      document.getElementById('kpi-rear-case').textContent  = fmt2(g.rear_case_h);
+      document.getElementById('kpi-r4-cap').textContent     = fmt2(g.r4_cap_h);
+      document.getElementById('kpi-min-tilt').textContent   = Number.isFinite(minTilt) ? fmt2(minTilt) : 'N/A';
+
+      const setMarginCard = (valId, cardId, subId, margin, warnThresh, okSub) => {
+        const elVal  = document.getElementById(valId);
+        const elCard = document.getElementById(cardId);
+        const elSub  = document.getElementById(subId);
+        elVal.textContent = (margin >= 0 ? '+' : '') + fmt2(margin);
+
+        if (margin < -0.001) {
+          elVal.className  = 'text-lg font-mono font-bold text-rose-400';
+          elCard.className = 'rounded-xl bg-rose-950/35 border border-rose-500/50 p-2.5 sm:p-3 flex flex-col justify-between transition-colors';
+          elSub.textContent = `干涉 ${fmt2(Math.abs(margin))} mm`;
+        } else if (margin < warnThresh) {
+          elVal.className  = 'text-lg font-mono font-bold text-amber-400';
+          elCard.className = 'rounded-xl bg-amber-950/25 border border-amber-500/40 p-2.5 sm:p-3 flex flex-col justify-between transition-colors';
+          elSub.textContent = '餘量偏緊';
+        } else {
+          elVal.className  = 'text-lg font-mono font-bold text-emerald-400';
+          elCard.className = 'rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between transition-colors';
+          elSub.textContent = okSub;
+        }
+      };
+
+      const floorWarn = (s.typec_mount === 'daughterboard' && s.db_mode === 'parallel_floor') ? -0.001 : 0.35;
+      const topLabel = document.getElementById('kpi-top-label');
+
+      if (!s.typec_enabled) {
+        const setOffCard = (valId, cardId, subId, subTxt) => {
+          const elVal  = document.getElementById(valId);
+          const elCard = document.getElementById(cardId);
+          const elSub  = document.getElementById(subId);
+          elVal.textContent = 'OFF';
+          elVal.className   = 'text-lg font-mono font-bold text-slate-500';
+          elCard.className  = 'rounded-xl bg-slate-900/70 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between transition-colors';
+          elSub.textContent = subTxt;
+        };
+        setOffCard('kpi-floor-margin', 'kpi-floor-card', 'kpi-floor-sub', '已關閉 Type-C 模擬');
+        topLabel.textContent = '上方機構餘量';
+        setOffCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', '已關閉 Type-C 模擬');
+      } else {
+        setMarginCard('kpi-floor-margin', 'kpi-floor-card', 'kpi-floor-sub', g.floor_margin, floorWarn, '對底板安全');
+
+        if (s.typec_mount === 'daughterboard') {
+          topLabel.textContent = '小板上方餘量';
+          setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.30, '對軸座 / 主PCB');
+        } else if (g.usbcVTop > g.v_pcb_top + 0.001 && g.usbcVBot < -0.001) {
+          topLabel.textContent = '沉板母座周邊餘量';
+          setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.35, '對軸座與定位板');
+        } else if (g.usbcVBot < -0.001) {
+          topLabel.textContent = '母座側向軸座距';
+          setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.40, '無軸座干涉');
+        } else {
+          topLabel.textContent = '母座至定位板隙';
+          setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.30, '板下淨空安全');
+        }
+      }
+
+      // HUD Pill
+      let mountTxt = 'Type-C 已關閉';
+      if (s.typec_enabled) {
+        const dirTag = s.usbc_dir === 'north' ? '朝北7.4' : '側向8.94';
+        const pkgTag = s.usbc_type === 'midmount' ? '沉板' : '貼片';
+        mountTxt = s.typec_mount === 'daughterboard'
+          ? `獨立小板(${s.db_mode === 'parallel_floor' ? '平行底板' : '平行PCB'}·${dirTag}·${pkgTag})`
+          : `主PCB直裝(${s.main_side === 'bottom' ? '底面' : '頂面'}·${dirTag}·${pkgTag})`;
+      }
+      const pitchHud = g.uniformPitch ? fmt2(g.minPitch) : `${fmt2(g.minPitch)}~${fmt2(g.maxPitch)}`;
+      const gapHud   = g.uniformPitch ? fmt2(g.minGap)   : `${fmt2(g.minGap)}~${fmt2(g.maxGap)}`;
+      const hsHud = s.hs_mode === 'solder'
+        ? `直焊(凸${fmt2(g.sockDepth)}mm)`
+        : `${HOTSWAP_SPECS[s.hs_mode].name}(${fmt2(g.sockDepth)}mm / ${g.sockOffset >= 0 ? '+' : ''}${fmt2(g.sockOffset)})`;
+      document.getElementById('hud-line').textContent =
+        `${getSwitchDisplayLabel(s)} · ${hsHud} · ${mountTxt} · 軸距 ${pitchHud} / 空隙 ${gapHud}`;
+
+      // Panel 1 Mid-mount Protrusion & North-facing Live Status Pill
+      if (s.typec_enabled && s.usbc_type === 'midmount') {
+        document.getElementById('badge-midmount-protrusion').textContent =
+          `沉板凸出：板頂 +${fmt2(g.midProtAbove)} mm ｜ 板底 -${fmt2(g.midProtBelow)} mm`;
+      }
+      const northPill = document.getElementById('badge-usbc-north-status');
+      if (s.typec_enabled && s.usbc_dir === 'north') {
+        northPill.classList.remove('hidden');
+        if (g.usbc_pad_alarm) {
+          northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-rose-950/50 border-rose-500/50 text-rose-300';
+          northPill.textContent = `❌ 向外探出 ${fmt2(g.usbc_outward)} mm（觸碰固定焊盤＋小板長度錯誤）`;
+        } else if (g.usbc_recess_warn) {
+          northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-amber-950/40 border-amber-500/45 text-amber-300';
+          northPill.textContent = `⚠ 向內退縮 +${fmt2(g.usbc_inward)} mm（> 2.00 mm 插入深度警告）`;
+        } else if (g.usbc_outward > 0.0005) {
+          northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-sky-950/40 border-sky-500/40 text-sky-300';
+          northPill.textContent = `向外探出 ${fmt2(g.usbc_outward)} mm（焊盤安全上限 ${fmt2(g.usbc_pad_limit)} mm）`;
+        } else if (g.usbc_inward > 0.0005) {
+          northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-emerald-950/35 border-emerald-500/35 text-emerald-300';
+          northPill.textContent = `向內退縮 +${fmt2(g.usbc_inward)} mm（安全 ≤ 2.00 mm）`;
+        } else {
+          northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-emerald-950/35 border-emerald-500/35 text-emerald-300';
+          northPill.textContent = `✓ 與板後緣齊平 0.00 mm（內縮限 2.00 / 外移限 ${fmt2(g.usbc_pad_limit)}）`;
+        }
+      } else {
+        northPill.classList.add('hidden');
+      }
+
+      // Panel 2 PCB Auto-Calculated Status Card
+      const alignMap = { rear: '靠後壁', front: '靠前壁', center: '均分置中' };
+      const badgeMode = document.getElementById('badge-pcb-mode');
+      badgeMode.textContent = s.auto_pcb_l ? '自動聯動' : `手動 (${alignMap[s.key_align]})`;
+      badgeMode.className = s.auto_pcb_l
+        ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono text-emerald-300'
+        : 'px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-[10px] font-mono text-sky-300';
+
+      document.getElementById('sum-pcb-l').textContent      = `${fmt2(s.L_pcb)} mm`;
+      document.getElementById('sum-case-total').textContent = `${fmt2(g.L_total)} mm`;
+      document.getElementById('sum-rear-dist').textContent  = `${fmt2(g.actualRearDist)} mm`;
+      document.getElementById('sum-front-dist').textContent = `${fmt2(g.actualFrontDist)} mm`;
+
+      // Modal Live Summary
+      document.getElementById('lbl-modal-lmin').textContent = `最小下限 L_min = ${fmt3(g.L_min)} mm`;
+      document.getElementById('mod-sum-span').textContent   = `${fmt2(g.keyZoneSpan)} mm`;
+      document.getElementById('mod-sum-lmin').textContent   = `${fmt2(g.L_min)} mm`;
+      document.getElementById('mod-sum-l').textContent      = `${fmt2(s.L_pcb)} mm`;
+      document.getElementById('mod-sum-rear').textContent   = `${fmt2(g.actualRearDist)} mm`;
+      document.getElementById('mod-sum-front').textContent  = `${fmt2(g.actualFrontDist)} mm`;
+      document.getElementById('mod-sum-total').textContent  = `${fmt2(g.L_total)} mm`;
+
+      // Panel 3 & 4 Badges
+      const lblEff = document.getElementById('lbl-eff-socket');
+      const badgeEff = document.getElementById('badge-eff-socket');
+      if (s.hs_mode === 'solder') {
+        lblEff.textContent = '實際底部凸出';
+        badgeEff.textContent = `${fmt2(g.sockDepth)} mm (針腳${fmt2(g.sockInfo.pinLen)}−PCB${fmt2(s.t_pcb)})`;
+      } else {
+        lblEff.textContent = '實際底部凸出 (含軸柱檢核)';
+        badgeEff.textContent = `${fmt2(g.sockDepth)} mm`;
+      }
+
+      const badgeOffset = document.getElementById('badge-hs-offset');
+      if (g.sockOffset >= 0) {
+        badgeOffset.textContent = `往前壁 +${fmt3(g.sockOffset)} mm`;
+      } else {
+        badgeOffset.textContent = `往後壁 ${fmt3(g.sockOffset)} mm`;
+      }
+
+      document.getElementById('badge-sw-total').textContent = `PCB上總高 ${fmt2(g.sw_total_above_pcb)} mm`;
+      const gapEl = document.getElementById('badge-cap-gap');
+      gapEl.textContent = g.uniformPitch
+        ? `${fmt3(g.minGap)} mm`
+        : `${fmt3(g.minGap)} ~ ${fmt3(g.maxGap)} mm`;
+      gapEl.className = g.minGap < -0.0005 ? 'font-mono font-bold text-rose-400'
+        : (g.minGap < 0.40 ? 'font-mono font-bold text-amber-300' : 'font-mono font-bold text-sky-300');
+
+      // Diagnostics Banner & List
+      const errors = diags.filter(d => d.level === 'error');
+      const warns  = diags.filter(d => d.level === 'warn');
+
+      const banner = document.getElementById('diag-banner');
+      const icon   = document.getElementById('diag-icon');
+      const title  = document.getElementById('diag-title');
+      const sub    = document.getElementById('diag-subtitle');
+      const badges = document.getElementById('diag-badges');
+      const list   = document.getElementById('diag-list');
+
+      if (errors.length > 0) {
+        banner.className = 'px-4 py-2.5 border-b border-rose-500/30 bg-rose-950/40 text-rose-200 flex flex-wrap items-center justify-between gap-2 transition-colors';
+        icon.textContent = '❌';
+        title.textContent = '幾何干涉報錯 — 偵測到實體碰撞或超限';
+        sub.textContent = Number.isFinite(minTilt)
+          ? `目前配置不干涉最小建議傾角：${fmt2(minTilt)}°`
+          : '請調整傾角、前緣淨空、壁距或 Type-C 位置';
+      } else if (warns.length > 0) {
+        banner.className = 'px-4 py-2.5 border-b border-amber-500/30 bg-amber-950/30 text-amber-200 flex flex-wrap items-center justify-between gap-2 transition-colors';
+        icon.textContent = '⚠️';
+        title.textContent = '公差與規格提醒 — 無硬碰撞，但部分數值需注意';
+        sub.textContent = '請檢視下方規格書與壁厚公差提示';
+      } else {
+        banner.className = 'px-4 py-2.5 border-b border-emerald-500/30 bg-emerald-950/30 text-emerald-200 flex flex-wrap items-center justify-between gap-2 transition-colors';
+        icon.textContent = '✅';
+        title.textContent = '機構檢核全部通過 — 結構與公差安全合理';
+        sub.textContent = `PCB 縱深 ${fmt2(s.L_pcb)} mm · 外殼總長 ${fmt2(g.L_total)} mm · 鍵帽空隙 ${gapHud} mm`;
+      }
+
+      badges.innerHTML = `
+        <span class="px-2 py-0.5 rounded-md ${errors.length ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-400'}">錯誤: ${errors.length}</span>
+        <span class="px-2 py-0.5 rounded-md ${warns.length ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-400'}">警告: ${warns.length}</span>
+      `;
+
+      if (diags.length === 0) {
+        list.innerHTML = `
+          <div class="rounded-lg bg-emerald-950/20 border border-emerald-500/20 px-3 py-2 text-emerald-300 flex items-center gap-2">
+            <span class="font-mono font-bold">[OK]</span>
+            <span>底板、前後壁、${HOTSWAP_SPECS[s.hs_mode].name} (下凸 ${fmt2(g.sockDepth)} mm)、Type-C 模組與軸距 (${pitchHud} mm) 配置皆無干涉。</span>
+          </div>
+        `;
+      } else {
+        list.innerHTML = diags.map(d => {
+          const isErr = d.level === 'error';
+          const cls = isErr ? 'bg-rose-950/30 border-rose-500/40 text-rose-200' : 'bg-amber-950/25 border-amber-500/35 text-amber-200';
+          const tag = isErr ? 'bg-rose-500/25 text-rose-300' : 'bg-amber-500/25 text-amber-300';
+          return `
+            <div class="rounded-lg border px-3 py-2 ${cls}">
+              <div class="flex items-center gap-2 mb-0.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-bold ${tag}">${isErr ? 'ERROR' : 'WARN'}</span>
+                <span class="font-semibold">${d.title}</span>
+              </div>
+              <p class="opacity-90 leading-relaxed">${d.detail}</p>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    /**
+     * SVG Element Factory
+     */
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, v);
+      }
+      if (text !== null) el.textContent = text;
+      return el;
+    }
+
+    /**
+     * Render CAD Side-View SVG (Strictly 2 decimals on all labels, generous viewBox padding)
+     */
+    function renderSVG(s, g) {
+      const svg = document.getElementById('cad-svg');
+      const showDims  = document.getElementById('toggle-dims').checked;
+      const showCaps  = document.getElementById('toggle-caps').checked;
+      const showZones = document.getElementById('toggle-zones').checked;
+
+      const layerIds = [
+        'layer-grid', 'layer-desk', 'layer-zones', 'layer-bottom-case',
+        'layer-pcb', 'layer-switches', 'layer-upper-case',
+        'layer-typec', 'layer-collisions', 'layer-dims'
+      ];
+      layerIds.forEach(id => { document.getElementById(id).innerHTML = ''; });
+
+      const P  = (u, v) => { const p = g.pt(u, v); return { x: p.x, y: -p.y }; };
+      const XY = (x, y) => ({ x, y: -y });
+      const polyStr = (pts) => pts.map(p => `${p.x.toFixed(3)},${p.y.toFixed(3)}`).join(' ');
+      const engPoly = (pts) => pts.map(p => `${p.x.toFixed(3)},${(-p.y).toFixed(3)}`).join(' ');
+
+      // Dynamic ViewBox with wide left/right margins so labels NEVER clip
+      const topPeak = Math.max(g.rear_case_h, g.r4_cap_h, g.pt(g.u_pcb_rear, g.v_cap_top).y, 24);
+      const minX = -26;
+      const maxX = g.L_total * g.cosT + 34;
+      const minY = -12;
+      const maxY = topPeak + 16;
+      const vbW  = maxX - minX;
+      const vbH  = maxY - minY;
+      svg.setAttribute('viewBox', `${minX.toFixed(2)} ${(-maxY).toFixed(2)} ${vbW.toFixed(2)} ${vbH.toFixed(2)}`);
+
+      const fSize = Math.max(2.1, Math.min(3.3, vbW * 0.021));
+
+      // 1. Grid
+      document.getElementById('layer-grid').appendChild(svgEl('rect', {
+        x: minX - 25, y: -maxY - 25, width: vbW + 50, height: vbH + 50,
+        fill: 'url(#grid-major)'
+      }));
+
+      // 2. Desk Reference & Orientation Headers
+      const gDesk = document.getElementById('layer-desk');
+      gDesk.appendChild(svgEl('line', {
+        x1: minX + 2, y1: 0, x2: maxX - 2, y2: 0,
+        stroke: '#64748b', 'stroke-width': 0.55, 'stroke-dasharray': '3,1.5'
+      }));
+      gDesk.appendChild(svgEl('text', {
+        x: minX + 2.5, y: -1.4, fill: '#64748b',
+        'font-size': fSize * 0.72, 'font-family': 'JetBrains Mono, monospace'
+      }, 'DESK Y=0.00'));
+
+      gDesk.appendChild(svgEl('text', {
+        x: 0, y: -(topPeak + 8.5), fill: '#38bdf8', 'font-size': fSize * 0.78,
+        'font-family': 'Inter, sans-serif', 'font-weight': '600'
+      }, '◀ 後緣 Rear (北)'));
+      gDesk.appendChild(svgEl('text', {
+        x: g.p_front_top.x, y: -(topPeak + 8.5), fill: '#38bdf8', 'font-size': fSize * 0.78,
+        'font-family': 'Inter, sans-serif', 'font-weight': '600', 'text-anchor': 'end'
+      }, '前緣 Front (南) ▶'));
+
+      // 3. Bottom Cavity Clearance Zone
+      const gZones = document.getElementById('layer-zones');
+      if (showZones) {
+        const pRearPCB  = g.pt(g.u_pcb_rear, 0);
+        const pFrontPCB = g.pt(g.u_pcb_front, 0);
+        gZones.appendChild(svgEl('polygon', {
+          points: polyStr([
+            XY(pRearPCB.x, pRearPCB.y),
+            XY(pFrontPCB.x, pFrontPCB.y),
+            XY(pFrontPCB.x, s.t_bot),
+            XY(pRearPCB.x, s.t_bot)
+          ]),
+          fill: 'url(#hatch-clearance)',
+          stroke: 'rgba(56, 189, 248, 0.25)',
+          'stroke-width': 0.25,
+          'stroke-dasharray': '1.2,1.2'
+        }));
+      }
+
+      // 4. BottomCase (Independent Rear & Front Walls)
+      const gBot = document.getElementById('layer-bottom-case');
+      const pRearSplit  = g.pt(0, s.t_pcb);
+      const pFrontSplit = g.pt(g.L_total, s.t_pcb);
+      const pRearInner  = g.pt(g.u_pcb_rear, 0);
+      const pFrontInner = g.pt(g.u_pcb_front, 0);
+
+      const botPts = [
+        XY(pRearSplit.x, pRearSplit.y),
+        XY(pRearSplit.x, 0),
+        XY(pFrontSplit.x, 0),
+        XY(pFrontSplit.x, pFrontSplit.y),
+        XY(g.pt(g.u_pcb_front, s.t_pcb).x, g.pt(g.u_pcb_front, s.t_pcb).y),
+        XY(pFrontInner.x, Math.max(s.t_bot, pFrontInner.y)),
+        XY(pFrontInner.x, s.t_bot),
+        XY(pRearInner.x, s.t_bot),
+        XY(pRearInner.x, Math.max(s.t_bot, pRearInner.y)),
+        XY(g.pt(g.u_pcb_rear, s.t_pcb).x, g.pt(g.u_pcb_rear, s.t_pcb).y),
+      ];
+      gBot.appendChild(svgEl('polygon', {
+        points: polyStr(botPts),
+        fill: '#475569', 'fill-opacity': '0.88',
+        stroke: '#94a3b8', 'stroke-width': 0.38
+      }));
+      gBot.appendChild(svgEl('line', {
+        x1: pRearInner.x, y1: -s.t_bot, x2: pFrontInner.x, y2: -s.t_bot,
+        stroke: '#e2e8f0', 'stroke-width': 0.38
+      }));
+
+      // 5. Main PCB, Tolerance Gap & Shifted Hotswap Sockets / Solder Pins
+      const gPcb = document.getElementById('layer-pcb');
+      gPcb.appendChild(svgEl('polygon', {
+        points: polyStr([
+          P(g.u_pcb_rear, 0),
+          P(g.u_pcb_front, 0),
+          P(g.u_pcb_front, g.v_pcb_top),
+          P(g.u_pcb_rear, g.v_pcb_top)
+        ]),
+        fill: '#15803d', stroke: '#4ade80', 'stroke-width': 0.35
+      }));
+
+      if (s.g_plate > 0.01) {
+        gPcb.appendChild(svgEl('polygon', {
+          points: polyStr([
+            P(g.u_pcb_rear + 0.3, g.v_pcb_top),
+            P(g.u_pcb_front - 0.3, g.v_pcb_top),
+            P(g.u_pcb_front - 0.3, g.v_plate_bot),
+            P(g.u_pcb_rear + 0.3, g.v_plate_bot)
+          ]),
+          fill: 'rgba(236, 72, 153, 0.22)',
+          stroke: 'rgba(244, 114, 182, 0.6)',
+          'stroke-width': 0.22,
+          'stroke-dasharray': '1.0,1.0'
+        }));
+      }
+
+      // Hotswap Sockets / Solder Pins (drawn at actual shifted center, spec width & effective depth)
+      if (g.sockDepth > 0.01) {
+        g.socketBoxes.forEach((sb, idx) => {
+          const sbMinY = Math.min(...sb.poly.map(p => p.y));
+          const isFloorErr = sbMinY < s.t_bot - 0.001;
+          const isHit = g.hitSocketIndices.has(idx);
+          const isWallHit = g.sockWallHitIndices.has(idx);
+          const isErr = isFloorErr || isHit || isWallHit;
+
+          gPcb.appendChild(svgEl('polygon', {
+            points: engPoly(sb.poly),
+            fill: isErr ? 'url(#hatch-danger)' : (s.hs_mode === 'solder' ? '#b45309' : '#d97706'),
+            stroke: isErr ? '#ef4444' : '#fbbf24',
+            'stroke-width': isErr ? 0.42 : 0.28
+          }));
+        });
+      }
+
+      // 6. Plate, Datasheet-Scaled Switches (14mm locked), Glowing LED Indicator & Multi-Unit Keycaps
+      const gSw = document.getElementById('layer-switches');
+      gSw.appendChild(svgEl('polygon', {
+        points: polyStr([
+          P(g.u_pcb_rear + 0.3, g.v_plate_bot),
+          P(g.u_pcb_front - 0.3, g.v_plate_bot),
+          P(g.u_pcb_front - 0.3, g.v_plate_top),
+          P(g.u_pcb_rear + 0.3, g.v_plate_top)
+        ]),
+        fill: '#9ca3af', stroke: '#f3f4f6', 'stroke-width': 0.28
+      }));
+
+      if (showCaps) {
+        const isMX = g.sockInfo.prof.family === 'mx';
+        g.rows.forEach(r => {
+          const uc = r.uc;
+          const swW = LOCKED_SW_W;
+          const capBotW = r.capW;
+          const capTopW = Math.max(4, r.capW * (isMX ? 0.74 : 0.82));
+
+          // Lower switch housing between PCB top and Plate bottom
+          if (g.v_plate_bot > g.v_pcb_top) {
+            gSw.appendChild(svgEl('polygon', {
+              points: polyStr([
+                P(uc - swW * 0.46, g.v_pcb_top),
+                P(uc + swW * 0.46, g.v_pcb_top),
+                P(uc + swW * 0.46, g.v_plate_bot),
+                P(uc - swW * 0.46, g.v_plate_bot)
+              ]),
+              fill: '#334155', stroke: '#64748b', 'stroke-width': 0.2
+            }));
+          }
+
+          // Glowing Cyan-Blue LED Indicator on Main PCB top surface (Rear/North or Front/South side)
+          // Drawn opposite to the shifted hotswap socket so orientation is unmistakable
+          const ledDir = s.led_facing === 'rear' ? -1 : 1;
+          const ledCenterU = uc + ledDir * 4.55;
+          const ledHalfW = 0.85;
+          const ledH = Math.min(0.85, Math.max(0.45, s.g_plate * 0.65));
+          gSw.appendChild(svgEl('polygon', {
+            points: polyStr([
+              P(ledCenterU - ledHalfW, g.v_pcb_top),
+              P(ledCenterU + ledHalfW, g.v_pcb_top),
+              P(ledCenterU + ledHalfW, g.v_pcb_top + ledH),
+              P(ledCenterU - ledHalfW, g.v_pcb_top + ledH)
+            ]),
+            fill: '#38bdf8',
+            stroke: '#e0f2fe',
+            'stroke-width': 0.18,
+            filter: 'url(#led-glow)'
+          }));
+
+          // Upper switch housing (14.00 mm base tapering upward)
+          gSw.appendChild(svgEl('polygon', {
+            points: polyStr([
+              P(uc - swW / 2, g.v_plate_top),
+              P(uc + swW / 2, g.v_plate_top),
+              P(uc + swW * (isMX ? 0.32 : 0.40), g.v_sw_top),
+              P(uc - swW * (isMX ? 0.32 : 0.40), g.v_sw_top)
+            ]),
+            fill: '#475569', stroke: '#94a3b8', 'stroke-width': 0.22
+          }));
+
+          // Switch Stem
+          gSw.appendChild(svgEl('polygon', {
+            points: polyStr([
+              P(uc - 1.5, g.v_sw_top),
+              P(uc + 1.5, g.v_sw_top),
+              P(uc + 1.5, g.v_stem_top),
+              P(uc - 1.5, g.v_stem_top)
+            ]),
+            fill: '#f97316'
+          }));
+
+          // Keycap trapezoid (checks adjacent pair gaps for per-row pitch clash)
+          const prevGap = r.idx > 0 ? (g.rows[r.idx - 1].rowCapGap + r.rowCapGap) / 2 : r.rowCapGap;
+          const nextGap = r.idx < g.rows.length - 1 ? (r.rowCapGap + g.rows[r.idx + 1].rowCapGap) / 2 : r.rowCapGap;
+          const capClash = prevGap < -0.0005 || nextGap < -0.0005 || s.w_cap_1u < LOCKED_SW_W - 0.0005;
+
+          gSw.appendChild(svgEl('polygon', {
+            points: polyStr([
+              P(uc - capBotW / 2, g.v_cap_bot),
+              P(uc + capBotW / 2, g.v_cap_bot),
+              P(uc + capTopW / 2, g.v_cap_top),
+              P(uc - capTopW / 2, g.v_cap_top)
+            ]),
+            fill: capClash ? 'rgba(239, 68, 68, 0.55)' : 'rgba(59, 130, 246, 0.78)',
+            stroke: capClash ? '#fca5a5' : '#93c5fd',
+            'stroke-width': 0.3
+          }));
+
+          // Row & Unit Label inside Keycap
+          const pCapMid = P(uc, (g.v_cap_bot + g.v_cap_top) / 2);
+          gSw.appendChild(svgEl('text', {
+            x: pCapMid.x, y: pCapMid.y + fSize * 0.25,
+            fill: '#e0f2fe', 'font-size': fSize * 0.55,
+            'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle',
+            transform: `rotate(${s.theta.toFixed(2)} ${pCapMid.x.toFixed(2)} ${pCapMid.y.toFixed(2)})`
+          }, `${r.label} ${r.unit}u`));
+        });
+      }
+
+      // 7. UpperCase Independent Rear & Front Walls
+      const gUp = document.getElementById('layer-upper-case');
+      gUp.appendChild(svgEl('polygon', {
+        points: polyStr([
+          P(0, g.v_pcb_top),
+          P(s.t_wall_rear, g.v_pcb_top),
+          P(s.t_wall_rear, g.v_upper_top),
+          P(0, g.v_upper_top)
+        ]),
+        fill: '#cbd5e1', 'fill-opacity': '0.92', stroke: '#f8fafc', 'stroke-width': 0.35
+      }));
+      gUp.appendChild(svgEl('polygon', {
+        points: polyStr([
+          P(g.u_pcb_front, g.v_pcb_top),
+          P(g.L_total, g.v_pcb_top),
+          P(g.L_total, g.v_upper_top),
+          P(g.u_pcb_front, g.v_upper_top)
+        ]),
+        fill: '#cbd5e1', 'fill-opacity': '0.92', stroke: '#f8fafc', 'stroke-width': 0.35
+      }));
+
+      // 8. Type-C Module (Daughterboard PCB + 1D-Draggable Type-C Receptacle)
+      const gTypeC = document.getElementById('layer-typec');
+      if (s.typec_enabled && g.usbcPoly) {
+        const anyErr = g.floor_margin < -0.001 || g.hits_main_pcb || g.hits_socket || g.hits_plate_or_sw || g.usbc_pad_alarm;
+        const uw = g.usbcLen;
+
+        if (g.dbPcbPoly) {
+          gTypeC.appendChild(svgEl('polygon', {
+            points: engPoly(g.dbPcbPoly),
+            fill: (g.db_pcb_floor_hit || g.hits_main_pcb || g.usbc_pad_alarm) ? 'url(#hatch-danger)' : '#16a34a',
+            stroke: anyErr ? '#f87171' : '#86efac',
+            'stroke-width': 0.4
+          }));
+        }
+
+        const usbcGroup = svgEl('g', {
+          id: 'usbc-draggable-group',
+          class: `usbc-1d-handle${usbcDragCtx ? ' is-dragging' : ''}`,
+          transform: `translate(${g.usbcCenter.x.toFixed(3)}, ${(-g.usbcCenter.y).toFixed(3)}) rotate(${g.usbcAngleDeg.toFixed(3)})`
+        });
+
+        // Invisible generous touch hit-area
+        usbcGroup.appendChild(svgEl('rect', {
+          x: (-uw / 2 - 2.5).toFixed(3),
+          y: (-USBC_H / 2 - 2.5).toFixed(3),
+          width: (uw + 5.0).toFixed(3),
+          height: (USBC_H + 5.0).toFixed(3),
+          fill: 'transparent'
+        }));
+
+        // Hover / active 1D ring
+        usbcGroup.appendChild(svgEl('rect', {
+          class: 'usbc-hover-ring',
+          x: (-uw / 2 - 0.8).toFixed(3),
+          y: (-USBC_H / 2 - 0.8).toFixed(3),
+          width: (uw + 1.6).toFixed(3),
+          height: (USBC_H + 1.6).toFixed(3),
+          rx: s.usbc_dir === 'north' ? '0.9' : '1.8',
+          fill: 'none', stroke: '#22d3ee', 'stroke-width': 0.35, 'stroke-dasharray': '1.0,0.8',
+          opacity: usbcDragCtx ? '1' : '0'
+        }));
+
+        const shellStroke = anyErr ? '#ef4444' : (g.usbc_recess_warn ? '#f59e0b' : (s.usbc_type === 'midmount' ? '#818cf8' : '#22d3ee'));
+        const shellFill = (g.usbc_floor_hit || g.hits_socket || g.hits_main_pcb || g.hits_plate_or_sw || g.usbc_pad_alarm)
+          ? 'url(#hatch-danger)' : '#1e293b';
+
+        if (s.usbc_dir === 'north') {
+          // North-facing Side Profile (7.40 x 3.39 mm, mouth opening toward Rear/Left)
+          usbcGroup.appendChild(svgEl('rect', {
+            x: (-uw / 2).toFixed(3),
+            y: (-USBC_H / 2).toFixed(3),
+            width: uw.toFixed(3),
+            height: USBC_H.toFixed(3),
+            rx: '0.35',
+            ry: '0.35',
+            fill: shellFill,
+            stroke: shellStroke,
+            'stroke-width': 0.45
+          }));
+
+          // Left (North) plug cavity & internal tongue
+          usbcGroup.appendChild(svgEl('rect', {
+            x: (-uw / 2 + 0.1).toFixed(3),
+            y: (-(USBC_H - 0.9) / 2).toFixed(3),
+            width: '4.600',
+            height: (USBC_H - 0.9).toFixed(3),
+            rx: '0.2',
+            fill: '#020617', stroke: '#475569', 'stroke-width': 0.18
+          }));
+          usbcGroup.appendChild(svgEl('rect', {
+            x: (-uw / 2 + 0.35).toFixed(3),
+            y: '-0.30',
+            width: '4.100',
+            height: '0.60',
+            rx: '0.18',
+            fill: '#94a3b8'
+          }));
+
+          // Rear SMT termination block on right end
+          usbcGroup.appendChild(svgEl('rect', {
+            x: (uw / 2 - 1.35).toFixed(3),
+            y: (-(USBC_H - 0.7) / 2).toFixed(3),
+            width: '1.100',
+            height: (USBC_H - 0.7).toFixed(3),
+            fill: '#334155', stroke: '#64748b', 'stroke-width': 0.15
+          }));
+
+          // Mounting pad boundary indicator line (1.70 mm for SMT, 1.00 mm for Mid-mount from mouth)
+          const padX = -uw / 2 + g.usbc_pad_limit;
+          usbcGroup.appendChild(svgEl('line', {
+            x1: padX.toFixed(3), y1: (-USBC_H / 2 - 0.35).toFixed(3),
+            x2: padX.toFixed(3), y2: (USBC_H / 2 + 0.35).toFixed(3),
+            stroke: g.usbc_pad_alarm ? '#ef4444' : '#f59e0b',
+            'stroke-width': g.usbc_pad_alarm ? 0.45 : 0.30,
+            'stroke-dasharray': '0.6,0.4'
+          }));
+
+          // Mid-mount side bracket indicator
+          if (s.usbc_type === 'midmount') {
+            usbcGroup.appendChild(svgEl('line', {
+              x1: (-uw / 2 + 0.8).toFixed(3), y1: '0',
+              x2: (uw / 2 - 0.5).toFixed(3), y2: '0',
+              stroke: '#a5b4fc', 'stroke-width': 0.25, 'stroke-dasharray': '1.2,0.8', opacity: '0.85'
+            }));
+          }
+        } else {
+          // Side-facing Oval Pill Profile (8.94 x 3.39 mm)
+          usbcGroup.appendChild(svgEl('rect', {
+            x: (-uw / 2).toFixed(3),
+            y: (-USBC_H / 2).toFixed(3),
+            width: uw.toFixed(3),
+            height: USBC_H.toFixed(3),
+            rx: (USBC_H / 2).toFixed(3),
+            ry: (USBC_H / 2).toFixed(3),
+            fill: shellFill,
+            stroke: shellStroke,
+            'stroke-width': 0.45
+          }));
+
+          // Inner dark cavity & tongue
+          usbcGroup.appendChild(svgEl('rect', {
+            x: (-(uw - 1.1) / 2).toFixed(3),
+            y: (-(USBC_H - 1.0) / 2).toFixed(3),
+            width: (uw - 1.1).toFixed(3),
+            height: (USBC_H - 1.0).toFixed(3),
+            rx: ((USBC_H - 1.0) / 2).toFixed(3),
+            fill: '#020617', stroke: '#64748b', 'stroke-width': 0.2
+          }));
+          usbcGroup.appendChild(svgEl('rect', {
+            x: '-3.1', y: '-0.32', width: '6.2', height: '0.64', rx: '0.25', fill: '#94a3b8'
+          }));
+
+          // Mid-mount ears on left & right of oval shell
+          if (s.usbc_type === 'midmount') {
+            usbcGroup.appendChild(svgEl('rect', {
+              x: (-uw / 2 - 0.55).toFixed(3), y: '-0.35', width: '0.55', height: '0.70', fill: '#818cf8'
+            }));
+            usbcGroup.appendChild(svgEl('rect', {
+              x: (uw / 2).toFixed(3), y: '-0.35', width: '0.55', height: '0.70', fill: '#818cf8'
+            }));
+          }
+        }
+
+        // 1D slide arrows
+        const slideArrowY = (s.typec_mount === 'daughterboard' && s.db_orient === 'bottom')
+          ? (USBC_H / 2 + 1.15) : (-USBC_H / 2 - 1.15);
+        const arrowHalf = s.usbc_dir === 'north' ? 2.9 : 3.6;
+        usbcGroup.appendChild(svgEl('line', {
+          x1: (-arrowHalf).toFixed(2), y1: slideArrowY.toFixed(2), x2: arrowHalf.toFixed(2), y2: slideArrowY.toFixed(2),
+          stroke: '#22d3ee', 'stroke-width': 0.32,
+          'marker-start': 'url(#arr-cyan-s)', 'marker-end': 'url(#arr-cyan-e)', opacity: '0.85'
+        }));
+
+        gTypeC.appendChild(usbcGroup);
+        usbcGroup.addEventListener('pointerdown', onUsbcPointerDown);
+      }
+
+      // 9. Collision Highlight Markers
+      const gCol = document.getElementById('layer-collisions');
+      if (s.typec_enabled && g.floor_margin < -0.001 && g.floor_crit) {
+        const c = g.floor_crit;
+        gCol.appendChild(svgEl('rect', {
+          x: c.x - 4.0, y: -s.t_bot, width: 8.0, height: Math.max(1.2, Math.abs(g.floor_margin) + 0.5),
+          fill: 'url(#hatch-danger)', stroke: '#ef4444', 'stroke-width': 0.4, rx: 0.4
+        }));
+      }
+
+      // 10. Dimension Callouts (Strictly 2 decimals)
+      const gDims = document.getElementById('layer-dims');
+      if (showDims) {
+        const drawVertDim = (xDim, y1, y2, label, color = '#94a3b8', arr = 'arr-gray', align = 'left') => {
+          const sy1 = -y1, sy2 = -y2;
+          gDims.appendChild(svgEl('line', {
+            x1: xDim, y1: sy1, x2: xDim, y2: sy2,
+            stroke: color, 'stroke-width': 0.35,
+            'marker-start': `url(#${arr}-s)`, 'marker-end': `url(#${arr}-e)`
+          }));
+          gDims.appendChild(svgEl('text', {
+            x: align === 'left' ? xDim - 1.5 : xDim + 1.5,
+            y: (sy1 + sy2) / 2 + fSize * 0.32,
+            fill: color, 'font-size': fSize * 0.76,
+            'font-family': 'JetBrains Mono, monospace',
+            'text-anchor': align === 'left' ? 'end' : 'start'
+          }, label));
+        };
+
+        // Rear Case Height
+        const xRearDim = -8.0;
+        gDims.appendChild(svgEl('line', {
+          x1: g.p_rear_top.x, y1: -g.rear_case_h, x2: xRearDim - 1, y2: -g.rear_case_h,
+          stroke: '#475569', 'stroke-width': 0.25, 'stroke-dasharray': '1,1'
+        }));
+        drawVertDim(xRearDim, 0, g.rear_case_h, fmt2(g.rear_case_h), '#cbd5e1', 'arr-gray', 'left');
+
+        // Front Case Height
+        const xFrontDim = g.p_front_top.x + 7.5;
+        gDims.appendChild(svgEl('line', {
+          x1: g.p_front_top.x, y1: -g.front_case_h, x2: xFrontDim + 1, y2: -g.front_case_h,
+          stroke: '#475569', 'stroke-width': 0.25, 'stroke-dasharray': '1,1'
+        }));
+        drawVertDim(xFrontDim, 0, g.front_case_h, fmt2(g.front_case_h), '#cbd5e1', 'arr-gray', 'right');
+
+        // Front-most Keycap Height
+        if (showCaps) {
+          const xCapDim = g.p_front_top.x + 17.5;
+          gDims.appendChild(svgEl('line', {
+            x1: g.p_r4_top.x, y1: -g.r4_cap_h, x2: xCapDim + 1, y2: -g.r4_cap_h,
+            stroke: '#38bdf8', 'stroke-width': 0.25, 'stroke-dasharray': '1,1'
+          }));
+          drawVertDim(xCapDim, 0, g.r4_cap_h, `Cap ${fmt2(g.r4_cap_h)}`, '#38bdf8', 'arr-sky', 'right');
+        }
+
+        // Top Rear/Front Margin Callouts
+        if (showCaps && g.rows.length > 0) {
+          const yTopCall = -(topPeak + 3.8);
+          const xRearWallIn = g.pt(g.u_pcb_rear, g.v_upper_top).x;
+          const xFirstCap   = g.pt(g.rows[0].uCapRear, g.v_cap_top).x;
+          gDims.appendChild(svgEl('text', {
+            x: (xRearWallIn + xFirstCap) / 2, y: yTopCall,
+            fill: '#94a3b8', 'font-size': fSize * 0.65,
+            'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
+          }, `後距 ${fmt2(g.actualRearDist)}`));
+
+          const xLastCap     = g.pt(g.rows[g.rows.length - 1].uCapFront, g.v_cap_top).x;
+          const xFrontWallIn = g.pt(g.u_pcb_front, g.v_upper_top).x;
+          gDims.appendChild(svgEl('text', {
+            x: (xLastCap + xFrontWallIn) / 2, y: yTopCall,
+            fill: '#94a3b8', 'font-size': fSize * 0.65,
+            'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
+          }, `前距 ${fmt2(g.actualFrontDist)}`));
+        }
+
+        // Tilt Angle Arc
+        if (s.theta > 0.1) {
+          const arcR = 13.5;
+          const pPivot = g.pt(g.u_pcb_front, 0);
+          const pHoriz = { x: pPivot.x - arcR, y: -pPivot.y };
+          const pSlope = { x: pPivot.x - arcR * g.cosT, y: -(pPivot.y + arcR * g.sinT) };
+          gDims.appendChild(svgEl('line', {
+            x1: pPivot.x, y1: -pPivot.y, x2: pHoriz.x - 1.5, y2: pHoriz.y,
+            stroke: '#f59e0b', 'stroke-width': 0.25, 'stroke-dasharray': '1,1', opacity: '0.7'
+          }));
+          gDims.appendChild(svgEl('path', {
+            d: `M ${pHoriz.x.toFixed(2)} ${pHoriz.y.toFixed(2)} A ${arcR} ${arcR} 0 0 1 ${pSlope.x.toFixed(2)} ${pSlope.y.toFixed(2)}`,
+            fill: 'none', stroke: '#f59e0b', 'stroke-width': 0.35
+          }));
+          gDims.appendChild(svgEl('text', {
+            x: pHoriz.x - 1.2, y: pHoriz.y - 0.7,
+            fill: '#fbbf24', 'font-size': fSize * 0.68,
+            'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'end'
+          }, `${fmt2(s.theta)}°`));
+        }
+
+        // Bottom Total Length & Spec Footer Dimension Line
+        const yBotDim = 6.2;
+        const pitchFoot = g.uniformPitch ? fmt2(g.minPitch) : `${fmt2(g.minPitch)}~${fmt2(g.maxPitch)}`;
+        const gapFoot   = g.uniformPitch ? fmt2(g.minGap)   : `${fmt2(g.minGap)}~${fmt2(g.maxGap)}`;
+        gDims.appendChild(svgEl('line', { x1: pRearSplit.x, y1: 0.4, x2: pRearSplit.x, y2: yBotDim + 1, stroke: '#475569', 'stroke-width': 0.25 }));
+        gDims.appendChild(svgEl('line', { x1: pFrontSplit.x, y1: 0.4, x2: pFrontSplit.x, y2: yBotDim + 1, stroke: '#475569', 'stroke-width': 0.25 }));
+        gDims.appendChild(svgEl('line', {
+          x1: pRearSplit.x, y1: yBotDim, x2: pFrontSplit.x, y2: yBotDim,
+          stroke: '#94a3b8', 'stroke-width': 0.35,
+          'marker-start': 'url(#arr-gray-s)', 'marker-end': 'url(#arr-gray-e)'
+        }));
+        gDims.appendChild(svgEl('text', {
+          x: (pRearSplit.x + pFrontSplit.x) / 2, y: yBotDim - 1.2,
+          fill: '#94a3b8', 'font-size': fSize * 0.72,
+          'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
+        }, `總長=${fmt2(g.L_total)} (後壁${fmt2(s.t_wall_rear)}+PCB ${fmt2(s.L_pcb)}+前壁${fmt2(s.t_wall_front)})  軸距=${pitchFoot}  空隙=${gapFoot}`));
+      }
+    }
+
+    /**
+     * ============================================================================
+     * Strict 1D Pointer Drag Engine (Type-C Receptacle ONLY)
+     * ============================================================================
+     */
+    function clientToSvgPoint(svg, clientX, clientY) {
+      const ctm = svg.getScreenCTM();
+      if (!ctm) return { x: 0, y: 0 };
+      const pt = svg.createSVGPoint();
+      pt.x = clientX;
+      pt.y = clientY;
+      return pt.matrixTransform(ctm.inverse());
+    }
+
+    function onUsbcPointerDown(e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const svg = document.getElementById('cad-svg');
+      const startSvg = clientToSvgPoint(svg, e.clientX, e.clientY);
+
+      usbcDragCtx = {
+        pointerId: e.pointerId,
+        startSvgX: startSvg.x,
+        startSvgY: startSvg.y,
+        initOffset: state.usbc_offset
+      };
+      try { svg.setPointerCapture(e.pointerId); } catch (_) {}
+      updateAll();
+    }
+
+    function onSvgPointerMove(e) {
+      if (!usbcDragCtx || e.pointerId !== usbcDragCtx.pointerId) return;
+      e.preventDefault();
+
+      const svg = document.getElementById('cad-svg');
+      const curSvg = clientToSvgPoint(svg, e.clientX, e.clientY);
+
+      const dxEng = curSvg.x - usbcDragCtx.startSvgX;
+      const dyEng = -(curSvg.y - usbcDragCtx.startSvgY);
+
+      let delta1D = 0;
+      if (state.typec_mount === 'daughterboard' && state.db_mode === 'parallel_floor') {
+        delta1D = dxEng;
+      } else {
+        const rad = (state.theta * Math.PI) / 180;
+        delta1D = dxEng * Math.cos(rad) - dyEng * Math.sin(rad);
+      }
+
+      const usbcLen = getUsbcProfileLen(state);
+      const minOff = state.usbc_dir === 'north' ? USBC_NORTH_MIN_OFF : 0;
+      const maxOff = state.typec_mount === 'daughterboard'
+        ? Math.max(0, state.d_db - usbcLen)
+        : Math.max(0, state.L_pcb - usbcLen);
+
+      state.usbc_offset = Math.round(clamp(usbcDragCtx.initOffset + delta1D, minOff, maxOff) * 1000) / 1000;
+      updateAll();
+    }
+
+    function onSvgPointerUp(e) {
+      if (!usbcDragCtx || e.pointerId !== usbcDragCtx.pointerId) return;
+      const svg = document.getElementById('cad-svg');
+      try { if (svg.hasPointerCapture(e.pointerId)) svg.releasePointerCapture(e.pointerId); } catch (_) {}
+      usbcDragCtx = null;
+      updateAll();
+    }
+
+    /**
+     * ============================================================================
+     * UI Construction & Synchronization
+     * ============================================================================
+     */
+    function openGlpModal() {
+      const backdrop = document.getElementById('glp-modal-backdrop');
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function closeGlpModal() {
+      const backdrop = document.getElementById('glp-modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    function buildDynamicInputs() {
+      const bindGroup = (containerId, items) => {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        items.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2';
+          row.innerHTML = `
+            <label for="inp-${item.id}" class="text-xs text-slate-300 leading-tight flex-1 select-none">${item.label}</label>
+            <div class="relative flex items-center w-28 shrink-0">
+              <input id="inp-${item.id}" type="number" step="0.001" value="${fmt3(state[item.id])}"
+                class="w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-sky-400 px-2 py-1.5 pr-7 text-right font-mono text-slate-100 outline-none transition" />
+              <span class="absolute right-2 text-[10px] font-mono text-slate-500 pointer-events-none">${item.unit}</span>
+            </div>
+          `;
+          container.appendChild(row);
+          const inp = row.querySelector('input');
+          inp.addEventListener('input', () => {
+            const raw = parseFloat(inp.value);
+            if (!Number.isFinite(raw)) return;
+            state[item.id] = clamp(raw, item.min, item.max);
+            updateAll();
+          });
+          inp.addEventListener('blur', () => {
+            const raw = parseFloat(inp.value);
+            state[item.id] = Number.isFinite(raw) ? clamp(raw, item.min, item.max) : state[item.id];
+            inp.value = fmt3(state[item.id]);
+            updateAll();
+          });
+
+          // Insert quick-select chips directly below g_plate (PCB-to-Plate Tolerance Gap)
+          if (item.id === 'g_plate') {
+            const chipWrap = document.createElement('div');
+            chipWrap.id = 'gplate-chips-wrap';
+            chipWrap.className = 'flex flex-wrap gap-1.5 pt-0.5';
+            container.appendChild(chipWrap);
+          }
+        });
+      };
+
+      bindGroup('group-case', INPUT_GROUPS.case);
+      bindGroup('group-pcb', INPUT_GROUPS.pcb);
+      bindGroup('group-switch-z', INPUT_GROUPS.switchZ);
+
+      // Build 6 Switch Profile Buttons
+      const swGrid = document.getElementById('switch-profile-grid');
+      Object.values(SWITCH_PROFILES).forEach(prof => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.profile = prof.id;
+        btn.className = 'sw-prof-btn px-2 py-1.5 rounded-lg border text-left transition';
+        btn.innerHTML = `
+          <span class="block text-[11px] font-semibold leading-tight">${prof.label}</span>
+          <span class="sw-prof-sub block text-[9px] font-mono opacity-75 mt-0.5">${prof.sub}</span>
+        `;
+        btn.addEventListener('click', () => {
+          if (prof.id === 'lp_gateron') {
+            // Prompt user to select GLP 2.0 vs GLP 3.0 (MX Socket) or Direct Solder
+            openGlpModal();
+          } else {
+            applySwitchProfile(prof.id);
+          }
+        });
+        swGrid.appendChild(btn);
+      });
+    }
+
+    function applySwitchProfile(profId, forcedHsMode = null) {
+      const p = SWITCH_PROFILES[profId];
+      if (!p) return;
+      state.sw_profile   = profId;
+      state.g_plate      = p.g_plate;
+      state.t_plate      = p.t_plate;
+      state.h_sw_top     = p.h_sw_top;
+      state.h_stem       = p.h_stem;
+      state.h_cap        = p.h_cap;
+      state.h_cap_insert = p.h_cap_insert;
+      state.h_upper      = p.h_upper;
+      state.pin_len      = p.pinLen; // Always sync direct-solder pin length to selected switch
+
+      if (forcedHsMode) {
+        applyHotswapMode(forcedHsMode, false);
+      } else if (state.hs_mode !== 'solder') {
+        applyHotswapMode(p.defaultHs, false);
+      }
+      updateAll();
+    }
+
+    function applyHotswapMode(modeId, triggerUpdate = true) {
+      const spec = HOTSWAP_SPECS[modeId];
+      if (!spec) return;
+      state.hs_mode = modeId;
+
+      if (modeId === 'solder') {
+        const prof = SWITCH_PROFILES[state.sw_profile] || SWITCH_PROFILES.choc_v1;
+        state.pin_len = prof.pinLen;
+      } else {
+        state.h_socket = spec.depth;
+        state.w_socket = spec.width;
+      }
+      if (triggerUpdate) updateAll();
+    }
+
+    /**
+     * Render quick-select chips for PCB-to-Plate Tolerance Gap (g_plate):
+     * Choc 1.2 / Choc 1.6 / GLP 1.2 / MX 3.5
+     */
+    function renderGplateChips() {
+      const wrap = document.getElementById('gplate-chips-wrap');
+      if (!wrap) return;
+      const isChoc = state.sw_profile === 'choc_v1' || state.sw_profile === 'choc_v2';
+      const isGlp  = state.sw_profile === 'lp_gateron';
+      const isMx   = SWITCH_PROFILES[state.sw_profile]?.family === 'mx';
+
+      const chips = [
+        { label: 'Choc 1.2', val: 1.200, matchProf: isChoc },
+        { label: 'Choc 1.6', val: 1.600, matchProf: isChoc },
+        { label: 'GLP 1.2',  val: 1.200, matchProf: isGlp  },
+        { label: 'MX 3.5',   val: 3.500, matchProf: isMx   }
+      ];
+
+      const hasExactProfVal = chips.some(ch => ch.matchProf && Math.abs(state.g_plate - ch.val) < 0.005);
+
+      wrap.innerHTML = chips.map(ch => {
+        const valMatch = Math.abs(state.g_plate - ch.val) < 0.005;
+        let cls;
+        if (valMatch && (ch.matchProf || !hasExactProfVal)) {
+          cls = 'bg-emerald-500/25 border-emerald-400/60 text-emerald-200 font-semibold';
+        } else if (ch.matchProf) {
+          cls = 'bg-sky-500/15 border-sky-400/40 text-sky-200 hover:bg-sky-500/25';
+        } else {
+          cls = 'bg-slate-800/80 border-slate-700/80 text-slate-400 hover:text-slate-200 hover:bg-slate-700';
+        }
+        return `<button type="button" data-gplate="${ch.val}" class="gplate-chip px-2 py-1 rounded-md border text-[10px] font-mono transition ${cls}">${ch.label}</button>`;
+      }).join('');
+
+      wrap.querySelectorAll('.gplate-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.g_plate = parseFloat(btn.dataset.gplate);
+          updateAll();
+        });
+      });
+    }
+
+    /**
+     * Render / Sync Per-Row Unit + Individual 1u Pitch Controls
+     * CRITICAL UX: Only rebuild DOM when n_rows changes so typing never loses focus!
+     */
+    function renderRowUnitsUI() {
+      const list = document.getElementById('row-units-list');
+      const needsRebuild = list.dataset.builtRows !== String(state.n_rows);
+
+      if (needsRebuild) {
+        list.innerHTML = '';
+        list.dataset.builtRows = String(state.n_rows);
+
+        for (let i = 0; i < state.n_rows; i++) {
+          const row = document.createElement('div');
+          row.className = 'bg-slate-950/70 border border-slate-800/80 rounded-lg px-2 py-1.5 space-y-1.5';
+          const btns = UNIT_OPTIONS.map(u =>
+            `<button type="button" data-row="${i}" data-unit="${u}" class="unit-btn px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold transition">${u}u</button>`
+          ).join('');
+          const rowTag = `R${i + 1}${i === 0 ? '(後)' : (i === state.n_rows - 1 ? '(前)' : '')}`;
+
+          row.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-mono font-semibold text-slate-300 shrink-0">${rowTag}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] text-slate-500">1u 軸距</span>
+                <div class="relative flex items-center w-24 shrink-0">
+                  <input id="inp-row-pitch-${i}" type="number" step="0.001" min="10" max="30" data-row="${i}"
+                    class="row-pitch-inp w-full rounded-md bg-slate-900 border border-slate-700 focus:border-sky-400 px-1.5 py-0.5 pr-6 text-right font-mono text-[11px] text-sky-200 outline-none" />
+                  <span class="absolute right-1.5 text-[9px] font-mono text-slate-500 pointer-events-none">mm</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] text-slate-500">大小</span>
+              <div class="flex items-center gap-1 flex-wrap justify-end">${btns}</div>
+            </div>
+          `;
+          list.appendChild(row);
+        }
+
+        // Bind Unit button clicks once
+        list.querySelectorAll('.unit-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rIdx = parseInt(btn.dataset.row, 10);
+            const uVal = parseFloat(btn.dataset.unit);
+            state.row_units[rIdx] = uVal;
+            updateAll();
+          });
+        });
+
+        // Bind Per-Row Pitch inputs once
+        list.querySelectorAll('.row-pitch-inp').forEach(inp => {
+          const rIdx = parseInt(inp.dataset.row, 10);
+          inp.addEventListener('input', () => {
+            const v = parseFloat(inp.value);
+            if (!Number.isFinite(v)) return;
+            state.row_pitches[rIdx] = clamp(v, 10, 30);
+            updateAll();
+          });
+          inp.addEventListener('blur', () => {
+            const v = parseFloat(inp.value);
+            state.row_pitches[rIdx] = Number.isFinite(v) ? clamp(v, 10, 30) : state.row_pitches[rIdx];
+            inp.value = fmt3(state.row_pitches[rIdx]);
+            updateAll();
+          });
+        });
+      }
+
+      // Update active button styles & non-focused input values in place
+      for (let i = 0; i < state.n_rows; i++) {
+        const curU = state.row_units[i] || 1;
+        const curP = Number.isFinite(state.row_pitches[i]) ? state.row_pitches[i] : state.p_1u;
+        const pInp = document.getElementById(`inp-row-pitch-${i}`);
+        if (pInp && document.activeElement !== pInp) {
+          pInp.value = fmt3(curP);
+        }
+        list.querySelectorAll(`.unit-btn[data-row="${i}"]`).forEach(btn => {
+          const u = parseFloat(btn.dataset.unit);
+          const active = Math.abs(curU - u) < 0.01;
+          btn.className = active
+            ? 'unit-btn px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold transition bg-amber-500/25 text-amber-300 border-amber-400/50'
+            : 'unit-btn px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold transition bg-slate-900 text-slate-400 border-slate-800 hover:text-slate-200';
+        });
+      }
+    }
+
+    function syncControlsFromState() {
+      const { L_min, minPitch, uniformPitch } = computePcbSpanAndEnforce(state);
+      const prof = SWITCH_PROFILES[state.sw_profile] || SWITCH_PROFILES.choc_v1;
+
+      // Dynamic group inputs
+      [...INPUT_GROUPS.case, ...INPUT_GROUPS.pcb, ...INPUT_GROUPS.switchZ].forEach(item => {
+        const el = document.getElementById(`inp-${item.id}`);
+        if (el && document.activeElement !== el) el.value = fmt3(state[item.id]);
+      });
+
+      // Panel 3: g_plate quick-select chips
+      renderGplateChips();
+
+      const activeBtn = 'px-2 py-2 rounded-md text-xs font-semibold transition text-center bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+      const idleBtn   = 'px-2 py-2 rounded-md text-xs font-semibold transition text-center text-slate-400 hover:text-slate-200 border border-transparent';
+
+      // Panel 1: Type-C Master Toggle, Direction, Mid-Mount & Mount Target
+      document.getElementById('chk-typec-enabled').checked = state.typec_enabled;
+      document.getElementById('wrap-typec-all').classList.toggle('hidden', !state.typec_enabled);
+      document.getElementById('msg-typec-disabled').classList.toggle('hidden', state.typec_enabled);
+
+      const usbcLen = getUsbcProfileLen(state);
+      const isNorth = state.usbc_dir === 'north';
+      const isMid   = state.usbc_type === 'midmount';
+
+      document.getElementById('badge-panel1-dim').textContent = !state.typec_enabled
+        ? '已關閉'
+        : `${fmt2(usbcLen)}×${fmt2(USBC_H)}${isMid ? '·沉板' : ''}`;
+
+      const midActive = 'px-2 py-2 rounded-md text-xs font-semibold transition text-center bg-indigo-500/25 text-indigo-200 border border-indigo-400/50';
+
+      document.getElementById('btn-usbc-dir-side').className  = !isNorth ? activeBtn : idleBtn;
+      document.getElementById('btn-usbc-dir-north').className = isNorth ? activeBtn : idleBtn;
+      document.getElementById('usbc-dir-desc').textContent = isNorth
+        ? `朝後壁側視 7.40×3.39：內縮 > 2.00 mm 插深警告，向外 ${isMid ? '> 1.00 mm' : '≥ 1.70 mm'} 觸焊盤警報＋長度 Error。`
+        : '側視顯示 Type-C 橢圓插口正面（8.94×3.39 mm），於板內做 1D 左右平移。';
+
+      document.getElementById('btn-usbc-type-smt').className      = !isMid ? activeBtn : idleBtn;
+      document.getElementById('btn-usbc-type-midmount').className = isMid ? midActive : idleBtn;
+      document.getElementById('wrap-midmount-controls').classList.toggle('hidden', !isMid);
+
+      const inpSink = document.getElementById('inp-usbc_sink');
+      if (document.activeElement !== inpSink) inpSink.value = fmt3(state.usbc_sink);
+      document.getElementById('btn-sink-flush').textContent = `齊平板厚 ${fmt2(state.t_pcb)}`;
+      const symSink = Math.round(((USBC_H + state.t_pcb) / 2) * 1000) / 1000;
+      document.getElementById('btn-sink-center').textContent = `置中對稱 ${fmt2(symSink)}`;
+
+      const isDb = state.typec_mount === 'daughterboard';
+      document.getElementById('btn-typec-db').className   = isDb ? activeBtn : idleBtn;
+      document.getElementById('btn-typec-main').className = !isDb ? activeBtn : idleBtn;
+      document.getElementById('wrap-db-controls').classList.toggle('hidden', !isDb);
+      document.getElementById('wrap-main-controls').classList.toggle('hidden', isDb);
+      document.getElementById('badge-db-pcb-sync').textContent = `跟隨主 PCB ${fmt2(state.t_pcb)} mm`;
+      document.getElementById('lbl-db-min-w').textContent = `最小 ≥ ${fmt3(usbcLen)} mm`;
+
+      if (isDb) {
+        const isFloor = state.db_mode === 'parallel_floor';
+        document.getElementById('btn-mode-floor').className = isFloor ? activeBtn : idleBtn;
+        document.getElementById('btn-mode-pcb').className   = !isFloor ? activeBtn : idleBtn;
+        document.getElementById('mode-desc').textContent = isFloor
+          ? '小板與底殼內底面平行，鎖定於底板內面之上。'
+          : '小板與主 PCB 維持平行，懸掛於主 PCB 下方空間。';
+        document.getElementById('lbl-db-vgap').textContent = isFloor ? '距底板內面墊高間隙' : '距主 PCB 底面垂直間隙';
+        const inpVgap = document.getElementById('inp-db_vgap');
+        if (document.activeElement !== inpVgap) inpVgap.value = fmt3(isFloor ? state.db_gap_floor : state.db_gap_pcb);
+
+        document.getElementById('btn-orient-bottom').className = state.db_orient === 'bottom' ? activeBtn : idleBtn;
+        document.getElementById('btn-orient-top').className    = state.db_orient === 'top' ? activeBtn : idleBtn;
+
+        const inpDdb = document.getElementById('inp-d_db');
+        if (document.activeElement !== inpDdb) inpDdb.value = fmt3(state.d_db);
+
+        const maxDbPos = Math.max(0, state.L_pcb - state.d_db);
+        const rngDbPos = document.getElementById('rng-db_pos');
+        const inpDbPos = document.getElementById('inp-db_pos');
+        rngDbPos.max = maxDbPos.toFixed(3);
+        rngDbPos.value = state.db_pos;
+        if (document.activeElement !== inpDbPos) inpDbPos.value = fmt3(state.db_pos);
+        document.getElementById('lbl-db-pos-max').textContent = `上限 ${fmt2(maxDbPos)}`;
+
+        document.getElementById('lbl-usbc-slide').textContent = isNorth ? 'C 口於小板前後平移' : '母座於小板 1D 平移';
+      } else {
+        const isBot = state.main_side === 'bottom';
+        document.getElementById('btn-main-bottom').className = isBot ? activeBtn : idleBtn;
+        document.getElementById('btn-main-top').className    = !isBot ? activeBtn : idleBtn;
+        document.getElementById('main-side-desc').textContent = isBot
+          ? '母座焊於主 PCB 底面，會同步檢核底板貫穿與熱插拔座側向碰撞。'
+          : '母座焊於主 PCB 頂面，會同步檢核定位板淨空與軸體干涉。';
+        document.getElementById('lbl-usbc-slide').textContent = isNorth ? 'C 口於主 PCB 前後平移' : '母座於主 PCB 1D 平移';
+      }
+
+      // Shared Type-C 1D slider
+      const minUsbc = isNorth ? USBC_NORTH_MIN_OFF : 0;
+      const maxUsbc = isDb ? Math.max(0, state.d_db - usbcLen) : Math.max(0, state.L_pcb - usbcLen);
+      const rngUsbc = document.getElementById('rng-usbc_offset');
+      const inpUsbc = document.getElementById('inp-usbc_offset');
+      rngUsbc.min = minUsbc.toFixed(3);
+      rngUsbc.max = maxUsbc.toFixed(3);
+      rngUsbc.value = state.usbc_offset;
+      if (document.activeElement !== inpUsbc) inpUsbc.value = fmt3(state.usbc_offset);
+      document.getElementById('lbl-usbc-min').textContent = isNorth ? `${fmt2(minUsbc)} (向外)` : '0.00 (後緣)';
+      document.getElementById('lbl-usbc-max').textContent = `上限 ${fmt2(maxUsbc)} (${isNorth ? '內縮' : '前緣'})`;
+
+      // Panel 3: Hotswap Socket 4-Button Selector & LED Facing Controls
+      const hsSpec = HOTSWAP_SPECS[state.hs_mode] || HOTSWAP_SPECS.choc_hs;
+      const isSolder = state.hs_mode === 'solder';
+      const hsActive = 'px-2 py-2 rounded-md text-[11px] font-semibold transition text-center bg-amber-500/20 text-amber-300 border border-amber-400/40';
+      const hsIdle   = 'px-2 py-2 rounded-md text-[11px] font-semibold transition text-center text-slate-400 hover:text-slate-200 border border-transparent';
+
+      document.getElementById('btn-hs-choc').className   = state.hs_mode === 'choc_hs' ? hsActive : hsIdle;
+      document.getElementById('btn-hs-glp2').className   = state.hs_mode === 'glp2_hs' ? hsActive : hsIdle;
+      document.getElementById('btn-hs-mx').className     = state.hs_mode === 'mx_hs' ? hsActive : hsIdle;
+      document.getElementById('btn-hs-solder').className = isSolder ? hsActive : hsIdle;
+
+      document.getElementById('badge-hs-spec').textContent = hsSpec.partNo;
+      document.getElementById('hs-spec-note').textContent  = hsSpec.note;
+
+      // LED Facing toggle & offset bar (hidden in direct solder mode)
+      document.getElementById('wrap-led-facing').classList.toggle('hidden', isSolder);
+      const ledAct = 'px-2 py-2 rounded-md text-[11px] font-semibold transition text-center bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+      const ledIdl = 'px-2 py-2 rounded-md text-[11px] font-semibold transition text-center text-slate-400 hover:text-slate-200 border border-transparent';
+      document.getElementById('btn-led-rear').className  = state.led_facing === 'rear' ? ledAct : ledIdl;
+      document.getElementById('btn-led-front').className = state.led_facing === 'front' ? ledAct : ledIdl;
+
+      // Depth input switches cleanly between Socket Protrusion and Solder Pin Length
+      const lblHsDepthText = document.getElementById('lbl-hs-depth-text');
+      const subHsDepth     = document.getElementById('sub-hs-depth');
+      const inpHsD         = document.getElementById('inp-h_socket');
+
+      if (isSolder) {
+        lblHsDepthText.textContent = '軸體針腳長度 (減主PCB)';
+        subHsDepth.textContent     = `${prof.label} 預設針腳 ${fmt3(prof.pinLen)} mm`;
+        if (document.activeElement !== inpHsD) inpHsD.value = fmt3(state.pin_len);
+      } else {
+        lblHsDepthText.textContent = 'PCB 下凸出深度';
+        subHsDepth.textContent     = `規格書預設 ${fmt3(hsSpec.depth)} mm`;
+        if (document.activeElement !== inpHsD) inpHsD.value = fmt3(state.h_socket);
+      }
+
+      const wrapHsW = document.getElementById('wrap-hs-width');
+      wrapHsW.classList.toggle('hidden', isSolder);
+      const inpHsW = document.getElementById('inp-w_socket');
+      if (document.activeElement !== inpHsW) inpHsW.value = fmt3(state.w_socket);
+
+      const chipsBox = document.getElementById('hs-width-chips');
+      chipsBox.innerHTML = hsSpec.widthPresets.map(wp => {
+        const isCur = Math.abs(state.w_socket - wp.val) < 0.005;
+        const c = isCur
+          ? 'bg-amber-500/20 border-amber-400/50 text-amber-200'
+          : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700';
+        return `<button type="button" data-hs-w="${wp.val}" class="hs-w-chip px-2 py-1 rounded-md border text-[10px] font-mono transition ${c}">${wp.label}</button>`;
+      }).join('');
+      chipsBox.querySelectorAll('.hs-w-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.w_socket = parseFloat(btn.dataset.hsW);
+          updateAll();
+        });
+      });
+
+      // Panel 4: Switch Profile Buttons (with dynamic GLP 2.0 / 3.0 subtitle)
+      document.querySelectorAll('.sw-prof-btn').forEach(btn => {
+        const pid = btn.dataset.profile;
+        const isAct = pid === state.sw_profile;
+        btn.className = isAct
+          ? 'sw-prof-btn px-2 py-1.5 rounded-lg border text-left transition bg-amber-500/20 border-amber-400/50 text-amber-200'
+          : 'sw-prof-btn px-2 py-1.5 rounded-lg border text-left transition bg-slate-950/70 border-slate-800 text-slate-400 hover:text-slate-200 hover:border-slate-700';
+
+        if (pid === 'lp_gateron') {
+          const subEl = btn.querySelector('.sw-prof-sub');
+          if (subEl) {
+            subEl.textContent = state.glp_version === '3.0'
+              ? 'GLP 3.0(MX座) · 9.20mm'
+              : 'GLP 2.0 · 9.20mm';
+          }
+        }
+      });
+
+      const inpP1u = document.getElementById('inp-p_1u');
+      if (document.activeElement !== inpP1u) inpP1u.value = fmt3(state.p_1u);
+
+      document.querySelectorAll('.pitch-chip').forEach(btn => {
+        const val = parseFloat(btn.dataset.pitch);
+        const isAct = uniformPitch && Math.abs(minPitch - val) < 0.005;
+        btn.className = isAct
+          ? 'pitch-chip px-2 py-1 rounded-md border text-[10px] font-mono transition bg-sky-500/20 border-sky-400/50 text-sky-200'
+          : 'pitch-chip px-2 py-1 rounded-md border text-[10px] font-mono transition bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-300';
+      });
+
+      const inpCap1u = document.getElementById('inp-w_cap_1u');
+      const rngCap1u = document.getElementById('rng-w_cap_1u');
+      if (document.activeElement !== inpCap1u) inpCap1u.value = fmt3(state.w_cap_1u);
+      rngCap1u.value = clamp(state.w_cap_1u, 16, 19.05);
+
+      const inpRows = document.getElementById('inp-n_rows');
+      if (document.activeElement !== inpRows) inpRows.value = String(state.n_rows);
+      renderRowUnitsUI();
+
+      // Modal Controls Sync
+      document.getElementById('chk-auto-pcb-l').checked = state.auto_pcb_l;
+      const inpModL = document.getElementById('inp-modal-pcb-l');
+      inpModL.disabled = state.auto_pcb_l;
+      inpModL.min = L_min.toFixed(3);
+      if (document.activeElement !== inpModL) inpModL.value = fmt3(state.L_pcb);
+
+      const inpRM = document.getElementById('inp-rear-margin');
+      const inpFM = document.getElementById('inp-front-margin');
+      if (document.activeElement !== inpRM) inpRM.value = fmt3(state.rear_margin);
+      if (document.activeElement !== inpFM) inpFM.value = fmt3(state.front_margin);
+
+      const alAct = 'px-2 py-2 rounded-md text-xs font-semibold transition text-center bg-sky-500/20 text-sky-300 border border-sky-400/40';
+      const alIdl = 'px-2 py-2 rounded-md text-xs font-semibold transition text-center text-slate-400 hover:text-slate-200 border border-transparent';
+      document.getElementById('btn-align-rear').className   = state.key_align === 'rear' ? alAct : alIdl;
+      document.getElementById('btn-align-front').className  = state.key_align === 'front' ? alAct : alIdl;
+      document.getElementById('btn-align-center').className = state.key_align === 'center' ? alAct : alIdl;
+    }
+
+    /**
+     * Master Update Loop
+     */
+    function updateAll() {
+      try {
+        syncControlsFromState();
+        const geom    = computeGeometry(state);
+        const minTilt = solveMinTiltAngle(state);
+        const diags   = evaluateDiagnostics(state, geom, minTilt);
+        renderReadouts(state, geom, minTilt, diags);
+        renderSVG(state, geom);
+      } catch (err) {
+        console.error('Simulation error:', err);
+      }
+    }
+
+    /**
+     * Wire All Event Listeners on Boot
+     */
+    window.addEventListener('DOMContentLoaded', () => {
+      buildDynamicInputs();
+
+      // Accordion Collapse / Expand
+      document.querySelectorAll('.accordion-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.target);
+          const expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          target.classList.toggle('is-collapsed', expanded);
+        });
+      });
+
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        document.querySelectorAll('.accordion-btn').forEach(btn => {
+          btn.setAttribute('aria-expanded', 'true');
+          document.getElementById(btn.dataset.target).classList.remove('is-collapsed');
+        });
+      });
+
+      document.getElementById('btn-collapse-all').addEventListener('click', () => {
+        document.querySelectorAll('.accordion-btn').forEach(btn => {
+          btn.setAttribute('aria-expanded', 'false');
+          document.getElementById(btn.dataset.target).classList.add('is-collapsed');
+        });
+      });
+
+      // Mobile Pin CAD Viewport Toggle
+      const btnPin = document.getElementById('btn-mobile-pin');
+      const cadCard = document.getElementById('cad-viewport-card');
+      btnPin.addEventListener('click', () => {
+        mobilePinned = !mobilePinned;
+        if (mobilePinned) {
+          cadCard.classList.add('sticky', 'top-[54px]', 'z-20', 'shadow-2xl');
+          btnPin.textContent = '📌 取消釘選';
+          btnPin.className = 'lg:hidden px-2.5 py-1 rounded-md bg-sky-500/20 border border-sky-400/50 text-[11px] font-semibold text-sky-200 transition';
+        } else {
+          cadCard.classList.remove('sticky', 'top-[54px]', 'z-20', 'shadow-2xl');
+          btnPin.textContent = '📌 釘選剖面圖';
+          btnPin.className = 'lg:hidden px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-200 transition';
+        }
+      });
+
+      // 4 Quick Presets
+      const loadPreset = (key) => {
+        Object.assign(state, JSON.parse(JSON.stringify(PRESETS[key])));
+        updateAll();
+      };
+      document.getElementById('btn-preset-choc').addEventListener('click', () => loadPreset('choc'));
+      document.getElementById('btn-preset-thin').addEventListener('click', () => loadPreset('thin'));
+      document.getElementById('btn-preset-mx').addEventListener('click', () => loadPreset('mx'));
+      document.getElementById('btn-preset-mainpcb').addEventListener('click', () => loadPreset('mainpcb'));
+
+      // Panel 1: Type-C Controls
+      document.getElementById('chk-typec-enabled').addEventListener('change', (e) => {
+        state.typec_enabled = e.target.checked;
+        updateAll();
+      });
+
+      document.getElementById('btn-usbc-dir-side').addEventListener('click', () => {
+        state.usbc_dir = 'side';
+        if (state.usbc_offset < 0) state.usbc_offset = 0;
+        if (state.d_db < USBC_W_SIDE) state.d_db = USBC_W_SIDE;
+        updateAll();
+      });
+
+      document.getElementById('btn-usbc-dir-north').addEventListener('click', () => {
+        if (state.usbc_dir !== 'north') {
+          state.usbc_dir = 'north';
+          state.usbc_offset = 0.000; // Start cleanly flush with rear PCB edge
+        }
+        updateAll();
+      });
+
+      document.getElementById('btn-usbc-type-smt').addEventListener('click', () => {
+        state.usbc_type = 'smt';
+        updateAll();
+      });
+
+      document.getElementById('btn-usbc-type-midmount').addEventListener('click', () => {
+        state.usbc_type = 'midmount';
+        updateAll();
+      });
+
+      const inpSink = document.getElementById('inp-usbc_sink');
+      inpSink.addEventListener('input', () => {
+        const v = parseFloat(inpSink.value);
+        if (Number.isFinite(v)) { state.usbc_sink = clamp(v, 0, USBC_H); updateAll(); }
+      });
+      inpSink.addEventListener('blur', () => { inpSink.value = fmt3(state.usbc_sink); updateAll(); });
+
+      document.getElementById('btn-sink-08').addEventListener('click', () => {
+        state.usbc_sink = 0.800;
+        updateAll();
+      });
+      document.getElementById('btn-sink-flush').addEventListener('click', () => {
+        state.usbc_sink = clamp(state.t_pcb, 0, USBC_H);
+        updateAll();
+      });
+      document.getElementById('btn-sink-center').addEventListener('click', () => {
+        state.usbc_sink = Math.round(clamp((USBC_H + state.t_pcb) / 2, 0, USBC_H) * 1000) / 1000;
+        updateAll();
+      });
+
+      document.getElementById('btn-typec-db').addEventListener('click', () => { state.typec_mount = 'daughterboard'; updateAll(); });
+      document.getElementById('btn-typec-main').addEventListener('click', () => { state.typec_mount = 'main_pcb'; updateAll(); });
+      document.getElementById('btn-mode-floor').addEventListener('click', () => { state.db_mode = 'parallel_floor'; updateAll(); });
+      document.getElementById('btn-mode-pcb').addEventListener('click', () => { state.db_mode = 'parallel_pcb'; updateAll(); });
+      document.getElementById('btn-orient-bottom').addEventListener('click', () => { state.db_orient = 'bottom'; updateAll(); });
+      document.getElementById('btn-orient-top').addEventListener('click', () => { state.db_orient = 'top'; updateAll(); });
+      document.getElementById('btn-main-bottom').addEventListener('click', () => { state.main_side = 'bottom'; updateAll(); });
+      document.getElementById('btn-main-top').addEventListener('click', () => { state.main_side = 'top'; updateAll(); });
+
+      const inpDdb = document.getElementById('inp-d_db');
+      inpDdb.addEventListener('input', () => {
+        const v = parseFloat(inpDdb.value);
+        if (Number.isFinite(v)) { state.d_db = clamp(v, getUsbcProfileLen(state), 140); updateAll(); }
+      });
+      inpDdb.addEventListener('blur', () => { inpDdb.value = fmt3(state.d_db); updateAll(); });
+
+      const inpVgap = document.getElementById('inp-db_vgap');
+      inpVgap.addEventListener('input', () => {
+        const v = parseFloat(inpVgap.value);
+        if (!Number.isFinite(v)) return;
+        const c = clamp(v, -5, 25);
+        if (state.db_mode === 'parallel_floor') state.db_gap_floor = c;
+        else state.db_gap_pcb = c;
+        updateAll();
+      });
+      inpVgap.addEventListener('blur', () => {
+        inpVgap.value = fmt3(state.db_mode === 'parallel_floor' ? state.db_gap_floor : state.db_gap_pcb);
+      });
+
+      const inpDbPos = document.getElementById('inp-db_pos');
+      const rngDbPos = document.getElementById('rng-db_pos');
+      inpDbPos.addEventListener('input', () => { const v = parseFloat(inpDbPos.value); if (Number.isFinite(v)) { state.db_pos = v; updateAll(); } });
+      inpDbPos.addEventListener('blur', () => { inpDbPos.value = fmt3(state.db_pos); updateAll(); });
+      rngDbPos.addEventListener('input', () => { state.db_pos = parseFloat(rngDbPos.value); inpDbPos.value = fmt3(state.db_pos); updateAll(); });
+
+      const inpUsbc = document.getElementById('inp-usbc_offset');
+      const rngUsbc = document.getElementById('rng-usbc_offset');
+      inpUsbc.addEventListener('input', () => { const v = parseFloat(inpUsbc.value); if (Number.isFinite(v)) { state.usbc_offset = v; updateAll(); } });
+      inpUsbc.addEventListener('blur', () => { inpUsbc.value = fmt3(state.usbc_offset); updateAll(); });
+      rngUsbc.addEventListener('input', () => { state.usbc_offset = parseFloat(rngUsbc.value); inpUsbc.value = fmt3(state.usbc_offset); updateAll(); });
+
+      // Panel 3: Hotswap Socket 4 Modes + LED Facing Controls
+      document.getElementById('btn-hs-choc').addEventListener('click', () => applyHotswapMode('choc_hs'));
+      document.getElementById('btn-hs-glp2').addEventListener('click', () => applyHotswapMode('glp2_hs'));
+      document.getElementById('btn-hs-mx').addEventListener('click', () => applyHotswapMode('mx_hs'));
+      document.getElementById('btn-hs-solder').addEventListener('click', () => applyHotswapMode('solder'));
+
+      document.getElementById('btn-led-rear').addEventListener('click', () => { state.led_facing = 'rear'; updateAll(); });
+      document.getElementById('btn-led-front').addEventListener('click', () => { state.led_facing = 'front'; updateAll(); });
+
+      const inpHsD = document.getElementById('inp-h_socket');
+      inpHsD.addEventListener('input', () => {
+        const v = parseFloat(inpHsD.value);
+        if (!Number.isFinite(v)) return;
+        const c = clamp(v, 0, 8);
+        if (state.hs_mode === 'solder') state.pin_len = c;
+        else state.h_socket = c;
+        updateAll();
+      });
+      inpHsD.addEventListener('blur', () => {
+        inpHsD.value = fmt3(state.hs_mode === 'solder' ? state.pin_len : state.h_socket);
+        updateAll();
+      });
+
+      const inpHsW = document.getElementById('inp-w_socket');
+      inpHsW.addEventListener('input', () => { const v = parseFloat(inpHsW.value); if (Number.isFinite(v)) { state.w_socket = clamp(v, 1, 20); updateAll(); } });
+      inpHsW.addEventListener('blur', () => { inpHsW.value = fmt3(state.w_socket); updateAll(); });
+
+      // Panel 4: Global 1u Pitch (syncs all rows), Keycap 1u Width, Row Count
+      const inpP1u = document.getElementById('inp-p_1u');
+      inpP1u.addEventListener('input', () => {
+        const v = parseFloat(inpP1u.value);
+        if (Number.isFinite(v)) {
+          const c = clamp(v, 10, 30);
+          state.p_1u = c;
+          state.row_pitches = [c, c, c, c, c, c];
+          updateAll();
+        }
+      });
+      inpP1u.addEventListener('blur', () => { inpP1u.value = fmt3(state.p_1u); updateAll(); });
+
+      document.querySelectorAll('.pitch-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = parseFloat(btn.dataset.pitch);
+          state.p_1u = val;
+          state.row_pitches = [val, val, val, val, val, val];
+          updateAll();
+        });
+      });
+
+      const inpCap1u = document.getElementById('inp-w_cap_1u');
+      const rngCap1u = document.getElementById('rng-w_cap_1u');
+      inpCap1u.addEventListener('input', () => { const v = parseFloat(inpCap1u.value); if (Number.isFinite(v)) { state.w_cap_1u = clamp(v, 8, 25); updateAll(); } });
+      inpCap1u.addEventListener('blur', () => { inpCap1u.value = fmt3(state.w_cap_1u); updateAll(); });
+      rngCap1u.addEventListener('input', () => { state.w_cap_1u = parseFloat(rngCap1u.value); inpCap1u.value = fmt3(state.w_cap_1u); updateAll(); });
+
+      const inpRows = document.getElementById('inp-n_rows');
+      inpRows.addEventListener('input', () => {
+        const v = parseInt(inpRows.value, 10);
+        if (Number.isFinite(v)) { state.n_rows = clamp(v, 1, 6); updateAll(); }
+      });
+      inpRows.addEventListener('blur', () => { inpRows.value = String(state.n_rows); updateAll(); });
+
+      document.getElementById('btn-reset-pitches').addEventListener('click', () => {
+        state.p_1u = 19.050;
+        state.row_pitches = [19.050, 19.050, 19.050, 19.050, 19.050, 19.050];
+        updateAll();
+      });
+
+      document.getElementById('btn-reset-units').addEventListener('click', () => {
+        state.row_units = [1, 1, 1, 1, 1, 1];
+        updateAll();
+      });
+
+      // Modal 1 (PCB Size & Wall Margin) Open / Close & Live Bindings
+      const pcbBackdrop = document.getElementById('pcb-modal-backdrop');
+      const openPcbModal = () => {
+        pcbBackdrop.classList.remove('hidden');
+        pcbBackdrop.classList.add('flex');
+      };
+      const closePcbModal = () => {
+        pcbBackdrop.classList.add('hidden');
+        pcbBackdrop.classList.remove('flex');
+      };
+      document.getElementById('btn-open-pcb-modal').addEventListener('click', openPcbModal);
+      document.getElementById('btn-close-pcb-modal').addEventListener('click', closePcbModal);
+      document.getElementById('btn-close-pcb-modal-x').addEventListener('click', closePcbModal);
+      pcbBackdrop.addEventListener('click', (e) => { if (e.target === pcbBackdrop) closePcbModal(); });
+
+      // Modal 2 (GLP 2.0 vs GLP 3.0 Selector) Bindings
+      const glpBackdrop = document.getElementById('glp-modal-backdrop');
+      document.getElementById('btn-close-glp-modal-x').addEventListener('click', closeGlpModal);
+      document.getElementById('btn-cancel-glp-modal').addEventListener('click', closeGlpModal);
+      glpBackdrop.addEventListener('click', (e) => { if (e.target === glpBackdrop) closeGlpModal(); });
+
+      document.getElementById('btn-choose-glp2').addEventListener('click', () => {
+        state.glp_version = '2.0';
+        closeGlpModal();
+        applySwitchProfile('lp_gateron', 'glp2_hs');
+      });
+
+      document.getElementById('btn-choose-glp3').addEventListener('click', () => {
+        state.glp_version = '3.0';
+        closeGlpModal();
+        applySwitchProfile('lp_gateron', 'mx_hs');
+      });
+
+      document.getElementById('btn-choose-glp-solder').addEventListener('click', () => {
+        closeGlpModal();
+        applySwitchProfile('lp_gateron', 'solder');
+      });
+
+      // Escape key closes whichever modal is open
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!pcbBackdrop.classList.contains('hidden')) closePcbModal();
+          if (!glpBackdrop.classList.contains('hidden')) closeGlpModal();
+        }
+      });
+
+      document.getElementById('chk-auto-pcb-l').addEventListener('change', (e) => {
+        state.auto_pcb_l = e.target.checked;
+        updateAll();
+      });
+
+      const inpModL = document.getElementById('inp-modal-pcb-l');
+      const clampMsg = document.getElementById('msg-lmin-clamp');
+      const showClampNotice = () => {
+        clampMsg.classList.remove('hidden');
+        clearTimeout(lMinClampTimer);
+        lMinClampTimer = setTimeout(() => clampMsg.classList.add('hidden'), 3200);
+      };
+      inpModL.addEventListener('change', () => {
+        const v = parseFloat(inpModL.value);
+        const { L_min } = computePcbSpanAndEnforce(state);
+        if (!Number.isFinite(v) || v < L_min - 0.0005) {
+          state.L_pcb = Math.round(L_min * 1000) / 1000;
+          inpModL.value = fmt3(state.L_pcb);
+          showClampNotice();
+        } else {
+          state.L_pcb = clamp(v, L_min, 300);
+          inpModL.value = fmt3(state.L_pcb);
+        }
+        updateAll();
+      });
+
+      const inpRM = document.getElementById('inp-rear-margin');
+      inpRM.addEventListener('input', () => { const v = parseFloat(inpRM.value); if (Number.isFinite(v)) { state.rear_margin = clamp(v, 0, 80); updateAll(); } });
+      inpRM.addEventListener('blur', () => { inpRM.value = fmt3(state.rear_margin); updateAll(); });
+
+      const inpFM = document.getElementById('inp-front-margin');
+      inpFM.addEventListener('input', () => { const v = parseFloat(inpFM.value); if (Number.isFinite(v)) { state.front_margin = clamp(v, 0, 80); updateAll(); } });
+      inpFM.addEventListener('blur', () => { inpFM.value = fmt3(state.front_margin); updateAll(); });
+
+      document.getElementById('btn-align-rear').addEventListener('click', () => { state.key_align = 'rear'; updateAll(); });
+      document.getElementById('btn-align-front').addEventListener('click', () => { state.key_align = 'front'; updateAll(); });
+      document.getElementById('btn-align-center').addEventListener('click', () => { state.key_align = 'center'; updateAll(); });
+
+      // Visibility Toggles
+      ['toggle-dims', 'toggle-caps', 'toggle-zones'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateAll);
+      });
+
+      // SVG Pointer Events for 1D Type-C Translation
+      const svg = document.getElementById('cad-svg');
+      svg.addEventListener('pointermove', onSvgPointerMove);
+      svg.addEventListener('pointerup', onSvgPointerUp);
+      svg.addEventListener('pointercancel', onSvgPointerUp);
+
+      updateAll();
+    });
+  </script>
+</body>
+</html>
