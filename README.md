@@ -34,8 +34,8 @@
     - 不會更動的值：機械軸`XY`佔比統一規範`14mm`。
 
 點後方連結即可線上開始使用：
-- [客製化鍵盤側視圖機構模擬計算器](url=https://dream117er.github.io/mk-cad-designtools/)
-- [EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器](url=)
+- [客製化鍵盤側視圖機構模擬計算器](url=https://dream117er.github.io/mk-cad-designtools)
+- [EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器](url=https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html)
 
 
 ## 提醒
