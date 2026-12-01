@@ -1,52 +1,54 @@
-# 客製化鍵盤側視圖機構模擬計算器
+English | [繁體中文](README.zh-TW.md)
+
+# Custom Mechanical Keyboard Side-View ME Simulator
 
 |![](assets/001.png)|![](assets/002.png)|
 |--|--|
 |![](assets/003.png)|![](assets/004.png)|
 
-## 說明
+## Overview
 
-這是一個因爲在設計鍵盤的當下，覺得傾角設計干涉太麻煩的設計師，特別燒`AI Token`而生的一個計算模擬工具——嘿對，沒錯，這個設計師就是我`DreaM117er`本人。
+This is a geometry simulation tool built by a designer who got tired of dealing with typing-angle interferences while designing a keyboard—and burned quite a few `AI Tokens` to make it happen. Yep, that designer is me, `DreaM117er`.
 
-工具有幾個特色，也還有需要打磨的地方，核心功能都會列在下方，至於更新會在`Release`的地方進行說明。
+The tool has several core features as well as areas still being refined. Main capabilities are listed below, and changelog updates will be posted under `Releases`.
 
-1. 鍵盤側視剖面圖模擬計算：
-    - `MX`：櫻桃標準機械軸規格。
-    - `Choc`：以凱華矮軸爲基準，有分`v1`、`v2`兩種規格（十字、豬鼻子）。
-    - `GLP`：以佳特隆矮軸爲主，有分`2.0`、`3.0`兩種規格（`MX`、`2.0`腳位）。
-    - `CLP`：櫻桃十字矮軸。（未加入）
-    - `ULP`：筆電機械軸，含凱華跟櫻桃。（不會加入此計算器功能）
-2. 滑鼠滾輪及輪軸本體計算器：
+1. Keyboard Side-View Cross-Section Simulator:
+    - `MX`: Standard Cherry MX mechanical switch specifications.
+    - `Choc`: Based on Kailh Low Profile switches, supporting `v1` and `v2` (dual-slot Choc stem / MX cross stem).
+    - `GLP`: Based on Gateron Low Profile switches, supporting `2.0` and `3.0` (`2.0` / `MX` pin footprints).
+    - `CLP`: Cherry Low Profile cross-stem switches. *(Not yet added)*
+    - `ULP`: Ultra Low Profile laptop mechanical switches, including Kailh and Cherry. *(Will not be added)*
+2. Mouse Scroll Wheel & Encoder Shaft Calculator:
     - `ec10e_dfa.html`
-    - 以常規`ALPS EC10E`爲標準規格，`H`值`7-14mm`之間自由選擇。
-    - 可計算主輪上半部突出表面開口的計算。
-3. 針對`Type-C`母座的處理：
-    - 貼板焊接。
-    - 沉板焊接。
-    - 分離子板設計。
-    - 側向出線或後緣出線口設計。
-4. 除固定數值外，全部的數字細節都可以設定：
-    - 輸入值精確度：小數點第三位。
-    - 模擬機構圖顯示值：小數點第二位（`CAD`軟體大部分只支持到第二位）。
-5. 資料來源：
-    - 官方規格書（`Datasheets`） ，有新增計算功能就會附在資料夾內。
-    - `KiCAD Footprint Editor`根據線段及中心點相減的值計算。（絕對值）
-    - 不會更動的值：機械軸`XY`佔比統一規範`14mm`。
+    - Based on standard `ALPS EC10E` specifications, with selectable `H` heights from `7` to `14 mm`.
+    - Calculates top-case cutout clearance for the upper protrusion of the scroll wheel.
+3. USB `Type-C` Receptacle Support:
+    - Standard surface-mount (`SMT`).
+    - Mid-mount (sunken PCB cutout).
+    - Independent daughterboard.
+    - Side-facing or rear-facing (north-facing) port orientation.
+4. All dimensions are customizable except locked physical constants:
+    - Input precision: 3 decimal places (`0.001 mm`).
+    - Diagram display precision: 2 decimal places (`0.01 mm`, matching most `CAD` software defaults).
+5. Data Sources:
+    - Official `Datasheets` (added to the repository folder whenever new specs are supported).
+    - Absolute offsets calculated manually in `KiCAD Footprint Editor` by subtracting pad/line coordinates from the center point.
+    - Locked constant: Mechanical switch `XY` cutout width is standardized at `14 mm`.
 
-點後方連結即可線上開始使用：
-- [客製化鍵盤側視圖機構模擬計算器](https://dream117er.github.io/mk-cad-designtools)
-- [EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html)
-
-
-## 提醒
-
-1. 本計算工具僅作爲設計參考用途。
-2. 公差需要自行計算及考慮。
-3. 暫不設計鍵盤常規`Top`、`Sandwish`、`Gasket`結構的模擬計算。
+Launch directly in your browser:
+- [Custom Mechanical Keyboard Side-View ME Simulator](https://dream117er.github.io/mk-cad-designtools)
+- [EC10E Scroll Wheel Z-Stack & DFA Extraction Simulator](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html)
 
 
-## 協作
+## Notes
 
-1. `Gemini Pro` `Neon`。
-2. `KiCAD`及`FreeCAD`。
-3. `Casio`計算機及實際相減計算。
+1. This tool is for design reference only.
+2. Manufacturing and assembly tolerances must be calculated and accounted for separately.
+3. Conventional keyboard mounting structures (`Top`, `Sandwich`, `Gasket`) are not currently simulated.
+
+
+## Built With
+
+1. `Gemini Pro` `Neon`.
+2. `KiCAD` and `FreeCAD`.
+3. A `Casio` calculator for manual coordinate subtraction.
