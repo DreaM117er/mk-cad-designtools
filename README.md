@@ -17,7 +17,7 @@
     - `CLP`：櫻桃十字矮軸。（未加入）
     - `ULP`：筆電機械軸，含凱華跟櫻桃。（不會加入此計算器功能）
 2. 滑鼠滾輪及輪軸本體計算器：
-    - 尚未整合開放，本體已經完成。
+    - `ec10e_dfa.html`
     - 以常規`ALPS EC10E`爲標準規格，`H`值`7-14mm`之間自由選擇。
     - 可計算主輪上半部突出表面開口的計算。
 3. 針對`Type-C`母座的處理：
@@ -34,8 +34,8 @@
     - 不會更動的值：機械軸`XY`佔比統一規範`14mm`。
 
 點後方連結即可線上開始使用：
-- [客製化鍵盤側視圖機構模擬計算器](url=https://dream117er.github.io/mk-cad-designtools)
-- [EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器](url=https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html)
+- [客製化鍵盤側視圖機構模擬計算器](https://dream117er.github.io/mk-cad-designtools)
+- [EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html)
 
 
 ## 提醒
