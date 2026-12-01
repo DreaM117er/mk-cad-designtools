@@ -33,7 +33,7 @@
     - `KiCAD Footprint Editor`根據線段及中心點相減的值計算。（絕對值）
     - 不會更動的值：機械軸`XY`佔比統一規範`14mm`。
 
-點後方連結即可線上開始使用：(Link)[url=https://dream117er.github.io/mk-cad-designtools/]
+點後方連結即可線上開始使用：[Link](url=https://dream117er.github.io/mk-cad-designtools/)
 
 ## 提醒
 
