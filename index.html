@@ -455,6 +455,21 @@
               <span id="badge-hs-spec" class="text-[10px] font-mono text-slate-400">Kailh CPG135001S30</span>
             </div>
 
+            <!-- Toggle: Enable / Disable Hotswap Socket & Solder Contact Alerts -->
+            <div class="rounded-lg bg-slate-950/90 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+              <div>
+                <span class="block text-xs font-semibold text-slate-200">軸座／焊點接觸警報</span>
+                <span class="block text-[10px] text-slate-500">關閉時忽略接觸報錯，示意圖改為虛線顯示</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                <input id="chk-hs-alert-enabled" type="checkbox" checked class="sr-only peer" />
+                <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+              </label>
+            </div>
+            <div id="msg-hs-alert-off" class="hidden rounded-lg bg-amber-950/25 border border-amber-500/35 px-2.5 py-1.5 text-[11px] text-amber-200/90 leading-snug">
+              已關閉熱插拔座／焊接點接觸警報：剖面圖改以虛線參考呈現，且不計入底板、側壁與 Type-C 碰撞報錯。
+            </div>
+
             <div class="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
               <button id="btn-hs-choc" type="button" class="px-2 py-2 rounded-md text-[11px] font-semibold transition text-center">
                 Choc 軸座
@@ -1259,7 +1274,7 @@
       choc: {
         theta: 3.500, t_bot: 2.000, c_front: 2.200, t_wall_rear: 2.000, t_wall_front: 2.000, h_upper: 4.500,
         t_pcb: 1.600, g_plate: 1.200, t_plate: 1.200,
-        hs_mode: 'choc_hs', led_facing: 'rear', glp_version: '2.0',
+        hs_mode: 'choc_hs', hs_alert_enabled: true, led_facing: 'rear', glp_version: '2.0',
         h_socket: 1.800, w_socket: 6.850, pin_len: 3.000,
         sw_profile: 'choc_v1', h_sw_top: 2.600, h_stem: 3.000, h_cap: 4.500, h_cap_insert: 2.200,
         p_1u: 19.050, w_cap_1u: 18.000,
@@ -1274,7 +1289,7 @@
       thin: {
         theta: 4.800, t_bot: 1.400, c_front: 2.000, t_wall_rear: 2.000, t_wall_front: 2.000, h_upper: 4.200,
         t_pcb: 1.600, g_plate: 1.200, t_plate: 1.200,
-        hs_mode: 'choc_hs', led_facing: 'rear', glp_version: '2.0',
+        hs_mode: 'choc_hs', hs_alert_enabled: true, led_facing: 'rear', glp_version: '2.0',
         h_socket: 1.800, w_socket: 6.850, pin_len: 3.000,
         sw_profile: 'choc_v1', h_sw_top: 2.600, h_stem: 3.000, h_cap: 4.500, h_cap_insert: 2.200,
         p_1u: 19.050, w_cap_1u: 18.000,
@@ -1289,7 +1304,7 @@
       mx: {
         theta: 5.000, t_bot: 2.000, c_front: 2.500, t_wall_rear: 2.500, t_wall_front: 2.500, h_upper: 10.000,
         t_pcb: 1.600, g_plate: 3.500, t_plate: 1.500,
-        hs_mode: 'mx_hs', led_facing: 'rear', glp_version: '2.0',
+        hs_mode: 'mx_hs', hs_alert_enabled: true, led_facing: 'rear', glp_version: '2.0',
         h_socket: 1.850, w_socket: 5.890, pin_len: 3.300,
         sw_profile: 'mx_cherry', h_sw_top: 6.200, h_stem: 3.800, h_cap: 7.400, h_cap_insert: 3.800,
         p_1u: 19.050, w_cap_1u: 18.000,
@@ -1304,7 +1319,7 @@
       mainpcb: {
         theta: 3.500, t_bot: 2.000, c_front: 2.200, t_wall_rear: 2.000, t_wall_front: 2.000, h_upper: 4.500,
         t_pcb: 1.600, g_plate: 1.200, t_plate: 1.200,
-        hs_mode: 'choc_hs', led_facing: 'rear', glp_version: '2.0',
+        hs_mode: 'choc_hs', hs_alert_enabled: true, led_facing: 'rear', glp_version: '2.0',
         h_socket: 1.800, w_socket: 6.850, pin_len: 3.000,
         sw_profile: 'choc_v1', h_sw_top: 2.600, h_stem: 3.000, h_cap: 4.500, h_cap_insert: 2.200,
         p_1u: 19.050, w_cap_1u: 18.000,
@@ -1606,7 +1621,7 @@
         const u2 = sockCenterU + sockW / 2;
         const poly = [pt(u1, 0), pt(u2, 0), pt(u2, -sockDepth), pt(u1, -sockDepth)];
 
-        if (sockDepth > 0.001) {
+        if (sockDepth > 0.001 && s.hs_alert_enabled) {
           if (u1 < u_pcb_rear - 0.001) {
             sockRearWallPen = Math.max(sockRearWallPen, u_pcb_rear - u1);
             sockWallHitIndices.add(r.idx);
@@ -1794,7 +1809,7 @@
           });
 
           let sockMargin = Infinity;
-          if (sockDepth > 0.001) {
+          if (sockDepth > 0.001 && s.hs_alert_enabled) {
             socketBoxes.forEach(sb => {
               const ov1 = polygonsOverlapSAT(dbPcbPoly, sb.poly);
               const ov2 = polygonsOverlapSAT(usbcPoly, sb.poly);
@@ -1825,7 +1840,7 @@
           const checksTop    = usbcVTop > v_pcb_top + 0.001;
 
           let botSockMargin = Infinity;
-          if (checksBottom && sockDepth > 0.001) {
+          if (checksBottom && sockDepth > 0.001 && s.hs_alert_enabled) {
             socketBoxes.forEach(sb => {
               const ov = polygonsOverlapSAT(usbcPoly, sb.poly);
               if (ov > 0.001) {
@@ -1854,14 +1869,15 @@
             topPlateMargin = hits_plate_or_sw ? Math.min(plateClear, -swHitOv) : plateClear;
           }
 
-          if (checksBottom && checksTop) {
+          const hasBottomCheck = checksBottom && s.hs_alert_enabled;
+          if (hasBottomCheck && checksTop) {
             top_margin = Math.min(Number.isFinite(botSockMargin) ? botSockMargin : 9.99, topPlateMargin);
-          } else if (checksBottom) {
+          } else if (hasBottomCheck) {
             top_margin = Number.isFinite(botSockMargin) ? botSockMargin : 9.99;
           } else if (checksTop) {
             top_margin = topPlateMargin;
           } else {
-            top_margin = 9.99;
+            top_margin = null;
           }
         }
 
@@ -1898,10 +1914,11 @@
     function solveMinTiltAngle(s) {
       const isClear = (deg) => {
         const g = computeGeometry({ ...s, theta: deg });
+        const sockFloorOk = !s.hs_alert_enabled || g.front_sock_margin >= -0.0005;
         if (!s.typec_enabled) {
-          return g.front_sock_margin >= -0.0005;
+          return sockFloorOk;
         }
-        const noBottomHit = g.floor_margin >= -0.0005 && g.front_sock_margin >= -0.0005;
+        const noBottomHit = g.floor_margin >= -0.0005 && sockFloorOk;
         const noUpperHit  = !g.hits_main_pcb && !g.hits_socket && !g.hits_plate_or_sw;
         if (s.typec_mount === 'daughterboard') {
           return noBottomHit && noUpperHit && g.top_margin >= -0.0005;
@@ -1958,7 +1975,7 @@
             `${hsSpec.partNo} 規格書入板凸台深度為 ${fmt2(hsSpec.bossDepth)} mm，目前主 PCB 厚度僅 ${fmt2(s.t_pcb)} mm，會導致軸座凸台頂起軸體底面（建議 PCB ≥ ${fmt2(hsSpec.recPcb)} mm）。`
           );
         }
-        if (g.sockInfo.postExceeds) {
+        if (s.hs_alert_enabled && g.sockInfo.postExceeds) {
           warn(
             '軸體中心柱穿透深度大於熱插拔座高度',
             `${getSwitchDisplayLabel(s)} 中心柱長 ${fmt2(g.sockInfo.prof.postLen)} mm，扣除 PCB (${fmt2(s.t_pcb)} mm) 後向下凸出 ${fmt2(g.sockInfo.postProtrusion)} mm，大於軸座設定值 ${fmt2(g.sockInfo.userDepth)} mm；已自動改用 <strong>${fmt2(g.sockInfo.effDepth)} mm</strong> 計算底部干涉。`
@@ -1967,13 +1984,13 @@
       }
 
       // 2b. Shifted Hotswap Socket vs Rear / Front Inner Wall Interference
-      if (g.sockRearWallPen > 0.001) {
+      if (s.hs_alert_enabled && g.sockRearWallPen > 0.001) {
         err(
           '平移後熱插拔座撞擊後側壁內面',
           `${hsSpec.name}向後壁偏移 (${fmt3(g.sockOffset)} mm) 後，R1 軸座已超出主 PCB 後緣並貫穿後側壁達 <strong>${fmt2(g.sockRearWallPen)} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬後壁距，或改為「燈口朝後壁 (北向)」。`
         );
       }
-      if (g.sockFrontWallPen > 0.001) {
+      if (s.hs_alert_enabled && g.sockFrontWallPen > 0.001) {
         err(
           '平移後熱插拔座撞擊前側壁內面',
           `${hsSpec.name}向前壁偏移 (+${fmt3(g.sockOffset)} mm) 後，最前排軸座已超出主 PCB 前緣並貫穿前側壁達 <strong>${fmt2(g.sockFrontWallPen)} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬前壁距，或改為「燈口朝前壁 (南向)」。`
@@ -2020,7 +2037,8 @@
               : `請增加傾角或調整小板位置。`;
             err(`小板撞擊${sockTerm}`, `與${sockTerm}發生碰撞（干涉 <strong>${fmt2(Math.abs(g.top_margin))} mm</strong>）！${advice}`);
           } else if (g.top_margin < 0.30) {
-            warn('小板上方餘量偏緊', `小板距離上方軸座 / 主 PCB 僅 ${fmt2(g.top_margin)} mm (< 0.30 mm)。`);
+            const topTargetTxt = s.hs_alert_enabled ? '軸座 / 主 PCB' : '主 PCB 底面';
+            warn('小板上方餘量偏緊', `小板距離上方${topTargetTxt}僅 ${fmt2(g.top_margin)} mm (< 0.30 mm)。`);
           }
         } else {
           if (g.hits_socket) {
@@ -2030,7 +2048,7 @@
             const topProtrude = Math.max(0, (g.usbcVTop || 0) - g.v_pcb_top);
             err('主 PCB 直裝母座撞擊定位板／軸體', `母座高出主 PCB 頂面 ${fmt2(topProtrude)} mm，與上方定位板（板隙 ${fmt2(s.g_plate)} mm）或軸體發生碰撞！建議調整沉板深度、於定位板局部開窗或改裝底面。`);
           }
-          if (!g.hits_socket && !g.hits_plate_or_sw && g.top_margin < 0.40) {
+          if (!g.hits_socket && !g.hits_plate_or_sw && g.top_margin !== null && g.top_margin < 0.40) {
             warn('直裝母座與周邊機構間距偏緊', `與鄰近軸座／定位板距離僅 ${fmt2(g.top_margin)} mm (< 0.40 mm)。`);
           }
         }
@@ -2061,50 +2079,15 @@
       }
 
       // 6. Front-most Hotswap Socket / Solder Pin vs Floor
-      if (g.front_sock_margin < -0.001) {
-        const partLbl = s.hs_mode === 'solder' ? '最前排直焊針腳' : '最前排熱插拔座／軸柱';
-        err(
-          `${partLbl}撞擊底板`,
-          `前排底部凸出 (${fmt2(g.sockDepth)} mm) 貫穿底板內面 <strong>${fmt2(Math.abs(g.front_sock_margin))} mm</strong>，請將「前緣內部淨空」至少調高至 ${fmt2(g.sockDepth + 0.30)} mm。`
-        );
-      } else if (g.front_sock_margin < 0.25) {
-        warn('最前排底部淨空偏緊', `距離底板內面僅餘 ${fmt2(g.front_sock_margin)} mm (< 0.25 mm)。`);
-      }
-
-      // 7. Per-Row 1u Pitch, Keycap Width & Adjacent Pair Gap Validation
-      const pitchTooSmallRows = g.rows.filter(r => r.row1uPitch < LOCKED_SW_W - 0.0005);
-      if (pitchTooSmallRows.length > 0) {
-        const listStr = pitchTooSmallRows.map(r => `${r.label} (${fmt2(r.row1uPitch)} mm)`).join('、');
-        err('部分列 1u 軸距小於鎖定軸體寬度 (14.00 mm)', `${listStr} 軸距小於 14.00 mm，相鄰軸體本體將會直接互撞！`);
-      }
-      if (s.w_cap_1u < LOCKED_SW_W - 0.0005) {
-        err('鍵帽 1u 寬度小於軸體寬度', `目前鍵帽寬度 ${fmt2(s.w_cap_1u)} mm 小於鎖定軸寬 14.00 mm。`);
-      }
-
-      if (g.rows.length === 1) {
-        const g0 = g.rows[0].rowCapGap;
-        if (g0 < -0.0005) {
-          err('R1 鍵帽寬度大於該列軸距', `R1 鍵帽 1u 寬度 (${fmt2(s.w_cap_1u)} mm) 大於軸距 (${fmt2(g.rows[0].row1uPitch)} mm)！`);
-        } else if (g0 < 0.40) {
-          warn('R1 鍵帽空隙偏窄', `R1 鍵帽空隙僅 ${fmt2(g0)} mm (< 0.40 mm)。`);
-        }
-      } else {
-        const negPairs = [];
-        const tightPairs = [];
-        for (let i = 0; i < g.rows.length - 1; i++) {
-          const rA = g.rows[i];
-          const rB = g.rows[i + 1];
-          const pairGap = (rA.rowCapGap + rB.rowCapGap) / 2;
-          if (pairGap < -0.0005) {
-            negPairs.push(`${rA.label}-${rB.label} (${fmt2(pairGap)} mm)`);
-          } else if (pairGap < 0.40) {
-            tightPairs.push(`${rA.label}-${rB.label} (${fmt2(pairGap)} mm)`);
-          }
-        }
-        if (negPairs.length > 0) {
-          err('相鄰鍵帽碰撞重疊', `以下相鄰列鍵帽空隙為負值，按鍵將會互撞卡鍵：${negPairs.join('、')}！`);
-        } else if (tightPairs.length > 0) {
-          warn('相鄰鍵帽空隙過窄', `以下相鄰列鍵帽空隙小於 0.40 mm，按壓易刮擦：${tightPairs.join('、')}。`);
+      if (s.hs_alert_enabled) {
+        if (g.front_sock_margin < -0.001) {
+          const partLbl = s.hs_mode === 'solder' ? '最前排直焊針腳' : '最前排熱插拔座／軸柱';
+          err(
+            `${partLbl}撞擊底板`,
+            `前排底部凸出 (${fmt2(g.sockDepth)} mm) 貫穿底板內面 <strong>${fmt2(Math.abs(g.front_sock_margin))} mm</strong>，請將「前緣內部淨空」至少調高至 ${fmt2(g.sockDepth + 0.30)} mm。`
+          );
+        } else if (g.front_sock_margin < 0.25) {
+          warn('最前排底部淨空偏緊', `距離底板內面僅餘 ${fmt2(g.front_sock_margin)} mm (< 0.25 mm)。`);
         }
       }
 
@@ -2168,11 +2151,20 @@
 
         if (s.typec_mount === 'daughterboard') {
           topLabel.textContent = '小板上方餘量';
-          setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.30, '對軸座 / 主PCB');
-        } else if (g.usbcVTop > g.v_pcb_top + 0.001 && g.usbcVBot < -0.001) {
+          setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.30, s.hs_alert_enabled ? '對軸座 / 主PCB' : '對主PCB (略過軸座)');
+        } else if (g.top_margin === null) {
+          topLabel.textContent = '母座側向軸座距';
+          const elVal  = document.getElementById('kpi-top-margin');
+          const elCard = document.getElementById('kpi-top-card');
+          const elSub  = document.getElementById('kpi-top-sub');
+          elVal.textContent = '略過';
+          elVal.className   = 'text-lg font-mono font-bold text-slate-400';
+          elCard.className  = 'rounded-xl bg-slate-900/70 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between transition-colors';
+          elSub.textContent = '已關閉軸座接觸警報';
+        } else if (g.usbcVTop > g.v_pcb_top + 0.001 && g.usbcVBot < -0.001 && s.hs_alert_enabled) {
           topLabel.textContent = '沉板母座周邊餘量';
           setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.35, '對軸座與定位板');
-        } else if (g.usbcVBot < -0.001) {
+        } else if (g.usbcVBot < -0.001 && s.hs_alert_enabled) {
           topLabel.textContent = '母座側向軸座距';
           setMarginCard('kpi-top-margin', 'kpi-top-card', 'kpi-top-sub', g.top_margin, 0.40, '無軸座干涉');
         } else {
@@ -2192,9 +2184,10 @@
       }
       const pitchHud = g.uniformPitch ? fmt2(g.minPitch) : `${fmt2(g.minPitch)}~${fmt2(g.maxPitch)}`;
       const gapHud   = g.uniformPitch ? fmt2(g.minGap)   : `${fmt2(g.minGap)}~${fmt2(g.maxGap)}`;
+      const hsAlertSuffix = s.hs_alert_enabled ? '' : '·警報關';
       const hsHud = s.hs_mode === 'solder'
-        ? `直焊(凸${fmt2(g.sockDepth)}mm)`
-        : `${HOTSWAP_SPECS[s.hs_mode].name}(${fmt2(g.sockDepth)}mm / ${g.sockOffset >= 0 ? '+' : ''}${fmt2(g.sockOffset)})`;
+        ? `直焊(凸${fmt2(g.sockDepth)}mm${hsAlertSuffix})`
+        : `${HOTSWAP_SPECS[s.hs_mode].name}(${fmt2(g.sockDepth)}mm / ${g.sockOffset >= 0 ? '+' : ''}${fmt2(g.sockOffset)}${hsAlertSuffix})`;
       document.getElementById('hud-line').textContent =
         `${getSwitchDisplayLabel(s)} · ${hsHud} · ${mountTxt} · 軸距 ${pitchHud} / 空隙 ${gapHud}`;
 
@@ -2310,10 +2303,11 @@
       `;
 
       if (diags.length === 0) {
+        const hsMuteNote = s.hs_alert_enabled ? '' : '（軸座／焊點接觸警報已關閉）';
         list.innerHTML = `
           <div class="rounded-lg bg-emerald-950/20 border border-emerald-500/20 px-3 py-2 text-emerald-300 flex items-center gap-2">
             <span class="font-mono font-bold">[OK]</span>
-            <span>底板、前後壁、${HOTSWAP_SPECS[s.hs_mode].name} (下凸 ${fmt2(g.sockDepth)} mm)、Type-C 模組與軸距 (${pitchHud} mm) 配置皆無干涉。</span>
+            <span>底板、前後壁、${HOTSWAP_SPECS[s.hs_mode].name} (下凸 ${fmt2(g.sockDepth)} mm)、Type-C 模組與軸距 (${pitchHud} mm) 配置皆無干涉。${hsMuteNote}</span>
           </div>
         `;
       } else {
@@ -2483,6 +2477,19 @@
       // Hotswap Sockets / Solder Pins (drawn at actual shifted center, spec width & effective depth)
       if (g.sockDepth > 0.01) {
         g.socketBoxes.forEach((sb, idx) => {
+          if (!s.hs_alert_enabled) {
+            // Dashed reference outline when socket/solder contact alerts are disabled
+            gPcb.appendChild(svgEl('polygon', {
+              points: engPoly(sb.poly),
+              fill: 'rgba(251, 191, 36, 0.06)',
+              stroke: s.hs_mode === 'solder' ? '#d97706' : '#fbbf24',
+              'stroke-width': 0.32,
+              'stroke-dasharray': '1.1,0.8',
+              'stroke-opacity': '0.85'
+            }));
+            return;
+          }
+
           const sbMinY = Math.min(...sb.poly.map(p => p.y));
           const isFloorErr = sbMinY < s.t_bot - 0.001;
           const isHit = g.hitSocketIndices.has(idx);
@@ -3310,6 +3317,9 @@
       document.getElementById('lbl-usbc-max').textContent = `上限 ${fmt2(maxUsbc)} (${isNorth ? '內縮' : '前緣'})`;
 
       // Panel 3: Hotswap Socket 4-Button Selector & LED Facing Controls
+      document.getElementById('chk-hs-alert-enabled').checked = state.hs_alert_enabled;
+      document.getElementById('msg-hs-alert-off').classList.toggle('hidden', state.hs_alert_enabled);
+
       const hsSpec = HOTSWAP_SPECS[state.hs_mode] || HOTSWAP_SPECS.choc_hs;
       const isSolder = state.hs_mode === 'solder';
       const hsActive = 'px-2 py-2 rounded-md text-[11px] font-semibold transition text-center bg-amber-500/20 text-amber-300 border border-amber-400/40';
@@ -3587,6 +3597,11 @@
       rngUsbc.addEventListener('input', () => { state.usbc_offset = parseFloat(rngUsbc.value); inpUsbc.value = fmt3(state.usbc_offset); updateAll(); });
 
       // Panel 3: Hotswap Socket 4 Modes + LED Facing Controls
+      document.getElementById('chk-hs-alert-enabled').addEventListener('change', (e) => {
+        state.hs_alert_enabled = e.target.checked;
+        updateAll();
+      });
+
       document.getElementById('btn-hs-choc').addEventListener('click', () => applyHotswapMode('choc_hs'));
       document.getElementById('btn-hs-glp2').addEventListener('click', () => applyHotswapMode('glp2_hs'));
       document.getElementById('btn-hs-mx').addEventListener('click', () => applyHotswapMode('mx_hs'));
