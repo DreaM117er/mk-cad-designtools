@@ -1,4 +1,4 @@
-[English](README.md) | 繁體中文
+[English](README.md) | 繁體中文 | [日本語](README.jp.md)
 
 # 客製化鍵盤側視圖機構模擬計算器
 
