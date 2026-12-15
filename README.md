@@ -36,8 +36,8 @@ The tool has several core features as well as areas still being refined. Main ca
     - Locked constant: Mechanical switch `XY` cutout width is standardized at `14 mm`.
 
 Launch directly in your browser:
-- [Custom Mechanical Keyboard Side-View ME Simulator](https://dream117er.github.io/mk-cad-designtools)
-- [EC10E Scroll Wheel Z-Stack & DFA Extraction Simulator](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html)
+- [Custom Mechanical Keyboard Side-View ME Simulator](https://dream117er.github.io/mk-cad-designtools/?lang=en)
+- [EC10E Scroll Wheel Z-Stack & DFA Extraction Simulator](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html?lang=en)
 
 
 ## Notes
