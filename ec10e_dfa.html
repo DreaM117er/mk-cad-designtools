@@ -172,6 +172,34 @@
       padding-bottom: 8px;
     }
 
+    /* Collapsible panels (consistent with index.html accordion) */
+    .panel-header-collapsible { cursor: pointer; user-select: none; }
+    .panel-body {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel-body.is-collapsed { display: none; }
+    .panel-toggle {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 14px;
+      line-height: 1;
+      padding: 2px 6px;
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .panel-toggle:hover { color: var(--text-main); }
+    .panel-toggle[aria-expanded="false"] { transform: rotate(-90deg); }
+    .collapse-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
     .panel-title {
       font-size: 0.8rem;
       font-weight: 700;
@@ -735,6 +763,11 @@
 
     <!-- 左側參數控制面板 -->
     <aside class="sidebar">
+
+      <div class="collapse-bar">
+        <button id="btn-expand-all" type="button" class="mini-btn">全部展開</button>
+        <button id="btn-collapse-all" type="button" class="mini-btn">全部收合</button>
+      </div>
 
       <!-- 快速工程預設 -->
       <section class="panel">
@@ -2605,6 +2638,65 @@
 
     // 初始化所有事件與 UI
     function init() {
+      // Collapsible panels (consistent with index.html accordion):
+      // wrap each panel's content in .panel-body, header click toggles,
+      // chevron button provides keyboard/aria semantics. State persisted.
+      const panelToggles = [];
+      const savePanelState = () => {
+        try {
+          const st = {};
+          panelToggles.forEach(({ btn, body }) => { st[body.id] = btn.getAttribute('aria-expanded') === 'true'; });
+          localStorage.setItem('mkcad-ec10e-collapse', JSON.stringify(st));
+        } catch (e) { /* localStorage unavailable */ }
+      };
+      const setPanelExpanded = (btn, body, expanded) => {
+        btn.setAttribute('aria-expanded', String(expanded));
+        body.classList.toggle('is-collapsed', !expanded);
+      };
+      document.querySelectorAll('.sidebar .panel').forEach((panel, i) => {
+        const header = panel.querySelector('.panel-header');
+        if (!header) return;
+        const body = document.createElement('div');
+        body.className = 'panel-body';
+        body.id = 'panel-body-' + (i + 1);
+        while (header.nextSibling) body.appendChild(header.nextSibling);
+        panel.appendChild(body);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'panel-toggle';
+        btn.textContent = '▾';
+        btn.setAttribute('aria-expanded', 'true');
+        btn.setAttribute('aria-controls', body.id);
+        btn.setAttribute('aria-label', 'Collapse/expand panel');
+        header.classList.add('panel-header-collapsible');
+        header.appendChild(btn);
+        panelToggles.push({ btn, body });
+        const toggle = () => {
+          setPanelExpanded(btn, body, btn.getAttribute('aria-expanded') !== 'true');
+          savePanelState();
+        };
+        btn.addEventListener('click', (e) => { e.stopPropagation(); toggle(); });
+        header.addEventListener('click', (e) => {
+          if (e.target.closest('input, label, a, select, textarea')) return;
+          if (e.target.closest('button') && e.target.closest('button') !== btn) return;
+          toggle();
+        });
+      });
+      try {
+        const savedPanels = JSON.parse(localStorage.getItem('mkcad-ec10e-collapse') || '{}');
+        panelToggles.forEach(({ btn, body }) => {
+          if (savedPanels[body.id] === false) setPanelExpanded(btn, body, false);
+        });
+      } catch (e) { /* ignore corrupt state */ }
+      document.getElementById('btn-expand-all').addEventListener('click', () => {
+        panelToggles.forEach(({ btn, body }) => setPanelExpanded(btn, body, true));
+        savePanelState();
+      });
+      document.getElementById('btn-collapse-all').addEventListener('click', () => {
+        panelToggles.forEach(({ btn, body }) => setPanelExpanded(btn, body, false));
+        savePanelState();
+      });
+
       // 生成 H7 ~ H14 快速按鈕
       [7, 8, 9, 10, 11, 12, 13, 14].forEach(hv => {
         const b = document.createElement('button');
