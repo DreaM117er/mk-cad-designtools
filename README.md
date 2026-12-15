@@ -52,3 +52,4 @@ Launch directly in your browser:
 1. `Gemini Pro` `Neon`.
 2. `KiCAD` and `FreeCAD`.
 3. A `Casio` calculator for manual coordinate subtraction.
+4. `Muse AI`.

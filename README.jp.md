@@ -52,3 +52,4 @@
 1. `Gemini Pro` `Neon`。
 2. `KiCAD` と `FreeCAD`。
 3. 座標の引き算を手計算するための `Casio` 電卓。
+4. `Muse AI`。
