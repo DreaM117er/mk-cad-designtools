@@ -61,6 +61,19 @@
     .accordion-btn[aria-expanded="false"] .accordion-chevron {
       transform: rotate(-90deg);
     }
+    /* Panel title dot (unified with ec10e_dfa.html panel-title style) */
+    .panel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    /* Language switcher */
+    .lang-switcher { display: inline-flex; gap: 2px; padding: 2px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; }
+    .lang-switcher button { padding: 4px 8px; border-radius: 6px; font-size: 11px; color: #94a3b8; transition: all .15s ease; }
+    .lang-switcher button:hover { color: #e2e8f0; }
+    .lang-switcher button[aria-pressed="true"] { background: #0c4a6e; color: #7dd3fc; font-weight: 600; }
 
     /* Prevent mobile auto-zoom on number inputs (16px on mobile, compact 12px on desktop) */
     input[type="number"] {
@@ -119,6 +132,11 @@
           class="px-2.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition active:scale-95">
           主 PCB 直裝範例
         </button>
+        <div class="lang-switcher" data-lang-switcher role="group" aria-label="Language">
+          <button type="button" data-lang="zh" aria-pressed="true">繁體中文</button>
+          <button type="button" data-lang="en" aria-pressed="false">English</button>
+          <button type="button" data-lang="ja" aria-pressed="false">日本語</button>
+        </div>
       </div>
     </div>
   </header>
@@ -150,16 +168,19 @@
       <!-- ==================================================================
            PANEL 1: Type-C Module (Independent Daughterboard / Main PCB Direct)
            ================================================================== -->
-      <section class="rounded-xl bg-slate-900 border border-cyan-500/35 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-cyan-950/35 border-b border-slate-800 flex items-center justify-between text-left"
+      <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-1">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300">1. Type-C 模組設定</span>
-            <span id="badge-panel1-dim" class="text-[10px] font-mono text-cyan-400/90">8.94×3.39</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-cyan-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">1. Type-C 模組設定</span>
           </div>
-          <svg class="accordion-chevron w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="badge-panel1-dim" class="text-[10px] font-mono text-slate-500">8.94×3.39</span>
+            <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
         </button>
 
         <div id="acc-body-1" class="accordion-body p-3 space-y-3">
@@ -377,10 +398,11 @@
            PANEL 2: Tilt, Case Walls & Auto-Calculated PCB Size Summary + Modal Trigger
            ================================================================== -->
       <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">2. 傾角、外殼與 PCB 縱深</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-sky-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">2. 傾角、外殼與 PCB 縱深</span>
           </div>
           <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -434,10 +456,11 @@
            PANEL 3: PCB, Plate, Tolerance Gap & Datasheet Hotswap Socket (4 Modes + LED Facing)
            ================================================================== -->
       <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">3. PCB、定位板與熱插拔座</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-emerald-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">3. PCB、定位板與熱插拔座</span>
           </div>
           <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -548,10 +571,11 @@
            PANEL 4: Switch Profile (6 Specs), Locked 14mm, Global & Per-Row 1u Pitch, Units & Caps
            ================================================================== -->
       <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">4. 軸體、1u 軸距與鍵帽</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-amber-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">4. 軸體、1u 軸距與鍵帽</span>
           </div>
           <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -1072,6 +1096,421 @@
      *       基向量: e_u = (cos θ, -sin θ), e_v = (sin θ, cos θ)。
      * ============================================================================
      */
+
+
+    /* ============================================================
+       i18n: 繁體中文 (source) / English / 日本語
+       Dictionary keyed by the zh source string; t(zh, params) for
+       parameterized sentences. Static/dynamic labels rendered in zh
+       are translated in-place by applyI18n() (exact text-node match,
+       DOM structure preserved). Language: ?lang= > localStorage (mkcad-lang, shared) > browser language > zh.
+       ============================================================ */
+    const I18N = {
+"客製化鍵盤側視圖機構模擬計算器": ["Custom Keyboard Side-View Mechanism Simulator", "カスタムキーボード側面機構シミュレータ"],
+"規格書級熱插拔座與偏移 · 逐排獨立 1u 軸距 · 獨立小板 / 主 PCB 直裝 · 桌機原生捲動 & 手機釘選": ["Datasheet-grade hot-swap sockets & offsets · Per-row 1u pitch · Daughterboard / main-PCB mount · Native desktop scroll & mobile pin", "データシート準拠ホットスワップソケットとオフセット · 列ごとの1uピッチ · ドーターボード/メインPCB直付け · デスクトップスクロール＆モバイル固定"],
+"安全預設 (Choc v1 3.5°)": ["Safe preset (Choc v1 3.5°)", "安全プリセット (Choc v1 3.5°)"],
+"極限前高 (4.8°)": ["Extreme front height (4.8°)", "極限フロント高 (4.8°)"],
+"MX Cherry 範例 (5.0°)": ["MX Cherry example (5.0°)", "MX Cherry 例 (5.0°)"],
+"主 PCB 直裝範例": ["Main-PCB mount example", "メインPCB直付け例"],
+"輸入精度": ["Input precision", "入力精度"],
+"全部展開": ["Expand all", "すべて展開"],
+"全部收合": ["Collapse all", "すべて折りたたむ"],
+"1. Type-C 模組設定": ["1. Type-C Module", "1. Type-C モジュール設定"],
+"啟用 Type-C 模組模擬": ["Enable Type-C module simulation", "Type-C モジュールシミュレーションを有効化"],
+"關閉時隱藏小板/母座並排除相關干涉": ["When off, hides daughterboard/receptacle and excludes related interference", "オフ時はドーターボード/レセプタクルを隠し、関連干渉を除外"],
+"Type-C 小板／母座模擬已關閉。目前僅檢核主 PCB、熱插拔座、軸體與外殼機構。": ["Type-C daughterboard/receptacle simulation is off. Only main PCB, hot-swap sockets, switches and case mechanism are checked.", "Type-C ドーターボード/レセプタクルのシミュレーションはオフです。メインPCB、ホットスワップソケット、キースイッチ、ケース機構のみ検証します。"],
+"Type-C 安裝方式": ["Type-C mounting", "Type-C 取付方式"],
+"獨立小板": ["Daughterboard", "ドーターボード"],
+"主 PCB 直裝": ["Main-PCB mount", "メインPCB直付け"],
+"Type-C 剖面朝向": ["Type-C section orientation", "Type-C 断面方向"],
+"側向 (8.94×3.39)": ["Side-facing (8.94×3.39)", "側面向き (8.94×3.39)"],
+"朝北向 (7.40×3.39)": ["North-facing (7.40×3.39)", "北向き (7.40×3.39)"],
+"C 口封裝類型": ["Receptacle package type", "レセプタクル実装タイプ"],
+"標準貼片 (SMT)": ["Standard SMT", "標準SMT"],
+"沉板 C 口 (Mid)": ["Mid-mount (Mid)", "ミッドマウント (Mid)"],
+"沉板下沉深度": ["Mid-mount sink depth", "ミッドマウント沈み深さ"],
+"吃進板厚減少 Z 凸出": ["Sinks into PCB, reduces Z protrusion", "基板厚に沈みZ突出を低減"],
+"沉板 0.80": ["Sink 0.80", "沈み 0.80"],
+"齊平板厚": ["Flush with PCB", "基板厚と面一"],
+"置中對稱": ["Centered", "中央対称"],
+"沉板凸出：--": ["Mid-mount protrusion: --", "ミッドマウント突出：--"],
+"小板 PCB 厚度": ["Daughterboard PCB thickness", "ドーターボードPCB厚"],
+"跟隨主 PCB 1.60 mm": ["Follows main PCB 1.60 mm", "メインPCBに追従 1.60 mm"],
+"小板安裝傾角": ["Daughterboard tilt", "ドーターボード傾斜"],
+"平行底板": ["Parallel to bottom", "底板と平行"],
+"平行主 PCB": ["Parallel to main PCB", "メインPCBと平行"],
+"小板母座朝向": ["Receptacle facing", "レセプタクル向き"],
+"面朝底部": ["Facing bottom", "底面向き"],
+"面朝主 PCB": ["Facing main PCB", "メインPCB向き"],
+"小板 PCB 側視寬度": ["Daughterboard side-view width", "ドーターボード側面幅"],
+"最小 ≥ 8.940 mm": ["Min ≥ 8.940 mm", "最小 ≥ 8.940 mm"],
+"距底板內面墊高間隙": ["Standoff gap above bottom inner face", "底板内面からの浮き隙間"],
+"小板距後壁內側距離": ["Daughterboard distance from rear wall inner face", "ドーターボードと後壁内面の距離"],
+"後壁 0.00": ["Rear wall 0.00", "後壁 0.00"],
+"上限 --": ["Max --", "上限 --"],
+"主 PCB 直裝面": ["Main-PCB mount side", "メインPCB取付面"],
+"主 PCB 底面": ["main PCB bottom", "メインPCB底面"],
+"主 PCB 頂面": ["Main PCB top", "メインPCB上面"],
+"母座於小板 1D 平移": ["Receptacle 1D shift on daughterboard", "ドーターボード上のレセプタクル1D移動"],
+"0.00 (後緣)": ["0.00 (rear edge)", "0.00 (後縁)"],
+"上限 9.06 (前緣)": ["Max 9.06 (front edge)", "上限 9.06 (前縁)"],
+"可直接在剖面圖點擊並左右拖動 Type-C 母座進行 1D 平移": ["Click and drag the Type-C receptacle in the section view for 1D shift", "断面図でType-Cレセプタクルをドラッグして1D移動できます"],
+"2. 傾角、外殼與 PCB 縱深": ["2. Typing Angle, Case & PCB Depth", "2. チルト角・ケース・PCB奥行き"],
+"PCB 尺寸與前後壁距摘要": ["PCB size & wall-gap summary", "PCB寸法と前後壁距離サマリー"],
+"自動聯動": ["Auto-linked", "自動連動"],
+"PCB 縱深 L": ["PCB depth L", "PCB奥行き L"],
+"外殼總長 (含前後壁)": ["Case total length (incl. walls)", "ケース全長 (前後壁含む)"],
+"後排距後壁內側": ["Rear row to rear wall inner face", "後列から後壁内面"],
+"前排距前壁內側": ["Front row to front wall inner face", "前列から前壁内面"],
+"PCB 尺寸與前後壁距細節調整": ["PCB size & wall-gap details", "PCB寸法と前後壁距離の詳細調整"],
+"3. PCB、定位板與熱插拔座": ["3. PCB, Plate & Hot-Swap Socket", "3. PCB・プレート・ホットスワップソケット"],
+"熱插拔座 / 焊接方式": ["Hot-swap socket / soldering", "ホットスワップソケット / はんだ付け"],
+"軸座／焊點接觸警報": ["Socket/solder-joint contact alert", "ソケット/はんだ接点接触アラート"],
+"關閉時忽略接觸報錯，示意圖改為虛線顯示": ["When off, contact errors are ignored and shown dashed", "オフ時は接触エラーを無視し破線表示"],
+"已關閉熱插拔座／焊接點接觸警報：剖面圖改以虛線參考呈現，且不計入底板、側壁與 Type-C 碰撞報錯。": ["Socket/solder contact alert is off: shown dashed for reference, excluded from bottom/wall/Type-C collision errors.", "ソケット/はんだ接触アラートはオフです。破線で参考表示し、底板・側壁・Type-C衝突エラーに含めません。"],
+"Choc 軸座": ["Choc socket", "Choc ソケット"],
+"GLP 2.0 軸座": ["GLP 2.0 socket", "GLP 2.0 ソケット"],
+"MX 軸座": ["MX socket", "MX ソケット"],
+"直接焊接": ["Direct solder", "直接はんだ付け"],
+"軸體燈口朝向 (控制軸座偏移)": ["LED cutout direction (controls socket offset)", "LED開口方向 (ソケットオフセット制御)"],
+"燈口朝後壁 (北向)": ["LED toward rear wall (north)", "LED後壁向き (北)"],
+"燈口朝前壁 (南向)": ["LED toward front wall (south)", "LED前壁向き (南)"],
+"軸座中心點平移": ["Socket center shift", "ソケット中心移動"],
+"往前壁 +1.354 mm": ["Toward front wall +1.354 mm", "前壁方向 +1.354 mm"],
+"PCB 下凸出深度": ["Protrusion below PCB", "PCB下突出深さ"],
+"規格書預設 1.800 mm": ["Datasheet default 1.800 mm", "データシート既定 1.800 mm"],
+"軸座側視寬度": ["Socket side-view width", "ソケット側面幅"],
+"依擺放方向切換": ["Switches with orientation", "配置方向で切替"],
+"實際底部凸出": ["Actual bottom protrusion", "実際の底突出"],
+"4. 軸體、1u 軸距與鍵帽": ["4. Switch, 1u Pitch & Keycap", "4. キースイッチ・1uピッチ・キーキャップ"],
+"軸體規格分類 (規格書校準)": ["Switch type (datasheet-calibrated)", "キースイッチ規格 (データシート校正)"],
+"PCB上總高 8.00 mm": ["Total height above PCB 8.00 mm", "PCB上全高 8.00 mm"],
+"軸體 XY 寬度": ["Switch XY width", "キースイッチXY幅"],
+"🔒 已鎖定": ["🔒 Locked", "🔒 ロック中"],
+"1u 軸距 (全部同步)": ["1u pitch (sync all)", "1uピッチ (全同期)"],
+"基準 19.050 · 修改將同步各排": ["Base 19.050 · edits sync all rows", "基準 19.050 · 変更は全列に同期"],
+"MX標準 19.05": ["MX standard 19.05", "MX標準 19.05"],
+"鍵帽 1u XY 寬度": ["Keycap 1u XY width", "キーキャップ1u XY幅"],
+"預設 18.000 · 自由調整": ["Default 18.000 · adjustable", "既定 18.000 · 調整可"],
+"鍵帽空隙 (軸距 − 1u帽寬)": ["Keycap gap (pitch − 1u cap width)", "キーキャップ隙間 (ピッチ − 1u幅)"],
+"按鍵列數 (1~6 列)": ["Rows (1–6)", "キー列数 (1〜6列)"],
+"重設軸距 19.05": ["Reset pitch 19.05", "ピッチを19.05にリセット"],
+"全部重設 1u": ["Reset all 1u", "全て1uにリセット"],
+"CAD 側視剖面圖": ["CAD side section", "CAD側面断面図"],
+"◀ ▶ 拖動 Type-C 母座 1D 平移": ["◀ ▶ Drag Type-C receptacle (1D)", "◀ ▶ Type-Cレセプタクルをドラッグ (1D)"],
+"📌 釘選剖面圖": ["📌 Pin section view", "📌 断面図を固定"],
+"📌 取消釘選": ["📌 Unpin", "📌 固定解除"],
+"標註": ["Dimensions", "寸法"],
+"軸帽": ["Switch/cap", "スイッチ/キャップ"],
+"淨空": ["Clearance", "クリアランス"],
+"載入中...": ["Loading...", "読み込み中..."],
+"底殼": ["Bottom case", "ボトムケース"],
+"上蓋": ["Top case", "トップケース"],
+"板隙": ["Plate gap", "プレート隙間"],
+"定位板": ["Plate", "プレート"],
+"熱插拔座 / 針腳": ["Hot-swap socket / pins", "ホットスワップソケット / ピン"],
+"LED 燈口": ["LED cutout", "LED開口部"],
+"鍵帽": ["Keycap", "キーキャップ"],
+"外殼前高 (Front)": ["Case front height (Front)", "ケース前高 (Front)"],
+"桌面至前緣上蓋": ["Desk to front top-case edge", "デスクから前縁トップケース"],
+"外殼後高 (Rear)": ["Case rear height (Rear)", "ケース後高 (Rear)"],
+"桌面至後緣上蓋": ["Desk to rear top-case edge", "デスクから後縁トップケース"],
+"前排鍵帽前高": ["Front-row keycap front height", "前列キーキャップ前高"],
+"最前排鍵帽頂面": ["Front-most keycap top", "最前列キーキャップ上面"],
+"Type-C 底部餘量": ["Type-C bottom margin", "Type-C底マージン"],
+"對底板內面餘量": ["Margin to bottom inner face", "底板内面へのマージン"],
+"上方機構餘量": ["Upper mechanism margin", "上方機構マージン"],
+"對軸座 / 主PCB": ["To socket / main PCB", "ソケット/メインPCBへ"],
+"最小建議傾角": ["Min recommended typing angle", "推奨最小チルト角"],
+"二分法精準反推": ["Bisection solve", "二分法で精密逆算"],
+"機構干涉與安全公差檢核": ["Mechanism interference & safety tolerance check", "機構干渉と安全公差チェック"],
+"即時偵測底板貫穿、偏移軸座撞擊、側壁干涉與逐排鍵帽空隙": ["Live check: bottom penetration, offset-socket impact, wall interference, per-row keycap gaps", "底板貫通、オフセットソケット衝突、側壁干渉、列ごとのキーキャップ隙間をリアルタイム検出"],
+"調整數值時背景 CAD 剖面圖會同步即時更新": ["Background CAD section updates live while editing", "数値調整中、背景CAD断面図もリアルタイム更新"],
+"自動聯動 PCB 縱深 L": ["Auto-link PCB depth L", "PCB奥行きLを自動連動"],
+"開啟時依列數、Unit、逐排軸距與前後壁距自動計算 L": ["When on, L is computed from rows, units, per-row pitch and wall gaps", "オン時は列数・Unit・列ピッチ・前後壁距離からLを自動計算"],
+"PCB 縱深 L (前後內壁淨距)": ["PCB depth L (inner wall-to-wall)", "PCB奥行きL (前後内壁間)"],
+"最小下限 L_min = -- mm": ["Minimum L_min = -- mm", "最小下限 L_min = -- mm"],
+"🔒 不得小於鍵區最小需求縱深 L_min，已自動鉗制回安全下限。": ["🔒 Must not be below key-area minimum depth L_min; clamped to safe limit.", "🔒 キーエリア最小奥行きL_min未満不可。安全下限にクランプしました。"],
+"後排距後壁內側距離": ["Rear row to rear wall inner face", "後列から後壁内面の距離"],
+"前排距前壁內側距離": ["Front row to front wall inner face", "前列から前壁内面の距離"],
+"額外空間對齊基準 (當 L > L_min 時生效)": ["Extra-space alignment (when L > L_min)", "余剰空間アライメント (L > L_min時)"],
+"靠後壁基準": ["Rear-wall aligned", "後壁基準"],
+"靠前壁基準": ["Front-wall aligned", "前壁基準"],
+"均分置中": ["Centered", "均等中央"],
+"即時計算摘要": ["Live summary", "リアルタイム計算サマリー"],
+"鍵區總跨距": ["Key-area total span", "キーエリア総スパン"],
+"最小縱深 L_min": ["Minimum depth L_min", "最小奥行き L_min"],
+"實際 PCB 縱深 L": ["Actual PCB depth L", "実際のPCB奥行き L"],
+"實際後壁距": ["Actual rear gap", "実際の後壁距離"],
+"實際前壁距": ["Actual front gap", "実際の前壁距離"],
+"外殼總長": ["Case total length", "ケース全長"],
+"套用並關閉": ["Apply & close", "適用して閉じる"],
+"請選擇 Gateron GLP 規格版本": ["Select Gateron GLP version", "Gateron GLP規格バージョンを選択"],
+"GLP 2.0 與 GLP 3.0 採用的熱插拔座與偏移量不同": ["GLP 2.0 and GLP 3.0 use different sockets and offsets", "GLP 2.0と3.0ではソケットとオフセットが異なります"],
+"GLP 2.0 規格 (專用熱插拔座)": ["GLP 2.0 (dedicated socket)", "GLP 2.0規格 (専用ソケット)"],
+"偏移 2.350 mm": ["Offset 2.350 mm", "オフセット 2.350 mm"],
+"套用": ["Use", "適用"],
+"Gateron GLP 2.0 熱插拔座": ["Gateron GLP 2.0 hot-swap socket", "Gateron GLP 2.0 ホットスワップソケット"],
+"：PCB 下凸": [": below-PCB protrusion ", "：PCB下突出"],
+"、剖寬": [", section width ", ", 断面幅"],
+"、入板凸台": [", locating boss ", ", 位置決めボス"],
+"（適用 1.20 mm PCB）、中心點平移": [" (for 1.20 mm PCB), center shift ", "（1.20 mm PCB対応）、中心移動"],
+"GLP 3.0 規格 (相容 MX 熱插拔座)": ["GLP 3.0 (MX-socket compatible)", "GLP 3.0規格 (MXソケット互換)"],
+"偏移 0.800 mm": ["Offset 0.800 mm", "オフセット 0.800 mm"],
+"維持 GLP 3.0 結構並直接採用": ["Keep GLP 3.0 structure and use ", "GLP 3.0構造を維持し、直接"],
+"MX 熱插拔座 (Kailh CPG151101S11-16)": ["MX hot-swap socket (Kailh CPG151101S11-16)", "MXホットスワップソケット (Kailh CPG151101S11-16)"],
+"、中心點平移": [", center shift ", ", 中心移動"],
+"改用直接焊接 (針腳 2.90 mm)": ["Use direct solder (pin 2.90 mm)", "直接はんだ付けに変更 (ピン 2.90 mm)"],
+"取消": ["Cancel", "キャンセル"],
+"縱向 6.850": ["Longitudinal 6.850", "縦方向 6.850"],
+"橫向含焊腳 13.150": ["Transverse incl. solder feet 13.150", "横方向はんだ足含む 13.150"],
+"縱向 5.400": ["Longitudinal 5.400", "縦方向 5.400"],
+"橫向含焊腳 15.100": ["Transverse incl. solder feet 15.100", "横方向はんだ足含む 15.100"],
+"縱向 5.890": ["Longitudinal 5.890", "縦方向 5.890"],
+"橫向含焊腳 14.500": ["Transverse incl. solder feet 14.500", "横方向はんだ足含む 14.500"],
+"無熱插拔座 (針腳直焊)": ["No socket (direct-solder pins)", "ソケットなし (ピン直接はんだ)"],
+"Kailh CPG135001S30：總高 3.05 mm，入板凸台 1.25 mm，PCB 下凸出 1.80 mm，中心點挪移 1.354 mm（建議 PCB ≥ 1.60 mm）。": ["Kailh CPG135001S30: total height 3.05 mm, locating boss 1.25 mm, below-PCB protrusion 1.80 mm, center shift 1.354 mm (PCB ≥ 1.60 mm recommended).", "Kailh CPG135001S30：全高3.05 mm、位置決めボス1.25 mm、PCB下突出1.80 mm、中心移動1.354 mm（PCB ≥ 1.60 mm推奨）。"],
+"Gateron GLP 2.0：總高 3.00 mm，入板凸台 1.15 mm（規格書適用 1.20 mm PCB），PCB 下凸出 1.85 mm，中心點挪移 2.350 mm。": ["Gateron GLP 2.0: total height 3.00 mm, locating boss 1.15 mm (datasheet for 1.20 mm PCB), below-PCB protrusion 1.85 mm, center shift 2.350 mm.", "Gateron GLP 2.0：全高3.00 mm、位置決めボス1.15 mm（データシートは1.20 mm PCB対応）、PCB下突出1.85 mm、中心移動2.350 mm。"],
+"Kailh CPG151101S11-16：總高 3.05 mm，本體 1.80 / 截面 A-A 1.85 mm，入板凸台 1.25 mm，中心點挪移 0.800 mm（建議 PCB ≥ 1.60 mm）。": ["Kailh CPG151101S11-16: total height 3.05 mm, body 1.80 / section A-A 1.85 mm, locating boss 1.25 mm, center shift 0.800 mm (PCB ≥ 1.60 mm recommended).", "Kailh CPG151101S11-16：全高3.05 mm、本体1.80 / 断面A-A 1.85 mm、位置決めボス1.25 mm、中心移動0.800 mm（PCB ≥ 1.60 mm推奨）。"],
+"直接焊接模式：以「軸體針腳長度 − 主 PCB 厚度」計算實際底部凸出深度（MX 3.30 / Choc 3.00 / GLP 2.90 mm），無熱插拔座中心平移。": ["Direct-solder mode: bottom protrusion = switch pin length − main PCB thickness (MX 3.30 / Choc 3.00 / GLP 2.90 mm), no socket center shift.", "直接はんだモード：底突出＝キースイッチピン長−メインPCB厚（MX 3.30 / Choc 3.00 / GLP 2.90 mm）、ソケット中心移動なし。"],
+"鍵盤傾角 θ": ["Typing angle θ", "チルト角 θ"],
+"底板厚度 t_bot": ["Bottom thickness t_bot", "底板厚 t_bot"],
+"前緣內部淨空 (PCB底至底板)": ["Front inner clearance (PCB bottom to bottom case)", "前縁内部クリアランス (PCB底〜底板)"],
+"後側壁厚度 (Rear Wall)": ["Rear wall thickness (Rear Wall)", "後側壁厚 (Rear Wall)"],
+"前側壁厚度 (Front Wall)": ["Front wall thickness (Front Wall)", "前側壁厚 (Front Wall)"],
+"上殼包覆高度 (高出 PCB)": ["Top-case wrap height (above PCB)", "トップケース包覆高 (PCB上)"],
+"主 PCB 厚度 (同步小板)": ["Main PCB thickness (syncs daughterboard)", "メインPCB厚 (ドーターボード同期)"],
+"PCB 與定位板公差空隙": ["PCB-to-plate tolerance gap", "PCBとプレートの公差隙間"],
+"定位板厚度 t_plate": ["Plate thickness t_plate", "プレート厚 t_plate"],
+"軸體上蓋高 (定位板上)": ["Switch top housing height (above plate)", "キースイッチ上部高 (プレート上)"],
+"軸心露出高度": ["Stem exposed height", "ステム露出高"],
+"鍵帽總高 (自由調整)": ["Keycap total height (adjustable)", "キーキャップ全高 (調整可)"],
+"軸心插入／裙邊深度": ["Stem insertion / skirt depth", "ステム挿入／スカート深さ"],
+"底板壁厚過薄 (破裂危險)": ["Bottom wall too thin (crack risk)", "底板壁厚不足 (破損リスク)"],
+"底板壁厚低於建議值": ["Bottom wall below recommended", "底板壁厚が推奨値未満"],
+"後側壁過薄": ["Rear wall too thin", "後側壁が薄すぎます"],
+"後側壁偏薄": ["Rear wall thin", "後側壁がやや薄い"],
+"前側壁過薄": ["Front wall too thin", "前側壁が薄すぎます"],
+"前側壁偏薄": ["Front wall thin", "前側壁がやや薄い"],
+"軸體中心柱穿透深度大於熱插拔座高度": ["Switch center post penetration exceeds socket height", "キースイッチセンターポスト貫通深さがソケット高を超過"],
+"平移後熱插拔座撞擊後側壁內面": ["Shifted socket hits rear wall inner face", "移動後ソケットが後壁内面に衝突"],
+"平移後熱插拔座撞擊前側壁內面": ["Shifted socket hits front wall inner face", "移動後ソケットが前壁内面に衝突"],
+"MX 定位板基準高度偏離標準 5.00 mm": ["MX plate datum deviates from 5.00 mm standard", "MXプレート基準高が標準5.00 mmから逸脱"],
+"獨立 Type-C 小板": ["Type-C daughterboard", "Type-Cドーターボード"],
+"主 PCB 直裝 Type-C 母座": ["Main-PCB-mounted Type-C receptacle", "メインPCB直付けType-Cレセプタクル"],
+"Type-C 底部餘量偏緊": ["Type-C bottom margin tight", "Type-C底マージンが小さい"],
+"直焊針腳底部": ["direct-solder pin bottom", "直接はんだピン底"],
+"熱插拔軸座底部": ["hot-swap socket bottom", "ホットスワップソケット底"],
+"小板撞擊主 PCB 底面": ["Daughterboard hits main PCB bottom", "ドーターボードがメインPCB底面に衝突"],
+"小板模組已向上貫穿主 PCB，請提高傾角或調降小板高度。": ["Daughterboard penetrates main PCB upward; increase typing angle or lower it.", "ドーターボードがメインPCBを上方貫通。チルト角を上げるか高さを下げてください。"],
+"軸座 / 主 PCB": ["socket / main PCB", "ソケット/メインPCB"],
+"小板上方餘量偏緊": ["Daughterboard upper margin tight", "ドーターボード上方マージンが小さい"],
+"直裝母座與周邊機構間距偏緊": ["Mounted receptacle clearance tight", "直付けレセプタクル周囲クリアランスが小さい"],
+"沉板 Type-C": ["Mid-mount Type-C", "ミッドマウントType-C"],
+"標準貼片 Type-C": ["Standard SMT Type-C", "標準SMT Type-C"],
+"超過 1.00 mm": ["over 1.00 mm", "1.00 mm超過"],
+"達 1.70 mm 以上": ["1.70 mm or more", "1.70 mm以上"],
+"小板 PCB 長度錯誤 (接觸固定焊盤越界)": ["Daughterboard PCB length error (anchor pads out of bounds)", "ドーターボードPCB長エラー (固定パッド範囲外)"],
+"小板 / 主 PCB 長度錯誤 (接觸固定焊盤越界)": ["Daughterboard / main PCB length error (anchor pads out of bounds)", "ドーターボード/メインPCB長エラー (固定パッド範囲外)"],
+"最前排直焊針腳": ["Front-row direct-solder pins", "最前列直接はんだピン"],
+"最前排熱插拔座／軸柱": ["Front-row sockets/posts", "最前列ソケット/ポスト"],
+"最前排底部淨空偏緊": ["Front-row bottom clearance tight", "最前列底クリアランスが小さい"],
+"距離底板內面僅餘 {a} mm (< 0.25 mm)。": ["Only {a} mm to bottom inner face (< 0.25 mm).", "底板内面まで残り{a} mm (< 0.25 mm)。"],
+"PCB 與定位板公差空隙為負值": ["PCB-to-plate tolerance gap is negative", "PCBとプレートの公差隙間が負"],
+"目前空隙 {a} mm，定位板與主 PCB 重疊！": ["Gap is {a} mm; plate overlaps main PCB!", "現在の隙間{a} mm、プレートとメインPCBが重なっています！"],
+"干涉 {a} mm": ["Interference {a} mm", "干渉 {a} mm"],
+"餘量偏緊": ["Margin tight", "マージンが小さい"],
+"已關閉 Type-C 模擬": ["Type-C simulation off", "Type-Cシミュレーションオフ"],
+"對底板安全": ["Safe to bottom", "底板に対して安全"],
+"小板上方餘量": ["Daughterboard upper margin", "ドーターボード上方マージン"],
+"對主PCB (略過軸座)": ["To main PCB (socket skipped)", "メインPCBへ (ソケット除外)"],
+"母座側向軸座距": ["Receptacle-to-socket lateral gap", "レセプタクル〜ソケット横距離"],
+"略過": ["Skipped", "スキップ"],
+"已關閉軸座接觸警報": ["Socket contact alert off", "ソケット接触アラートオフ"],
+"沉板母座周邊餘量": ["Mid-mount receptacle surrounding margin", "ミッドマウントレセプタクル周囲マージン"],
+"對軸座與定位板": ["To socket & plate", "ソケットとプレートへ"],
+"無軸座干涉": ["No socket interference", "ソケット干渉なし"],
+"母座至定位板隙": ["Receptacle-to-plate gap", "レセプタクル〜プレート隙間"],
+"板下淨空安全": ["Under-board clearance safe", "基板下クリアランス安全"],
+"Type-C 已關閉": ["Type-C off", "Type-Cオフ"],
+"朝北7.4": ["North 7.4", "北向き7.4"],
+"側向8.94": ["Side 8.94", "側面8.94"],
+"沉板": ["Mid-mount", "ミッドマウント"],
+"貼片": ["SMT", "SMT"],
+"平行PCB": ["parallel PCB", "PCB平行"],
+"底面": ["bottom", "底面"],
+"頂面": ["top", "上面"],
+"·警報關": ["·alert off", "·アラートオフ"],
+"靠後壁": ["Rear-aligned", "後壁基準"],
+"靠前壁": ["Front-aligned", "前壁基準"],
+"實際底部凸出 (含軸柱檢核)": ["Actual bottom protrusion (incl. post check)", "実際の底突出 (ポスト検証含む)"],
+"幾何干涉報錯 — 偵測到實體碰撞或超限": ["Geometry interference error — collision or limit exceeded", "幾何干渉エラー — 実体衝突または上限超過を検出"],
+"請調整傾角、前緣淨空、壁距或 Type-C 位置": ["Adjust typing angle, front clearance, wall gaps or Type-C position", "チルト角・前縁クリアランス・壁距離・Type-C位置を調整してください"],
+"公差與規格提醒 — 無硬碰撞，但部分數值需注意": ["Tolerance/spec warning — no hard collision, some values need attention", "公差・規格注意 — 硬衝突なし、一部数値に注意"],
+"請檢視下方規格書與壁厚公差提示": ["Review datasheet and wall-tolerance notes below", "下のデータシートと壁厚公差の注意を確認してください"],
+"機構檢核全部通過 — 結構與公差安全合理": ["All mechanism checks passed — structure & tolerances OK", "機構チェック全合格 — 構造と公差は安全範囲"],
+"錯誤: {a}": ["Errors: {a}", "エラー: {a}"],
+"警告: {a}": ["Warnings: {a}", "警告: {a}"],
+"（軸座／焊點接觸警報已關閉）": [" (socket/solder contact alert off)", "（ソケット/はんだ接触アラートオフ）"],
+"◀ 後緣 Rear (北)": ["◀ Rear edge (North)", "◀ 後縁 Rear (北)"],
+"前緣 Front (南) ▶": ["Front edge (South) ▶", "前縁 Front (南) ▶"],
+"1u 軸距": ["1u pitch", "1uピッチ"],
+"大小": ["Size", "サイズ"],
+"已關閉": ["Off", "オフ"],
+"·沉板": ["·mid-mount", "·ミッドマウント"],
+"側視顯示 Type-C 橢圓插口正面（8.94×3.39 mm），於板內做 1D 左右平移。": ["Side view shows Type-C oval port front (8.94×3.39 mm), 1D shift within board.", "側面図はType-C楕円ポート正面（8.94×3.39 mm）を表示、基板内1D移動。"],
+"小板與底殼內底面平行，鎖定於底板內面之上。": ["Daughterboard parallel to bottom inner face, fixed above it.", "ドーターボードはボトムケース内底面と平行、その上に固定。"],
+"小板與主 PCB 維持平行，懸掛於主 PCB 下方空間。": ["Daughterboard parallel to main PCB, suspended below it.", "ドーターボードはメインPCBと平行、下方空間に吊り下げ。"],
+"距主 PCB 底面垂直間隙": ["Vertical gap below main PCB bottom", "メインPCB底面からの垂直隙間"],
+"C 口於小板前後平移": ["Port fore-aft shift on daughterboard", "ドーターボード上のポート前後移動"],
+"C 口於主 PCB 前後平移": ["Port fore-aft shift on main PCB", "メインPCB上のポート前後移動"],
+"母座於主 PCB 1D 平移": ["Receptacle 1D shift on main PCB", "メインPCB上のレセプタクル1D移動"],
+"母座焊於主 PCB 底面，會同步檢核底板貫穿與熱插拔座側向碰撞。": ["Receptacle soldered under main PCB; bottom penetration and socket lateral collision checked.", "レセプタクルはメインPCB底面実装。底板貫通とソケット横衝突を同時検証。"],
+"母座焊於主 PCB 頂面，會同步檢核定位板淨空與軸體干涉。": ["Receptacle soldered on main PCB top; plate clearance and switch interference checked.", "レセプタクルはメインPCB上面実装。プレートクリアランスとキースイッチ干渉を同時検証。"],
+"軸體針腳長度 (減主PCB)": ["Switch pin length (minus main PCB)", "キースイッチピン長 (メインPCB差引)"],
+"GLP 3.0(MX座) · 9.20mm": ["GLP 3.0 (MX socket) · 9.20mm", "GLP 3.0(MXソケット) · 9.20mm"],
+"底板厚度 {a} mm (< 0.80 mm)，MJF PA12 極易翹曲破裂。": ["Bottom thickness {a} mm (< 0.80 mm); MJF PA12 may warp/crack easily.", "底板厚{a} mm (< 0.80 mm)、MJF PA12は反り・破損しやすいです。"],
+"底板厚度 {a} mm (< 1.20 mm)，建議 ≥ 1.20 mm 確保剛性。": ["Bottom thickness {a} mm (< 1.20 mm); ≥ 1.20 mm recommended for stiffness.", "底板厚{a} mm (< 1.20 mm)、剛性のため≥1.20 mm推奨。"],
+"後側壁厚度 {a} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。": ["Rear wall {a} mm (< 0.80 mm); too weak for clips/printing.", "後側壁厚{a} mm (< 0.80 mm)、爪や造形強度に耐えられません。"],
+"後側壁厚度 {a} mm (< 1.20 mm)，建議 ≥ 1.20 mm。": ["Rear wall {a} mm (< 1.20 mm); ≥ 1.20 mm recommended.", "後側壁厚{a} mm (< 1.20 mm)、≥1.20 mm推奨。"],
+"前側壁厚度 {a} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。": ["Front wall {a} mm (< 0.80 mm); too weak for clips/printing.", "前側壁厚{a} mm (< 0.80 mm)、爪や造形強度に耐えられません。"],
+"前側壁厚度 {a} mm (< 1.20 mm)，建議 ≥ 1.20 mm。": ["Front wall {a} mm (< 1.20 mm); ≥ 1.20 mm recommended.", "前側壁厚{a} mm (< 1.20 mm)、≥1.20 mm推奨。"],
+"主 PCB 過薄，{a}入板凸台會凸出頂面": ["Main PCB too thin; {a} locating boss will protrude above top", "メインPCBが薄く、{a}位置決めボスが上面に突出します"],
+"{a} 規格書入板凸台深度為 {b} mm，目前主 PCB 厚度僅 {c} mm，會導致軸座凸台頂起軸體底面（建議 PCB ≥ {d} mm）。": ["{a} datasheet boss depth is {b} mm but main PCB is only {c} mm; boss will lift switch bottom (PCB ≥ {d} mm recommended).", "{a}データシートのボス深さは{b} mm、メインPCBは{c} mmのみ。ボスがキースイッチ底面を持ち上げます（PCB ≥ {d} mm推奨）。"],
+"{a} 中心柱長 {b} mm，扣除 PCB ({c} mm) 後向下凸出 {d} mm，大於軸座設定值 {e} mm；已自動改用 <strong>{f} mm</strong> 計算底部干涉。": ["{a} center post {b} mm protrudes {d} mm below PCB ({c} mm), exceeding socket setting {e} mm; using <strong>{f} mm</strong> for bottom interference.", "{a}センターポスト{b} mmはPCB ({c} mm) 差引後{d} mm突出し、ソケット設定{e} mmを超過。底干渉は<strong>{f} mm</strong>で計算します。"],
+"{a}向後壁偏移 ({b} mm) 後，R1 軸座已超出主 PCB 後緣並貫穿後側壁達 <strong>{c} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬後壁距，或改為「燈口朝後壁 (北向)」。": ["After {a} rearward shift ({b} mm), R1 socket exceeds main PCB rear edge and penetrates rear wall by <strong>{c} mm</strong>! Widen rear gap in PCB size details, or use LED toward rear wall (north).", "{a}後壁方向オフセット ({b} mm) 後、R1ソケットがメインPCB後縁を超え後壁を<strong>{c} mm</strong>貫通！PCB寸法詳細で後壁距離を広げるか、LED後壁向き（北）に変更してください。"],
+"{a}向前壁偏移 (+{b} mm) 後，最前排軸座已超出主 PCB 前緣並貫穿前側壁達 <strong>{c} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬前壁距，或改為「燈口朝前壁 (南向)」。": ["After {a} frontward shift (+{b} mm), front-row socket exceeds main PCB front edge and penetrates front wall by <strong>{c} mm</strong>! Widen front gap in PCB size details, or use LED toward front wall (south).", "{a}前壁方向オフセット (+{b} mm) 後、最前列ソケットがメインPCB前縁を超え前壁を<strong>{c} mm</strong>貫通！PCB寸法詳細で前壁距離を広げるか、LED前壁向き（南）に変更してください。"],
+"目前「板隙 ({a}) + 定位板 ({b}) = {c} mm」，偏離 MX 標準 5.00 mm ±0.20 mm，可能導致軸體卡扣無法鎖緊或虛位。": ["Plate gap ({a}) + plate ({b}) = {c} mm, deviating from MX standard 5.00 mm ±0.20 mm; switch clips may not lock or may feel loose.", "現在の「プレート隙間 ({a}) + プレート ({b}) = {c} mm」はMX標準5.00 mm ±0.20 mmから逸脱。キースイッチ爪が固定できない/ガタつく可能性があります。"],
+"建議將鍵盤傾角提高至 <strong>{a}°</strong> 以上，或增加前緣內部淨空。": ["Increase typing angle to <strong>{a}°</strong> or more, or add front inner clearance.", "チルト角を<strong>{a}°</strong>以上に上げるか、前縁内部クリアランスを増やしてください。"],
+"請增加前緣內部淨空或調整 Type-C 位置。": ["Add front inner clearance or adjust Type-C position.", "前縁内部クリアランスを増やすかType-C位置を調整してください。"],
+"{a}貫穿底板內面": ["{a} penetrates bottom inner face", "{a}が底板内面を貫通"],
+"向下穿透底板達 <strong>{a} mm</strong>！{b}": ["Penetrates bottom by <strong>{a} mm</strong>! {b}", "底板を<strong>{a} mm</strong>貫通！{b}"],
+"目前距離底板內面僅 {a} mm (< 0.35 mm)，建議預留 ≥ 0.35 mm 公差。": ["Only {a} mm to bottom inner face (< 0.35 mm); reserve ≥ 0.35 mm tolerance.", "底板内面まで{a} mmのみ (< 0.35 mm)、≥0.35 mm公差を確保推奨。"],
+"建議提高傾角至 <strong>{a}°</strong> 以上，或左右平移母座／調整燈口朝向避開軸座。": ["Increase typing angle to <strong>{a}°</strong>+, or shift receptacle / change LED direction to avoid sockets.", "チルト角を<strong>{a}°</strong>以上に上げるか、レセプタクル移動/LED方向変更でソケットを回避してください。"],
+"請增加傾角或調整小板位置。": ["Increase typing angle or adjust daughterboard position.", "チルト角を上げるかドーターボード位置を調整してください。"],
+"小板撞擊{a}": ["Daughterboard hits {a}", "ドーターボードが{a}に衝突"],
+"與{a}發生碰撞（干涉 <strong>{b} mm</strong>）！{c}": ["Collides with {a} (interference <strong>{b} mm</strong>)! {c}", "{a}と衝突（干渉<strong>{b} mm</strong>）！{c}"],
+"小板距離上方{a}僅 {b} mm (< 0.30 mm)。": ["Daughterboard only {b} mm below {a} (< 0.30 mm).", "ドーターボードから上方{a}まで{b} mmのみ (< 0.30 mm)。"],
+"主 PCB 直裝母座與{a}側向碰撞": ["Main-PCB receptacle lateral collision with {a}", "メインPCB直付けレセプタクルと{a}が横衝突"],
+"母座與鄰近{a}重疊（干涉 <strong>{b} mm</strong>），請左右拖動母座至無軸座區、切換燈口朝向或加寬前後壁距。": ["Receptacle overlaps nearby {a} (interference <strong>{b} mm</strong>); drag it to a socket-free area, switch LED direction, or widen wall gaps.", "レセプタクルが近傍{a}と重なっています（干渉<strong>{b} mm</strong>）。ソケットのない位置へ移動、LED方向切替、または壁距離拡大をしてください。"],
+"主 PCB 直裝母座撞擊定位板／軸體": ["Main-PCB receptacle hits plate/switch", "メインPCB直付けレセプタクルがプレート/キースイッチに衝突"],
+"母座高出主 PCB 頂面 {a} mm，與上方定位板（板隙 {b} mm）或軸體發生碰撞！建議調整沉板深度、於定位板局部開窗或改裝底面。": ["Receptacle rises {a} mm above main PCB top, colliding with plate (gap {b} mm) or switch! Adjust sink depth, add plate cutout, or mount on bottom.", "レセプタクルがメインPCB上面から{a} mm突出し、上方プレート（隙間{b} mm）またはキースイッチと衝突！沈み深さ調整、プレート開口部追加、底面実装を検討してください。"],
+"與鄰近軸座／定位板距離僅 {a} mm (< 0.40 mm)。": ["Only {a} mm to nearby socket/plate (< 0.40 mm).", "近傍ソケット/プレートまで{a} mmのみ (< 0.40 mm)。"],
+"{a}內縮超過 2.00 mm — 公頭插入深度警告": ["{a} recessed over 2.00 mm — plug insertion depth warning", "{a}後退2.00 mm超過 — プラグ挿入深さ警告"],
+"目前 C 口向板內退縮 <strong>{a} mm</strong> (> 2.00 mm)，Type-C 公頭外殼可能受阻於板緣或後壁導致插不到底、接觸不良，建議將內縮量控制在 2.00 mm 以內。": ["Port recessed <strong>{a} mm</strong> into board (> 2.00 mm); plug shell may hit board edge/rear wall, causing incomplete insertion. Keep recess ≤ 2.00 mm.", "ポートが基板内へ<strong>{a} mm</strong>後退 (> 2.00 mm)。プラグシェルが基板縁/後壁に当たり挿入不足・接触不良の恐れ。後退は2.00 mm以内推奨。"],
+"{a}向外移動超限 — 接觸固定焊盤警報": ["{a} outward shift over limit — anchor pad alert", "{a}外移動上限超過 — 固定パッド警告"],
+"目前 C 口向外探出板緣 <strong>{a} mm</strong>（{b}），已觸及／越過前排固定焊盤區！": ["Port extends <strong>{a} mm</strong> beyond board edge ({b}), reaching/passing front anchor pads!", "ポートが基板縁から<strong>{a} mm</strong>突出（{b}）、前列固定パッド領域に到達/超過！"],
+"{a}向外偏移 {b} mm 已觸發固定焊盤警報，導致焊盤懸空或超出板邊！請將母座往板內移回（向外偏移須 {c}）或修正 PCB 長度設計。": ["{a} outward shift {b} mm triggered anchor-pad alert; pads may overhang board edge! Move receptacle inward (outward shift must be {c}) or fix PCB length.", "{a}外オフセット{b} mmで固定パッド警告。パッドが浮く/基板縁を超えます！レセプタクルを内側へ戻す（外オフセット{c}）かPCB長を修正してください。"],
+"{a}撞擊底板": ["{a} hits bottom case", "{a}が底板に衝突"],
+"前排底部凸出 ({a} mm) 貫穿底板內面 <strong>{b} mm</strong>，請將「前緣內部淨空」至少調高至 {c} mm。": ["Front-row bottom protrusion ({a} mm) penetrates bottom inner face by <strong>{b} mm</strong>; raise front inner clearance to at least {c} mm.", "前列底突出 ({a} mm) が底板内面を<strong>{b} mm</strong>貫通。「前縁内部クリアランス」を最低{c} mmに上げてください。"],
+"獨立小板({a}·{b}·{c})": ["Daughterboard ({a}·{b}·{c})", "ドーターボード({a}·{b}·{c})"],
+"主PCB直裝({a}·{b}·{c})": ["Main-PCB mount ({a}·{b}·{c})", "メインPCB直付け({a}·{b}·{c})"],
+"直焊(凸{a}mm{b})": ["Direct solder (protrudes {a}mm{b})", "直接はんだ(突出{a}mm{b})"],
+"{a} · {b} · {c} · 軸距 {d} / 空隙 {e}": ["{a} · {b} · {c} · pitch {d} / gap {e}", "{a} · {b} · {c} · ピッチ{d} / 隙間{e}"],
+"沉板凸出：板頂 +{a} mm ｜ 板底 -{b} mm": ["Mid-mount protrusion: top +{a} mm | bottom -{b} mm", "ミッドマウント突出：基板上+{a} mm ｜ 基板下-{b} mm"],
+"❌ 向外探出 {a} mm（觸碰固定焊盤＋小板長度錯誤）": ["❌ Extends out {a} mm (anchor pads + daughterboard length error)", "❌ 外へ{a} mm突出（固定パッド接触＋ドーターボード長エラー）"],
+"⚠ 向內退縮 +{a} mm（> 2.00 mm 插入深度警告）": ["⚠ Recessed +{a} mm (> 2.00 mm insertion-depth warning)", "⚠ 内へ+{a} mm後退（> 2.00 mm挿入深さ警告）"],
+"向外探出 {a} mm（焊盤安全上限 {b} mm）": ["Extends out {a} mm (pad safe limit {b} mm)", "外へ{a} mm突出（パッド安全上限{b} mm）"],
+"向內退縮 +{a} mm（安全 ≤ 2.00 mm）": ["Recessed +{a} mm (safe ≤ 2.00 mm)", "内へ+{a} mm後退（安全 ≤ 2.00 mm）"],
+"✓ 與板後緣齊平 0.00 mm（內縮限 2.00 / 外移限 {a}）": ["✓ Flush with board rear edge 0.00 mm (recess limit 2.00 / outward limit {a})", "✓ 基板後縁と面一 0.00 mm（後退限2.00 / 外移動限{a}）"],
+"手動 ({a})": ["Manual ({a})", "手動 ({a})"],
+"最小下限 L_min = {a} mm": ["Minimum L_min = {a} mm", "最小下限 L_min = {a} mm"],
+"{a} mm (針腳{b}−PCB{c})": ["{a} mm (pin {b} − PCB {c})", "{a} mm (ピン{b}−PCB{c})"],
+"往前壁 +{a} mm": ["Toward front wall +{a} mm", "前壁方向 +{a} mm"],
+"往後壁 {a} mm": ["Toward rear wall {a} mm", "後壁方向 {a} mm"],
+"PCB上總高 {a} mm": ["Total above PCB {a} mm", "PCB上全高 {a} mm"],
+"目前配置不干涉最小建議傾角：{a}°": ["Min no-interference typing angle for this config: {a}°", "現構成で干渉しない推奨最小チルト角：{a}°"],
+"PCB 縱深 {a} mm · 外殼總長 {b} mm · 鍵帽空隙 {c} mm": ["PCB depth {a} mm · case length {b} mm · keycap gap {c} mm", "PCB奥行き{a} mm · ケース全長{b} mm · キーキャップ隙間{c} mm"],
+"底板、前後壁、{a} (下凸 {b} mm)、Type-C 模組與軸距 ({c} mm) 配置皆無干涉。{d}": ["Bottom, walls, {a} (protrusion {b} mm), Type-C module and pitch ({c} mm) have no interference. {d}", "底板・前後壁・{a} (下突出{b} mm)・Type-Cモジュール・ピッチ ({c} mm) は干渉なし。{d}"],
+"後距 {a}": ["Rear gap {a}", "後距離 {a}"],
+"前距 {a}": ["Front gap {a}", "前距離 {a}"],
+"總長={a} (後壁{b}+PCB {c}+前壁{d})  軸距={e}  空隙={f}": ["Length={a} (rear wall {b}+PCB {c}+front wall {d})  pitch={e}  gap={f}", "全長={a} (後壁{b}+PCB {c}+前壁{d})  ピッチ={e}  隙間={f}"],
+"R{a}(後)": ["R{a} (rear)", "R{a}(後)"],
+"R{a}(前)": ["R{a} (front)", "R{a}(前)"],
+"朝後壁側視 7.40×3.39：內縮 > 2.00 mm 插深警告，向外 {a} 觸焊盤警報＋長度 Error。": ["Rear-facing side view 7.40×3.39: recess > 2.00 mm insertion warning; outward {a} triggers pad alert + length error.", "後壁向き側面7.40×3.39：後退>2.00 mmで挿入警告、外へ{a}でパッド警告＋長さError。"],
+"齊平板厚 {a}": ["Flush {a}", "基板厚と面一 {a}"],
+"置中對稱 {a}": ["Centered {a}", "中央対称 {a}"],
+"跟隨主 PCB {a} mm": ["Follows main PCB {a} mm", "メインPCBに追従 {a} mm"],
+"最小 ≥ {a} mm": ["Min ≥ {a} mm", "最小 ≥ {a} mm"],
+"上限 {a}": ["Max {a}", "上限 {a}"],
+"{a} (向外)": ["{a} (outward)", "{a} (外向き)"],
+"上限 {a} ({b})": ["Max {a} ({b})", "上限 {a} ({b})"],
+"內縮": ["recessed", "後退"],
+"前緣": ["front edge", "前縁"],
+"後緣": ["rear edge", "後縁"],
+"{a} 預設針腳 {b} mm": ["{a} default pin {b} mm", "{a}既定ピン {b} mm"],
+"規格書預設 {a} mm": ["Datasheet default {a} mm", "データシート既定 {a} mm"],
+"客製化鍵盤側視圖機構模擬計算器 | Light03 ME Simulator": ["Custom Keyboard Side-View Mechanism Simulator | Light03 ME Simulator", "カスタムキーボード側面機構シミュレータ | Light03 ME Simulator"]
+    };
+    const I18N_TITLE_ZH = '客製化鍵盤側視圖機構模擬計算器 | Light03 ME Simulator';
+    let currentLang = (() => {
+      try {
+        const q = new URLSearchParams(location.search).get('lang');
+        if (['zh','en','ja'].includes(q)) return q;
+        const saved = localStorage.getItem('mkcad-lang') || localStorage.getItem('mkcad-index-lang');
+        if (['zh','en','ja'].includes(saved)) return saved;
+        const nav = (navigator.language || '').toLowerCase();
+        if (nav.startsWith('ja')) return 'ja';
+        if (nav.startsWith('en')) return 'en';
+      } catch (e) { /* localStorage unavailable */ }
+      return 'zh';
+    })();
+    function t(zh, params) {
+      let out = currentLang === 'zh' ? zh : ((I18N[zh] || [])[currentLang === 'en' ? 0 : 1] ?? zh);
+      if (params) for (const k in params) out = out.split('{' + k + '}').join(String(params[k]));
+      return out;
+    }
+    const i18nOrigText = new WeakMap();
+    const i18nOrigAttr = new WeakMap();
+    function applyI18n(root) {
+      root = root || document.body;
+      if (!root) return;
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      const nodes = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      for (const n of nodes) {
+        if (n.parentElement && n.parentElement.closest('[data-lang-switcher]')) continue;
+        const raw = n.nodeValue, trimmed = raw.trim();
+        if (!trimmed) continue;
+        let zh = i18nOrigText.get(n);
+        if (I18N[trimmed]) { zh = trimmed; i18nOrigText.set(n, zh); }
+        if (!zh) continue;
+        const variants = [zh, ...(I18N[zh] || [])];
+        if (!variants.includes(trimmed)) { i18nOrigText.delete(n); continue; }
+        n.nodeValue = raw.match(/^\s*/)[0] + t(zh) + raw.match(/\s*$/)[0];
+      }
+      root.querySelectorAll('[title],[placeholder],[aria-label]').forEach(el => {
+        if (el.closest('[data-lang-switcher]')) return;
+        let rec = i18nOrigAttr.get(el);
+        if (!rec) { rec = {}; i18nOrigAttr.set(el, rec); }
+        for (const attr of ['title','placeholder','aria-label']) {
+          const val = el.getAttribute(attr);
+          if (val == null) continue;
+          if (I18N[val.trim()]) rec[attr] = val.trim();
+          if (rec[attr] && [rec[attr], ...(I18N[rec[attr]] || [])].includes(val.trim())) {
+            el.setAttribute(attr, t(rec[attr]));
+          }
+        }
+      });
+    }
+    function setLang(lang, save = true) {
+      if (!['zh','en','ja'].includes(lang)) lang = 'zh';
+      currentLang = lang;
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : lang;
+      document.title = t(I18N_TITLE_ZH);
+      document.querySelectorAll('[data-lang-switcher] button').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
+      });
+      if (save) { try { localStorage.setItem('mkcad-lang', lang); } catch (e) {} }
+      if (typeof updateAll === 'function' && document.readyState !== 'loading') updateAll();
+      applyI18n();
+    }
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-lang-switcher] button').forEach(b => {
+        b.addEventListener('click', () => setLang(b.dataset.lang));
+      });
+      setLang(currentLang, false);
+    });
 
     const USBC_W_SIDE = 8.940;
     const USBC_L_NORTH = 7.400;
@@ -1949,21 +2388,21 @@
 
       // 1. Bottom plate & Rear/Front Wall thickness (MJF PA12 rules)
       if (s.t_bot < 0.80) {
-        err('底板壁厚過薄 (破裂危險)', `底板厚度 ${fmt2(s.t_bot)} mm (< 0.80 mm)，MJF PA12 極易翹曲破裂。`);
+        err(t('底板壁厚過薄 (破裂危險)'), t('底板厚度 {a} mm (< 0.80 mm)，MJF PA12 極易翹曲破裂。', {a: fmt2(s.t_bot)}));
       } else if (s.t_bot < 1.20) {
-        warn('底板壁厚低於建議值', `底板厚度 ${fmt2(s.t_bot)} mm (< 1.20 mm)，建議 ≥ 1.20 mm 確保剛性。`);
+        warn(t('底板壁厚低於建議值'), t('底板厚度 {a} mm (< 1.20 mm)，建議 ≥ 1.20 mm 確保剛性。', {a: fmt2(s.t_bot)}));
       }
 
       if (s.t_wall_rear < 0.80) {
-        err('後側壁過薄', `後側壁厚度 ${fmt2(s.t_wall_rear)} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。`);
+        err(t('後側壁過薄'), t('後側壁厚度 {a} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。', {a: fmt2(s.t_wall_rear)}));
       } else if (s.t_wall_rear < 1.20) {
-        warn('後側壁偏薄', `後側壁厚度 ${fmt2(s.t_wall_rear)} mm (< 1.20 mm)，建議 ≥ 1.20 mm。`);
+        warn(t('後側壁偏薄'), t('後側壁厚度 {a} mm (< 1.20 mm)，建議 ≥ 1.20 mm。', {a: fmt2(s.t_wall_rear)}));
       }
 
       if (s.t_wall_front < 0.80) {
-        err('前側壁過薄', `前側壁厚度 ${fmt2(s.t_wall_front)} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。`);
+        err(t('前側壁過薄'), t('前側壁厚度 {a} mm (< 0.80 mm)，無法承受卡扣或列印成型強度。', {a: fmt2(s.t_wall_front)}));
       } else if (s.t_wall_front < 1.20) {
-        warn('前側壁偏薄', `前側壁厚度 ${fmt2(s.t_wall_front)} mm (< 1.20 mm)，建議 ≥ 1.20 mm。`);
+        warn(t('前側壁偏薄'), t('前側壁厚度 {a} mm (< 1.20 mm)，建議 ≥ 1.20 mm。', {a: fmt2(s.t_wall_front)}));
       }
 
       // 2. Hotswap Socket Datasheet Checks (Skipped in Direct Solder mode)
@@ -1971,14 +2410,14 @@
       if (s.hs_mode !== 'solder') {
         if (s.t_pcb < hsSpec.bossDepth) {
           warn(
-            `主 PCB 過薄，${hsSpec.name}入板凸台會凸出頂面`,
-            `${hsSpec.partNo} 規格書入板凸台深度為 ${fmt2(hsSpec.bossDepth)} mm，目前主 PCB 厚度僅 ${fmt2(s.t_pcb)} mm，會導致軸座凸台頂起軸體底面（建議 PCB ≥ ${fmt2(hsSpec.recPcb)} mm）。`
+            t('主 PCB 過薄，{a}入板凸台會凸出頂面', {a: t(hsSpec.name)}),
+            t('{a} 規格書入板凸台深度為 {b} mm，目前主 PCB 厚度僅 {c} mm，會導致軸座凸台頂起軸體底面（建議 PCB ≥ {d} mm）。', {a: t(hsSpec.partNo), b: fmt2(hsSpec.bossDepth), c: fmt2(s.t_pcb), d: fmt2(hsSpec.recPcb)})
           );
         }
         if (s.hs_alert_enabled && g.sockInfo.postExceeds) {
           warn(
-            '軸體中心柱穿透深度大於熱插拔座高度',
-            `${getSwitchDisplayLabel(s)} 中心柱長 ${fmt2(g.sockInfo.prof.postLen)} mm，扣除 PCB (${fmt2(s.t_pcb)} mm) 後向下凸出 ${fmt2(g.sockInfo.postProtrusion)} mm，大於軸座設定值 ${fmt2(g.sockInfo.userDepth)} mm；已自動改用 <strong>${fmt2(g.sockInfo.effDepth)} mm</strong> 計算底部干涉。`
+            t('軸體中心柱穿透深度大於熱插拔座高度'),
+            t('{a} 中心柱長 {b} mm，扣除 PCB ({c} mm) 後向下凸出 {d} mm，大於軸座設定值 {e} mm；已自動改用 <strong>{f} mm</strong> 計算底部干涉。', {a: getSwitchDisplayLabel(s), b: fmt2(g.sockInfo.prof.postLen), c: fmt2(s.t_pcb), d: fmt2(g.sockInfo.postProtrusion), e: fmt2(g.sockInfo.userDepth), f: fmt2(g.sockInfo.effDepth)})
           );
         }
       }
@@ -1986,14 +2425,14 @@
       // 2b. Shifted Hotswap Socket vs Rear / Front Inner Wall Interference
       if (s.hs_alert_enabled && g.sockRearWallPen > 0.001) {
         err(
-          '平移後熱插拔座撞擊後側壁內面',
-          `${hsSpec.name}向後壁偏移 (${fmt3(g.sockOffset)} mm) 後，R1 軸座已超出主 PCB 後緣並貫穿後側壁達 <strong>${fmt2(g.sockRearWallPen)} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬後壁距，或改為「燈口朝後壁 (北向)」。`
+          t('平移後熱插拔座撞擊後側壁內面'),
+          t('{a}向後壁偏移 ({b} mm) 後，R1 軸座已超出主 PCB 後緣並貫穿後側壁達 <strong>{c} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬後壁距，或改為「燈口朝後壁 (北向)」。', {a: t(hsSpec.name), b: fmt3(g.sockOffset), c: fmt2(g.sockRearWallPen)})
         );
       }
       if (s.hs_alert_enabled && g.sockFrontWallPen > 0.001) {
         err(
-          '平移後熱插拔座撞擊前側壁內面',
-          `${hsSpec.name}向前壁偏移 (+${fmt3(g.sockOffset)} mm) 後，最前排軸座已超出主 PCB 前緣並貫穿前側壁達 <strong>${fmt2(g.sockFrontWallPen)} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬前壁距，或改為「燈口朝前壁 (南向)」。`
+          t('平移後熱插拔座撞擊前側壁內面'),
+          t('{a}向前壁偏移 (+{b} mm) 後，最前排軸座已超出主 PCB 前緣並貫穿前側壁達 <strong>{c} mm</strong>！請於「⚙️ PCB 尺寸與前後壁距細節調整」加寬前壁距，或改為「燈口朝前壁 (南向)」。', {a: t(hsSpec.name), b: fmt3(g.sockOffset), c: fmt2(g.sockFrontWallPen)})
         );
       }
 
@@ -2002,8 +2441,8 @@
         const mxPlateSum = s.g_plate + s.t_plate;
         if (Math.abs(mxPlateSum - 5.00) > 0.20) {
           warn(
-            'MX 定位板基準高度偏離標準 5.00 mm',
-            `目前「板隙 (${fmt2(s.g_plate)}) + 定位板 (${fmt2(s.t_plate)}) = ${fmt2(mxPlateSum)} mm」，偏離 MX 標準 5.00 mm ±0.20 mm，可能導致軸體卡扣無法鎖緊或虛位。`
+            t('MX 定位板基準高度偏離標準 5.00 mm'),
+            t('目前「板隙 ({a}) + 定位板 ({b}) = {c} mm」，偏離 MX 標準 5.00 mm ±0.20 mm，可能導致軸體卡扣無法鎖緊或虛位。', {a: fmt2(s.g_plate), b: fmt2(s.t_plate), c: fmt2(mxPlateSum)})
           );
         }
       }
@@ -2011,68 +2450,68 @@
       // 4. Type-C Floor, Upper/Socket/Plate & North-Facing Pad/Depth Checks
       if (s.typec_enabled) {
         if (g.floor_margin < -0.001) {
-          const targetName = s.typec_mount === 'daughterboard' ? '獨立 Type-C 小板' : '主 PCB 直裝 Type-C 母座';
+          const targetName = t(s.typec_mount === 'daughterboard' ? '獨立 Type-C 小板' : '主 PCB 直裝 Type-C 母座');
           const advice = Number.isFinite(minTilt)
-            ? `建議將鍵盤傾角提高至 <strong>${fmt2(minTilt)}°</strong> 以上，或增加前緣內部淨空。`
-            : `請增加前緣內部淨空或調整 Type-C 位置。`;
+            ? t('建議將鍵盤傾角提高至 <strong>{a}°</strong> 以上，或增加前緣內部淨空。', {a: fmt2(minTilt)})
+            : t('請增加前緣內部淨空或調整 Type-C 位置。');
           err(
-            `${targetName}貫穿底板內面`,
-            `向下穿透底板達 <strong>${fmt2(Math.abs(g.floor_margin))} mm</strong>！${advice}`
+            t('{a}貫穿底板內面', {a: targetName}),
+            t('向下穿透底板達 <strong>{a} mm</strong>！{b}', {a: fmt2(Math.abs(g.floor_margin)), b: advice})
           );
         } else if (g.floor_margin < 0.35 && !(s.typec_mount === 'daughterboard' && s.db_mode === 'parallel_floor')) {
           warn(
-            'Type-C 底部餘量偏緊',
-            `目前距離底板內面僅 ${fmt2(g.floor_margin)} mm (< 0.35 mm)，建議預留 ≥ 0.35 mm 公差。`
+            t('Type-C 底部餘量偏緊'),
+            t('目前距離底板內面僅 {a} mm (< 0.35 mm)，建議預留 ≥ 0.35 mm 公差。', {a: fmt2(g.floor_margin)})
           );
         }
 
         // 5. Type-C Upper / Socket / Plate Interference
-        const sockTerm = s.hs_mode === 'solder' ? '直焊針腳底部' : '熱插拔軸座底部';
+        const sockTerm = t(s.hs_mode === 'solder' ? '直焊針腳底部' : '熱插拔軸座底部');
         if (s.typec_mount === 'daughterboard') {
           if (g.hits_main_pcb) {
-            err('小板撞擊主 PCB 底面', `小板模組已向上貫穿主 PCB，請提高傾角或調降小板高度。`);
+            err(t('小板撞擊主 PCB 底面'), t('小板模組已向上貫穿主 PCB，請提高傾角或調降小板高度。'));
           } else if (g.hits_socket) {
             const advice = Number.isFinite(minTilt)
-              ? `建議提高傾角至 <strong>${fmt2(minTilt)}°</strong> 以上，或左右平移母座／調整燈口朝向避開軸座。`
-              : `請增加傾角或調整小板位置。`;
-            err(`小板撞擊${sockTerm}`, `與${sockTerm}發生碰撞（干涉 <strong>${fmt2(Math.abs(g.top_margin))} mm</strong>）！${advice}`);
+              ? t('建議提高傾角至 <strong>{a}°</strong> 以上，或左右平移母座／調整燈口朝向避開軸座。', {a: fmt2(minTilt)})
+              : t('請增加傾角或調整小板位置。');
+            err(t('小板撞擊{a}', {a: sockTerm}), t('與{a}發生碰撞（干涉 <strong>{b} mm</strong>）！{c}', {a: sockTerm, b: fmt2(Math.abs(g.top_margin)), c: advice}));
           } else if (g.top_margin < 0.30) {
-            const topTargetTxt = s.hs_alert_enabled ? '軸座 / 主 PCB' : '主 PCB 底面';
-            warn('小板上方餘量偏緊', `小板距離上方${topTargetTxt}僅 ${fmt2(g.top_margin)} mm (< 0.30 mm)。`);
+            const topTargetTxt = t(s.hs_alert_enabled ? '軸座 / 主 PCB' : '主 PCB 底面');
+            warn(t('小板上方餘量偏緊'), t('小板距離上方{a}僅 {b} mm (< 0.30 mm)。', {a: topTargetTxt, b: fmt2(g.top_margin)}));
           }
         } else {
           if (g.hits_socket) {
-            err(`主 PCB 直裝母座與${sockTerm}側向碰撞`, `母座與鄰近${sockTerm}重疊（干涉 <strong>${fmt2(Math.abs(g.top_margin))} mm</strong>），請左右拖動母座至無軸座區、切換燈口朝向或加寬前後壁距。`);
+            err(t('主 PCB 直裝母座與{a}側向碰撞', {a: sockTerm}), t('母座與鄰近{a}重疊（干涉 <strong>{b} mm</strong>），請左右拖動母座至無軸座區、切換燈口朝向或加寬前後壁距。', {a: sockTerm, b: fmt2(Math.abs(g.top_margin))}));
           }
           if (g.hits_plate_or_sw) {
             const topProtrude = Math.max(0, (g.usbcVTop || 0) - g.v_pcb_top);
-            err('主 PCB 直裝母座撞擊定位板／軸體', `母座高出主 PCB 頂面 ${fmt2(topProtrude)} mm，與上方定位板（板隙 ${fmt2(s.g_plate)} mm）或軸體發生碰撞！建議調整沉板深度、於定位板局部開窗或改裝底面。`);
+            err(t('主 PCB 直裝母座撞擊定位板／軸體'), t('母座高出主 PCB 頂面 {a} mm，與上方定位板（板隙 {b} mm）或軸體發生碰撞！建議調整沉板深度、於定位板局部開窗或改裝底面。', {a: fmt2(topProtrude), b: fmt2(s.g_plate)}));
           }
           if (!g.hits_socket && !g.hits_plate_or_sw && g.top_margin !== null && g.top_margin < 0.40) {
-            warn('直裝母座與周邊機構間距偏緊', `與鄰近軸座／定位板距離僅 ${fmt2(g.top_margin)} mm (< 0.40 mm)。`);
+            warn(t('直裝母座與周邊機構間距偏緊'), t('與鄰近軸座／定位板距離僅 {a} mm (< 0.40 mm)。', {a: fmt2(g.top_margin)}));
           }
         }
 
         // 5b. North-facing (7.40 x 3.39) Insertion Depth & Mounting Pad Boundary Checks
         if (s.usbc_dir === 'north') {
-          const pkgLbl = s.usbc_type === 'midmount' ? '沉板 Type-C' : '標準貼片 Type-C';
+          const pkgLbl = t(s.usbc_type === 'midmount' ? '沉板 Type-C' : '標準貼片 Type-C');
           if (g.usbc_recess_warn) {
             warn(
-              `${pkgLbl}內縮超過 2.00 mm — 公頭插入深度警告`,
-              `目前 C 口向板內退縮 <strong>${fmt2(g.usbc_inward)} mm</strong> (> 2.00 mm)，Type-C 公頭外殼可能受阻於板緣或後壁導致插不到底、接觸不良，建議將內縮量控制在 2.00 mm 以內。`
+              t('{a}內縮超過 2.00 mm — 公頭插入深度警告', {a: pkgLbl}),
+              t('目前 C 口向板內退縮 <strong>{a} mm</strong> (> 2.00 mm)，Type-C 公頭外殼可能受阻於板緣或後壁導致插不到底、接觸不良，建議將內縮量控制在 2.00 mm 以內。', {a: fmt2(g.usbc_inward)})
             );
           }
           if (g.usbc_pad_alarm) {
-            const limitTxt = s.usbc_type === 'midmount' ? '超過 1.00 mm' : '達 1.70 mm 以上';
+            const limitTxt = t(s.usbc_type === 'midmount' ? '超過 1.00 mm' : '達 1.70 mm 以上');
             warn(
-              `${pkgLbl}向外移動超限 — 接觸固定焊盤警報`,
-              `目前 C 口向外探出板緣 <strong>${fmt2(g.usbc_outward)} mm</strong>（${limitTxt}），已觸及／越過前排固定焊盤區！`
+              t('{a}向外移動超限 — 接觸固定焊盤警報', {a: pkgLbl}),
+              t('目前 C 口向外探出板緣 <strong>{a} mm</strong>（{b}），已觸及／越過前排固定焊盤區！', {a: fmt2(g.usbc_outward), b: limitTxt})
             );
             err(
               s.typec_mount === 'daughterboard'
-                ? '小板 PCB 長度錯誤 (接觸固定焊盤越界)'
-                : '小板 / 主 PCB 長度錯誤 (接觸固定焊盤越界)',
-              `${pkgLbl}向外偏移 ${fmt2(g.usbc_outward)} mm 已觸發固定焊盤警報，導致焊盤懸空或超出板邊！請將母座往板內移回（向外偏移須 ${s.usbc_type === 'midmount' ? '≤ 1.00 mm' : '< 1.70 mm'}）或修正 PCB 長度設計。`
+                ? t('小板 PCB 長度錯誤 (接觸固定焊盤越界)')
+                : t('小板 / 主 PCB 長度錯誤 (接觸固定焊盤越界)'),
+              t('{a}向外偏移 {b} mm 已觸發固定焊盤警報，導致焊盤懸空或超出板邊！請將母座往板內移回（向外偏移須 {c}）或修正 PCB 長度設計。', {a: pkgLbl, b: fmt2(g.usbc_outward), c: s.usbc_type === 'midmount' ? '≤ 1.00 mm' : '< 1.70 mm'})
             );
           }
         }
@@ -2081,19 +2520,19 @@
       // 6. Front-most Hotswap Socket / Solder Pin vs Floor
       if (s.hs_alert_enabled) {
         if (g.front_sock_margin < -0.001) {
-          const partLbl = s.hs_mode === 'solder' ? '最前排直焊針腳' : '最前排熱插拔座／軸柱';
+          const partLbl = t(s.hs_mode === 'solder' ? '最前排直焊針腳' : '最前排熱插拔座／軸柱');
           err(
-            `${partLbl}撞擊底板`,
-            `前排底部凸出 (${fmt2(g.sockDepth)} mm) 貫穿底板內面 <strong>${fmt2(Math.abs(g.front_sock_margin))} mm</strong>，請將「前緣內部淨空」至少調高至 ${fmt2(g.sockDepth + 0.30)} mm。`
+            t('{a}撞擊底板', {a: partLbl}),
+            t('前排底部凸出 ({a} mm) 貫穿底板內面 <strong>{b} mm</strong>，請將「前緣內部淨空」至少調高至 {c} mm。', {a: fmt2(g.sockDepth), b: fmt2(Math.abs(g.front_sock_margin)), c: fmt2(g.sockDepth + 0.30)})
           );
         } else if (g.front_sock_margin < 0.25) {
-          warn('最前排底部淨空偏緊', `距離底板內面僅餘 ${fmt2(g.front_sock_margin)} mm (< 0.25 mm)。`);
+          warn(t('最前排底部淨空偏緊'), t('距離底板內面僅餘 {a} mm (< 0.25 mm)。', {a: fmt2(g.front_sock_margin)}));
         }
       }
 
       // 8. Negative Plate Gap
       if (s.g_plate < 0) {
-        err('PCB 與定位板公差空隙為負值', `目前空隙 ${fmt2(s.g_plate)} mm，定位板與主 PCB 重疊！`);
+        err(t('PCB 與定位板公差空隙為負值'), t('目前空隙 {a} mm，定位板與主 PCB 重疊！', {a: fmt2(s.g_plate)}));
       }
 
       return items;
@@ -2118,7 +2557,7 @@
         if (margin < -0.001) {
           elVal.className  = 'text-lg font-mono font-bold text-rose-400';
           elCard.className = 'rounded-xl bg-rose-950/35 border border-rose-500/50 p-2.5 sm:p-3 flex flex-col justify-between transition-colors';
-          elSub.textContent = `干涉 ${fmt2(Math.abs(margin))} mm`;
+          elSub.textContent = t('干涉 {a} mm', {a: fmt2(Math.abs(margin))});
         } else if (margin < warnThresh) {
           elVal.className  = 'text-lg font-mono font-bold text-amber-400';
           elCard.className = 'rounded-xl bg-amber-950/25 border border-amber-500/40 p-2.5 sm:p-3 flex flex-col justify-between transition-colors';
@@ -2179,41 +2618,41 @@
         const dirTag = s.usbc_dir === 'north' ? '朝北7.4' : '側向8.94';
         const pkgTag = s.usbc_type === 'midmount' ? '沉板' : '貼片';
         mountTxt = s.typec_mount === 'daughterboard'
-          ? `獨立小板(${s.db_mode === 'parallel_floor' ? '平行底板' : '平行PCB'}·${dirTag}·${pkgTag})`
-          : `主PCB直裝(${s.main_side === 'bottom' ? '底面' : '頂面'}·${dirTag}·${pkgTag})`;
+          ? t('獨立小板({a}·{b}·{c})', {a: t(s.db_mode === 'parallel_floor' ? '平行底板' : '平行PCB'), b: t(dirTag), c: t(pkgTag)})
+          : t('主PCB直裝({a}·{b}·{c})', {a: t(s.main_side === 'bottom' ? '底面' : '頂面'), b: t(dirTag), c: t(pkgTag)});
       }
       const pitchHud = g.uniformPitch ? fmt2(g.minPitch) : `${fmt2(g.minPitch)}~${fmt2(g.maxPitch)}`;
       const gapHud   = g.uniformPitch ? fmt2(g.minGap)   : `${fmt2(g.minGap)}~${fmt2(g.maxGap)}`;
       const hsAlertSuffix = s.hs_alert_enabled ? '' : '·警報關';
       const hsHud = s.hs_mode === 'solder'
-        ? `直焊(凸${fmt2(g.sockDepth)}mm${hsAlertSuffix})`
-        : `${HOTSWAP_SPECS[s.hs_mode].name}(${fmt2(g.sockDepth)}mm / ${g.sockOffset >= 0 ? '+' : ''}${fmt2(g.sockOffset)}${hsAlertSuffix})`;
+        ? t('直焊(凸{a}mm{b})', {a: fmt2(g.sockDepth), b: t(hsAlertSuffix)})
+        : `${t(HOTSWAP_SPECS[s.hs_mode].name)}(${fmt2(g.sockDepth)}mm / ${g.sockOffset >= 0 ? '+' : ''}${fmt2(g.sockOffset)}${t(hsAlertSuffix)})`;
       document.getElementById('hud-line').textContent =
-        `${getSwitchDisplayLabel(s)} · ${hsHud} · ${mountTxt} · 軸距 ${pitchHud} / 空隙 ${gapHud}`;
+        t('{a} · {b} · {c} · 軸距 {d} / 空隙 {e}', {a: getSwitchDisplayLabel(s), b: hsHud, c: t(mountTxt), d: pitchHud, e: gapHud});
 
       // Panel 1 Mid-mount Protrusion & North-facing Live Status Pill
       if (s.typec_enabled && s.usbc_type === 'midmount') {
         document.getElementById('badge-midmount-protrusion').textContent =
-          `沉板凸出：板頂 +${fmt2(g.midProtAbove)} mm ｜ 板底 -${fmt2(g.midProtBelow)} mm`;
+          t('沉板凸出：板頂 +{a} mm ｜ 板底 -{b} mm', {a: fmt2(g.midProtAbove), b: fmt2(g.midProtBelow)});
       }
       const northPill = document.getElementById('badge-usbc-north-status');
       if (s.typec_enabled && s.usbc_dir === 'north') {
         northPill.classList.remove('hidden');
         if (g.usbc_pad_alarm) {
           northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-rose-950/50 border-rose-500/50 text-rose-300';
-          northPill.textContent = `❌ 向外探出 ${fmt2(g.usbc_outward)} mm（觸碰固定焊盤＋小板長度錯誤）`;
+          northPill.textContent = t('❌ 向外探出 {a} mm（觸碰固定焊盤＋小板長度錯誤）', {a: fmt2(g.usbc_outward)});
         } else if (g.usbc_recess_warn) {
           northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-amber-950/40 border-amber-500/45 text-amber-300';
-          northPill.textContent = `⚠ 向內退縮 +${fmt2(g.usbc_inward)} mm（> 2.00 mm 插入深度警告）`;
+          northPill.textContent = t('⚠ 向內退縮 +{a} mm（> 2.00 mm 插入深度警告）', {a: fmt2(g.usbc_inward)});
         } else if (g.usbc_outward > 0.0005) {
           northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-sky-950/40 border-sky-500/40 text-sky-300';
-          northPill.textContent = `向外探出 ${fmt2(g.usbc_outward)} mm（焊盤安全上限 ${fmt2(g.usbc_pad_limit)} mm）`;
+          northPill.textContent = t('向外探出 {a} mm（焊盤安全上限 {b} mm）', {a: fmt2(g.usbc_outward), b: fmt2(g.usbc_pad_limit)});
         } else if (g.usbc_inward > 0.0005) {
           northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-emerald-950/35 border-emerald-500/35 text-emerald-300';
-          northPill.textContent = `向內退縮 +${fmt2(g.usbc_inward)} mm（安全 ≤ 2.00 mm）`;
+          northPill.textContent = t('向內退縮 +{a} mm（安全 ≤ 2.00 mm）', {a: fmt2(g.usbc_inward)});
         } else {
           northPill.className = 'mt-1.5 rounded-md px-2 py-1 text-[10px] font-mono border bg-emerald-950/35 border-emerald-500/35 text-emerald-300';
-          northPill.textContent = `✓ 與板後緣齊平 0.00 mm（內縮限 2.00 / 外移限 ${fmt2(g.usbc_pad_limit)}）`;
+          northPill.textContent = t('✓ 與板後緣齊平 0.00 mm（內縮限 2.00 / 外移限 {a}）', {a: fmt2(g.usbc_pad_limit)});
         }
       } else {
         northPill.classList.add('hidden');
@@ -2222,7 +2661,7 @@
       // Panel 2 PCB Auto-Calculated Status Card
       const alignMap = { rear: '靠後壁', front: '靠前壁', center: '均分置中' };
       const badgeMode = document.getElementById('badge-pcb-mode');
-      badgeMode.textContent = s.auto_pcb_l ? '自動聯動' : `手動 (${alignMap[s.key_align]})`;
+      badgeMode.textContent = s.auto_pcb_l ? t('自動聯動') : t('手動 ({a})', {a: t(alignMap[s.key_align])});
       badgeMode.className = s.auto_pcb_l
         ? 'px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-mono text-emerald-300'
         : 'px-1.5 py-0.5 rounded bg-sky-500/15 border border-sky-500/30 text-[10px] font-mono text-sky-300';
@@ -2233,7 +2672,7 @@
       document.getElementById('sum-front-dist').textContent = `${fmt2(g.actualFrontDist)} mm`;
 
       // Modal Live Summary
-      document.getElementById('lbl-modal-lmin').textContent = `最小下限 L_min = ${fmt3(g.L_min)} mm`;
+      document.getElementById('lbl-modal-lmin').textContent = t('最小下限 L_min = {a} mm', {a: fmt3(g.L_min)});
       document.getElementById('mod-sum-span').textContent   = `${fmt2(g.keyZoneSpan)} mm`;
       document.getElementById('mod-sum-lmin').textContent   = `${fmt2(g.L_min)} mm`;
       document.getElementById('mod-sum-l').textContent      = `${fmt2(s.L_pcb)} mm`;
@@ -2246,7 +2685,7 @@
       const badgeEff = document.getElementById('badge-eff-socket');
       if (s.hs_mode === 'solder') {
         lblEff.textContent = '實際底部凸出';
-        badgeEff.textContent = `${fmt2(g.sockDepth)} mm (針腳${fmt2(g.sockInfo.pinLen)}−PCB${fmt2(s.t_pcb)})`;
+        badgeEff.textContent = t('{a} mm (針腳{b}−PCB{c})', {a: fmt2(g.sockDepth), b: fmt2(g.sockInfo.pinLen), c: fmt2(s.t_pcb)});
       } else {
         lblEff.textContent = '實際底部凸出 (含軸柱檢核)';
         badgeEff.textContent = `${fmt2(g.sockDepth)} mm`;
@@ -2254,12 +2693,12 @@
 
       const badgeOffset = document.getElementById('badge-hs-offset');
       if (g.sockOffset >= 0) {
-        badgeOffset.textContent = `往前壁 +${fmt3(g.sockOffset)} mm`;
+        badgeOffset.textContent = t('往前壁 +{a} mm', {a: fmt3(g.sockOffset)});
       } else {
-        badgeOffset.textContent = `往後壁 ${fmt3(g.sockOffset)} mm`;
+        badgeOffset.textContent = t('往後壁 {a} mm', {a: fmt3(g.sockOffset)});
       }
 
-      document.getElementById('badge-sw-total').textContent = `PCB上總高 ${fmt2(g.sw_total_above_pcb)} mm`;
+      document.getElementById('badge-sw-total').textContent = t('PCB上總高 {a} mm', {a: fmt2(g.sw_total_above_pcb)});
       const gapEl = document.getElementById('badge-cap-gap');
       gapEl.textContent = g.uniformPitch
         ? `${fmt3(g.minGap)} mm`
@@ -2283,7 +2722,7 @@
         icon.textContent = '❌';
         title.textContent = '幾何干涉報錯 — 偵測到實體碰撞或超限';
         sub.textContent = Number.isFinite(minTilt)
-          ? `目前配置不干涉最小建議傾角：${fmt2(minTilt)}°`
+          ? t('目前配置不干涉最小建議傾角：{a}°', {a: fmt2(minTilt)})
           : '請調整傾角、前緣淨空、壁距或 Type-C 位置';
       } else if (warns.length > 0) {
         banner.className = 'px-4 py-2.5 border-b border-amber-500/30 bg-amber-950/30 text-amber-200 flex flex-wrap items-center justify-between gap-2 transition-colors';
@@ -2294,12 +2733,12 @@
         banner.className = 'px-4 py-2.5 border-b border-emerald-500/30 bg-emerald-950/30 text-emerald-200 flex flex-wrap items-center justify-between gap-2 transition-colors';
         icon.textContent = '✅';
         title.textContent = '機構檢核全部通過 — 結構與公差安全合理';
-        sub.textContent = `PCB 縱深 ${fmt2(s.L_pcb)} mm · 外殼總長 ${fmt2(g.L_total)} mm · 鍵帽空隙 ${gapHud} mm`;
+        sub.textContent = t('PCB 縱深 {a} mm · 外殼總長 {b} mm · 鍵帽空隙 {c} mm', {a: fmt2(s.L_pcb), b: fmt2(g.L_total), c: gapHud});
       }
 
       badges.innerHTML = `
-        <span class="px-2 py-0.5 rounded-md ${errors.length ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-400'}">錯誤: ${errors.length}</span>
-        <span class="px-2 py-0.5 rounded-md ${warns.length ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-400'}">警告: ${warns.length}</span>
+        <span class="px-2 py-0.5 rounded-md ${errors.length ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-slate-800 text-slate-400'}">${t('錯誤: {a}', {a: errors.length})}</span>
+        <span class="px-2 py-0.5 rounded-md ${warns.length ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40' : 'bg-slate-800 text-slate-400'}">${t('警告: {a}', {a: warns.length})}</span>
       `;
 
       if (diags.length === 0) {
@@ -2307,7 +2746,7 @@
         list.innerHTML = `
           <div class="rounded-lg bg-emerald-950/20 border border-emerald-500/20 px-3 py-2 text-emerald-300 flex items-center gap-2">
             <span class="font-mono font-bold">[OK]</span>
-            <span>底板、前後壁、${HOTSWAP_SPECS[s.hs_mode].name} (下凸 ${fmt2(g.sockDepth)} mm)、Type-C 模組與軸距 (${pitchHud} mm) 配置皆無干涉。${hsMuteNote}</span>
+            <span>${t('底板、前後壁、{a} (下凸 {b} mm)、Type-C 模組與軸距 ({c} mm) 配置皆無干涉。{d}', {a: t(HOTSWAP_SPECS[s.hs_mode].name), b: fmt2(g.sockDepth), c: pitchHud, d: t(hsMuteNote)})}</span>
           </div>
         `;
       } else {
@@ -2393,11 +2832,11 @@
       gDesk.appendChild(svgEl('text', {
         x: 0, y: -(topPeak + 8.5), fill: '#38bdf8', 'font-size': fSize * 0.78,
         'font-family': 'Inter, sans-serif', 'font-weight': '600'
-      }, '◀ 後緣 Rear (北)'));
+      }, t('◀ 後緣 Rear (北)')));
       gDesk.appendChild(svgEl('text', {
         x: g.p_front_top.x, y: -(topPeak + 8.5), fill: '#38bdf8', 'font-size': fSize * 0.78,
         'font-family': 'Inter, sans-serif', 'font-weight': '600', 'text-anchor': 'end'
-      }, '前緣 Front (南) ▶'));
+      }, t('前緣 Front (南) ▶')));
 
       // 3. Bottom Cavity Clearance Zone
       const gZones = document.getElementById('layer-zones');
@@ -2849,7 +3288,7 @@
             x: (xRearWallIn + xFirstCap) / 2, y: yTopCall,
             fill: '#94a3b8', 'font-size': fSize * 0.65,
             'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
-          }, `後距 ${fmt2(g.actualRearDist)}`));
+          }, t('後距 {a}', {a: fmt2(g.actualRearDist)})));
 
           const xLastCap     = g.pt(g.rows[g.rows.length - 1].uCapFront, g.v_cap_top).x;
           const xFrontWallIn = g.pt(g.u_pcb_front, g.v_upper_top).x;
@@ -2857,7 +3296,7 @@
             x: (xLastCap + xFrontWallIn) / 2, y: yTopCall,
             fill: '#94a3b8', 'font-size': fSize * 0.65,
             'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
-          }, `前距 ${fmt2(g.actualFrontDist)}`));
+          }, t('前距 {a}', {a: fmt2(g.actualFrontDist)})));
         }
 
         // Tilt Angle Arc
@@ -2896,7 +3335,7 @@
           x: (pRearSplit.x + pFrontSplit.x) / 2, y: yBotDim - 1.2,
           fill: '#94a3b8', 'font-size': fSize * 0.72,
           'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
-        }, `總長=${fmt2(g.L_total)} (後壁${fmt2(s.t_wall_rear)}+PCB ${fmt2(s.L_pcb)}+前壁${fmt2(s.t_wall_front)})  軸距=${pitchFoot}  空隙=${gapFoot}`));
+        }, t('總長={a} (後壁{b}+PCB {c}+前壁{d})  軸距={e}  空隙={f}', {a: fmt2(g.L_total), b: fmt2(s.t_wall_rear), c: fmt2(s.L_pcb), d: fmt2(s.t_wall_front), e: pitchFoot, f: gapFoot})));
       }
     }
 
@@ -3133,11 +3572,11 @@
      */
     function renderRowUnitsUI() {
       const list = document.getElementById('row-units-list');
-      const needsRebuild = list.dataset.builtRows !== String(state.n_rows);
+      const needsRebuild = list.dataset.builtRows !== String(state.n_rows) + ':' + currentLang;
 
       if (needsRebuild) {
         list.innerHTML = '';
-        list.dataset.builtRows = String(state.n_rows);
+        list.dataset.builtRows = String(state.n_rows) + ':' + currentLang;
 
         for (let i = 0; i < state.n_rows; i++) {
           const row = document.createElement('div');
@@ -3145,7 +3584,7 @@
           const btns = UNIT_OPTIONS.map(u =>
             `<button type="button" data-row="${i}" data-unit="${u}" class="unit-btn px-1.5 py-0.5 rounded border text-[10px] font-mono font-semibold transition">${u}u</button>`
           ).join('');
-          const rowTag = `R${i + 1}${i === 0 ? '(後)' : (i === state.n_rows - 1 ? '(前)' : '')}`;
+          const rowTag = i === 0 ? t('R{a}(後)', {a: i + 1}) : (i === state.n_rows - 1 ? t('R{a}(前)', {a: i + 1}) : `R${i + 1}`);
 
           row.innerHTML = `
             <div class="flex items-center justify-between gap-2">
@@ -3240,14 +3679,14 @@
 
       document.getElementById('badge-panel1-dim').textContent = !state.typec_enabled
         ? '已關閉'
-        : `${fmt2(usbcLen)}×${fmt2(USBC_H)}${isMid ? '·沉板' : ''}`;
+        : `${fmt2(usbcLen)}×${fmt2(USBC_H)}${isMid ? t('·沉板') : ''}`;
 
       const midActive = 'px-2 py-2 rounded-md text-xs font-semibold transition text-center bg-indigo-500/25 text-indigo-200 border border-indigo-400/50';
 
       document.getElementById('btn-usbc-dir-side').className  = !isNorth ? activeBtn : idleBtn;
       document.getElementById('btn-usbc-dir-north').className = isNorth ? activeBtn : idleBtn;
       document.getElementById('usbc-dir-desc').textContent = isNorth
-        ? `朝後壁側視 7.40×3.39：內縮 > 2.00 mm 插深警告，向外 ${isMid ? '> 1.00 mm' : '≥ 1.70 mm'} 觸焊盤警報＋長度 Error。`
+        ? t('朝後壁側視 7.40×3.39：內縮 > 2.00 mm 插深警告，向外 {a} 觸焊盤警報＋長度 Error。', {a: isMid ? '> 1.00 mm' : '≥ 1.70 mm'})
         : '側視顯示 Type-C 橢圓插口正面（8.94×3.39 mm），於板內做 1D 左右平移。';
 
       document.getElementById('btn-usbc-type-smt').className      = !isMid ? activeBtn : idleBtn;
@@ -3256,17 +3695,17 @@
 
       const inpSink = document.getElementById('inp-usbc_sink');
       if (document.activeElement !== inpSink) inpSink.value = fmt3(state.usbc_sink);
-      document.getElementById('btn-sink-flush').textContent = `齊平板厚 ${fmt2(state.t_pcb)}`;
+      document.getElementById('btn-sink-flush').textContent = t('齊平板厚 {a}', {a: fmt2(state.t_pcb)});
       const symSink = Math.round(((USBC_H + state.t_pcb) / 2) * 1000) / 1000;
-      document.getElementById('btn-sink-center').textContent = `置中對稱 ${fmt2(symSink)}`;
+      document.getElementById('btn-sink-center').textContent = t('置中對稱 {a}', {a: fmt2(symSink)});
 
       const isDb = state.typec_mount === 'daughterboard';
       document.getElementById('btn-typec-db').className   = isDb ? activeBtn : idleBtn;
       document.getElementById('btn-typec-main').className = !isDb ? activeBtn : idleBtn;
       document.getElementById('wrap-db-controls').classList.toggle('hidden', !isDb);
       document.getElementById('wrap-main-controls').classList.toggle('hidden', isDb);
-      document.getElementById('badge-db-pcb-sync').textContent = `跟隨主 PCB ${fmt2(state.t_pcb)} mm`;
-      document.getElementById('lbl-db-min-w').textContent = `最小 ≥ ${fmt3(usbcLen)} mm`;
+      document.getElementById('badge-db-pcb-sync').textContent = t('跟隨主 PCB {a} mm', {a: fmt2(state.t_pcb)});
+      document.getElementById('lbl-db-min-w').textContent = t('最小 ≥ {a} mm', {a: fmt3(usbcLen)});
 
       if (isDb) {
         const isFloor = state.db_mode === 'parallel_floor';
@@ -3291,7 +3730,7 @@
         rngDbPos.max = maxDbPos.toFixed(3);
         rngDbPos.value = state.db_pos;
         if (document.activeElement !== inpDbPos) inpDbPos.value = fmt3(state.db_pos);
-        document.getElementById('lbl-db-pos-max').textContent = `上限 ${fmt2(maxDbPos)}`;
+        document.getElementById('lbl-db-pos-max').textContent = t('上限 {a}', {a: fmt2(maxDbPos)});
 
         document.getElementById('lbl-usbc-slide').textContent = isNorth ? 'C 口於小板前後平移' : '母座於小板 1D 平移';
       } else {
@@ -3313,8 +3752,8 @@
       rngUsbc.max = maxUsbc.toFixed(3);
       rngUsbc.value = state.usbc_offset;
       if (document.activeElement !== inpUsbc) inpUsbc.value = fmt3(state.usbc_offset);
-      document.getElementById('lbl-usbc-min').textContent = isNorth ? `${fmt2(minUsbc)} (向外)` : '0.00 (後緣)';
-      document.getElementById('lbl-usbc-max').textContent = `上限 ${fmt2(maxUsbc)} (${isNorth ? '內縮' : '前緣'})`;
+      document.getElementById('lbl-usbc-min').textContent = isNorth ? t('{a} (向外)', {a: fmt2(minUsbc)}) : t('0.00 (後緣)');
+      document.getElementById('lbl-usbc-max').textContent = t('上限 {a} ({b})', {a: fmt2(maxUsbc), b: t(isNorth ? '內縮' : '前緣')});
 
       // Panel 3: Hotswap Socket 4-Button Selector & LED Facing Controls
       document.getElementById('chk-hs-alert-enabled').checked = state.hs_alert_enabled;
@@ -3330,8 +3769,8 @@
       document.getElementById('btn-hs-mx').className     = state.hs_mode === 'mx_hs' ? hsActive : hsIdle;
       document.getElementById('btn-hs-solder').className = isSolder ? hsActive : hsIdle;
 
-      document.getElementById('badge-hs-spec').textContent = hsSpec.partNo;
-      document.getElementById('hs-spec-note').textContent  = hsSpec.note;
+      document.getElementById('badge-hs-spec').textContent = t(hsSpec.partNo);
+      document.getElementById('hs-spec-note').textContent  = t(hsSpec.note);
 
       // LED Facing toggle & offset bar (hidden in direct solder mode)
       document.getElementById('wrap-led-facing').classList.toggle('hidden', isSolder);
@@ -3347,11 +3786,11 @@
 
       if (isSolder) {
         lblHsDepthText.textContent = '軸體針腳長度 (減主PCB)';
-        subHsDepth.textContent     = `${prof.label} 預設針腳 ${fmt3(prof.pinLen)} mm`;
+        subHsDepth.textContent     = t('{a} 預設針腳 {b} mm', {a: prof.label, b: fmt3(prof.pinLen)});
         if (document.activeElement !== inpHsD) inpHsD.value = fmt3(state.pin_len);
       } else {
         lblHsDepthText.textContent = 'PCB 下凸出深度';
-        subHsDepth.textContent     = `規格書預設 ${fmt3(hsSpec.depth)} mm`;
+        subHsDepth.textContent     = t('規格書預設 {a} mm', {a: fmt3(hsSpec.depth)});
         if (document.activeElement !== inpHsD) inpHsD.value = fmt3(state.h_socket);
       }
 
@@ -3443,6 +3882,7 @@
         const diags   = evaluateDiagnostics(state, geom, minTilt);
         renderReadouts(state, geom, minTilt, diags);
         renderSVG(state, geom);
+        applyI18n();
       } catch (err) {
         console.error('Simulation error:', err);
       }
@@ -3454,13 +3894,32 @@
     window.addEventListener('DOMContentLoaded', () => {
       buildDynamicInputs();
 
-      // Accordion Collapse / Expand
+      // Accordion Collapse / Expand (state persisted, default all expanded)
+      const saveAccordionState = () => {
+        try {
+          const st = {};
+          document.querySelectorAll('.accordion-btn').forEach(btn => {
+            st[btn.dataset.target] = btn.getAttribute('aria-expanded') === 'true';
+          });
+          localStorage.setItem('mkcad-index-collapse', JSON.stringify(st));
+        } catch (e) { /* localStorage unavailable */ }
+      };
+      try {
+        const savedAcc = JSON.parse(localStorage.getItem('mkcad-index-collapse') || '{}');
+        document.querySelectorAll('.accordion-btn').forEach(btn => {
+          if (savedAcc[btn.dataset.target] === false) {
+            btn.setAttribute('aria-expanded', 'false');
+            document.getElementById(btn.dataset.target).classList.add('is-collapsed');
+          }
+        });
+      } catch (e) { /* ignore corrupt state */ }
       document.querySelectorAll('.accordion-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const target = document.getElementById(btn.dataset.target);
           const expanded = btn.getAttribute('aria-expanded') === 'true';
           btn.setAttribute('aria-expanded', String(!expanded));
           target.classList.toggle('is-collapsed', expanded);
+          saveAccordionState();
         });
       });
 
@@ -3469,6 +3928,7 @@
           btn.setAttribute('aria-expanded', 'true');
           document.getElementById(btn.dataset.target).classList.remove('is-collapsed');
         });
+        saveAccordionState();
       });
 
       document.getElementById('btn-collapse-all').addEventListener('click', () => {
@@ -3476,6 +3936,7 @@
           btn.setAttribute('aria-expanded', 'false');
           document.getElementById(btn.dataset.target).classList.add('is-collapsed');
         });
+        saveAccordionState();
       });
 
       // Mobile Pin CAD Viewport Toggle
@@ -3485,11 +3946,11 @@
         mobilePinned = !mobilePinned;
         if (mobilePinned) {
           cadCard.classList.add('sticky', 'top-[54px]', 'z-20', 'shadow-2xl');
-          btnPin.textContent = '📌 取消釘選';
+          btnPin.textContent = t('📌 取消釘選');
           btnPin.className = 'lg:hidden px-2.5 py-1 rounded-md bg-sky-500/20 border border-sky-400/50 text-[11px] font-semibold text-sky-200 transition';
         } else {
           cadCard.classList.remove('sticky', 'top-[54px]', 'z-20', 'shadow-2xl');
-          btnPin.textContent = '📌 釘選剖面圖';
+          btnPin.textContent = t('📌 釘選剖面圖');
           btnPin.className = 'lg:hidden px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 text-[11px] font-medium text-slate-200 transition';
         }
       });
