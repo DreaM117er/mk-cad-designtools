@@ -61,6 +61,14 @@
     .accordion-btn[aria-expanded="false"] .accordion-chevron {
       transform: rotate(-90deg);
     }
+    /* Panel title dot (unified with ec10e_dfa.html panel-title style) */
+    .panel-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
 
     /* Prevent mobile auto-zoom on number inputs (16px on mobile, compact 12px on desktop) */
     input[type="number"] {
@@ -150,16 +158,19 @@
       <!-- ==================================================================
            PANEL 1: Type-C Module (Independent Daughterboard / Main PCB Direct)
            ================================================================== -->
-      <section class="rounded-xl bg-slate-900 border border-cyan-500/35 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-cyan-950/35 border-b border-slate-800 flex items-center justify-between text-left"
+      <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-1">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-cyan-300">1. Type-C 模組設定</span>
-            <span id="badge-panel1-dim" class="text-[10px] font-mono text-cyan-400/90">8.94×3.39</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-cyan-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">1. Type-C 模組設定</span>
           </div>
-          <svg class="accordion-chevron w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-          </svg>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="badge-panel1-dim" class="text-[10px] font-mono text-slate-500">8.94×3.39</span>
+            <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
         </button>
 
         <div id="acc-body-1" class="accordion-body p-3 space-y-3">
@@ -377,10 +388,11 @@
            PANEL 2: Tilt, Case Walls & Auto-Calculated PCB Size Summary + Modal Trigger
            ================================================================== -->
       <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">2. 傾角、外殼與 PCB 縱深</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-sky-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">2. 傾角、外殼與 PCB 縱深</span>
           </div>
           <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -434,10 +446,11 @@
            PANEL 3: PCB, Plate, Tolerance Gap & Datasheet Hotswap Socket (4 Modes + LED Facing)
            ================================================================== -->
       <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-3">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">3. PCB、定位板與熱插拔座</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-emerald-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">3. PCB、定位板與熱插拔座</span>
           </div>
           <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
@@ -548,10 +561,11 @@
            PANEL 4: Switch Profile (6 Specs), Locked 14mm, Global & Per-Row 1u Pitch, Units & Caps
            ================================================================== -->
       <section class="rounded-xl bg-slate-900 border border-slate-800 overflow-hidden">
-        <button type="button" class="accordion-btn w-full px-3.5 py-2.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between text-left"
+        <button type="button" class="accordion-btn w-full px-3.5 py-3 border-b border-slate-800/80 flex items-center justify-between text-left"
           aria-expanded="true" data-target="acc-body-4">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">4. 軸體、1u 軸距與鍵帽</span>
+          <div class="flex items-center gap-[7px]">
+            <span class="panel-dot bg-amber-400"></span>
+            <span class="text-[13px] font-bold uppercase tracking-[0.04em] text-slate-300">4. 軸體、1u 軸距與鍵帽</span>
           </div>
           <svg class="accordion-chevron w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
