@@ -32,7 +32,7 @@ The tool has several core features as well as areas still being refined. Main ca
     - CAP cover and spherical enclosure: standard mode with CAPA/CAPB horizontal openings (opening distance `W_open`, left/right cover length and thickness, cover height `H_cap`); advanced mode with spherical opening direction `ψ_dir` / full angle `ψ_open`, opening chord length and a reference minimum spherical enclosure radius (including the sensor module outline).
     - Full interference checks: bottoming out, main PCB collision, sensor module collision, support-to-support collision and stability warnings.
     - Seven collapsible step panels: Select Optical Sensor, Select Lens, Custom Mechanism Parameters, Trackball & Sensor Settings, Main PCB Settings, Trackball Support Settings, Opening & Spherical Enclosure Configuration.
-    - In development: linked interference warnings between the supports and the CAP / spherical enclosure, and trilingual UI translation for this calculator.
+    - In development: Step 8 linked interference warnings and auto-correction between the supports and the CAP / spherical enclosure.
     - Reference: [skubmdi's trackball simulation diagram](https://x.com/skubmdi/status/2131396857880588332).
 4. USB `Type-C` Receptacle Support:
     - Standard surface-mount (`SMT`).
