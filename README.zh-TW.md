@@ -5,6 +5,7 @@
 |![](assets/001.png)|![](assets/002.png)|
 |--|--|
 |![](assets/003.png)|![](assets/004.png)|
+|<!-- 軌跡球計算器預覽圖，待截圖 -->|<!-- -->|
 
 ## 說明
 
@@ -22,15 +23,18 @@
     - `ec10e_dfa.html`
     - 以常規`ALPS EC10E`爲標準規格，`H`值`7-14mm`之間自由選擇。
     - 可計算主輪上半部突出表面開口的計算。
-3. 針對`Type-C`母座的處理：
+3. 軌跡球光學感測器、透鏡三視圖與機構模擬器：（開發中）
+    - `trackball_calculator.html`
+    - 依官方規格書建檔感測器與匹配透鏡，模擬光學中心、透鏡三視圖與 PCB 自定義尺寸。
+4. 針對`Type-C`母座的處理：
     - 貼板焊接。
     - 沉板焊接。
     - 分離子板設計。
     - 側向出線或後緣出線口設計。
-4. 除固定數值外，全部的數字細節都可以設定：
+5. 除固定數值外，全部的數字細節都可以設定：
     - 輸入值精確度：小數點第三位。
     - 模擬機構圖顯示值：小數點第二位（`CAD`軟體大部分只支持到第二位）。
-5. 資料來源：
+6. 資料來源：
     - 官方規格書（`Datasheets`），有新增計算功能就會附在資料夾內。
     - `KiCAD Footprint Editor`根據線段及中心點相減的值計算。（絕對值）
     - 不會更動的值：機械軸`XY`佔比統一規範`14mm`。
@@ -38,6 +42,7 @@
 點後方連結即可線上開始使用：
 - [客製化鍵盤側視圖機構模擬計算器](https://dream117er.github.io/mk-cad-designtools/?lang=zh)
 - [EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html?lang=zh)
+- [軌跡球光學感測器、透鏡三視圖與機構模擬器](https://dream117er.github.io/mk-cad-designtools/trackball_calculator.html?lang=zh)（開發中）
 
 
 ## 提醒

@@ -5,6 +5,7 @@ English | [繁體中文](README.zh-TW.md) | [日本語](README.jp.md)
 |![](assets/001.png)|![](assets/002.png)|
 |--|--|
 |![](assets/003.png)|![](assets/004.png)|
+|<!-- Trackball calculator preview, screenshot pending -->|<!-- -->|
 
 ## Overview
 
@@ -22,15 +23,18 @@ The tool has several core features as well as areas still being refined. Main ca
     - `ec10e_dfa.html`
     - Based on standard `ALPS EC10E` specifications, with selectable `H` heights from `7` to `14 mm`.
     - Calculates top-case cutout clearance for the upper protrusion of the scroll wheel.
-3. USB `Type-C` Receptacle Support:
+3. Trackball Optical Sensor, Lens Three-View & Mechanism Simulator: *(under development)*
+    - `trackball_calculator.html`
+    - Sensors and matched lenses modeled from official datasheets; simulates optical center, lens three-view drawings and custom PCB dimensions.
+4. USB `Type-C` Receptacle Support:
     - Standard surface-mount (`SMT`).
     - Mid-mount (sunken PCB cutout).
     - Independent daughterboard.
     - Side-facing or rear-facing (north-facing) port orientation.
-4. All dimensions are customizable except locked physical constants:
+5. All dimensions are customizable except locked physical constants:
     - Input precision: 3 decimal places (`0.001 mm`).
     - Diagram display precision: 2 decimal places (`0.01 mm`, matching most `CAD` software defaults).
-5. Data Sources:
+6. Data Sources:
     - Official `Datasheets` (added to the repository folder whenever new specs are supported).
     - Absolute offsets calculated manually in `KiCAD Footprint Editor` by subtracting pad/line coordinates from the center point.
     - Locked constant: Mechanical switch `XY` cutout width is standardized at `14 mm`.
@@ -38,6 +42,7 @@ The tool has several core features as well as areas still being refined. Main ca
 Launch directly in your browser:
 - [Custom Mechanical Keyboard Side-View ME Simulator](https://dream117er.github.io/mk-cad-designtools/?lang=en)
 - [EC10E Scroll Wheel Z-Stack & DFA Extraction Simulator](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html?lang=en)
+- [Trackball Optical Sensor, Lens Three-View & Mechanism Simulator](https://dream117er.github.io/mk-cad-designtools/trackball_calculator.html?lang=en) *(under development)*
 
 
 ## Notes
