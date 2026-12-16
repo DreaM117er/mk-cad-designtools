@@ -701,7 +701,6 @@
         </div>
         <div>
           <h1 data-i18n="appTitle">軌跡球光學感測器、透鏡三視圖與機構模擬器</h1>
-          <p data-i18n="appSub">步驟 1 感應器俯視圖與光學中心 → 步驟 2 匹配透鏡三視圖 → 步驟 3 確認型號後自定義 PCB 與規格書限制距離</p>
         </div>
       </div>
 
@@ -2409,11 +2408,12 @@
       ctx.stroke();
       ctx.restore();
 
-      const pFlgTag = toScreen(flgRightU + 2, orbitN);
+      const pFlgTagEnd = Math.abs(pFlgR.x - ballCx) >= Math.abs(pFlgL.x - ballCx) ? pFlgR : pFlgL;
+      const flgTagDir = pFlgTagEnd.x >= ballCx ? 1 : -1;
       drawTag(
         ctx,
-        pFlgTag.x + (nx >= 0 ? 34 : 34),
-        pFlgTag.y,
+        pFlgTagEnd.x + flgTagDir * 52,
+        pFlgTagEnd.y,
         `${t('法蘭基準面')} (ds=${ds.toFixed(2)})`,
         '#22d3ee',
         'rgba(11,17,26,0.95)',
