@@ -131,7 +131,7 @@
       margin: 0 auto;
       padding: 14px;
       display: grid;
-      grid-template-columns: 400px minmax(0, 1fr);
+      grid-template-columns: 410px minmax(0, 1fr);
       gap: 14px;
       align-items: start;
     }
@@ -582,6 +582,70 @@
       color: #fff;
     }
 
+    /* Step 6 支撐點座標清單表格 */
+    .support-coord-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .support-coord-row {
+      background: rgba(10, 16, 26, 0.84);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.12s ease, background 0.12s ease;
+    }
+
+    .support-coord-row:hover {
+      border-color: rgba(251, 146, 60, 0.55);
+      background: rgba(21, 32, 51, 0.72);
+    }
+
+    .support-coord-row.is-collision {
+      border-color: rgba(251, 113, 133, 0.65);
+      background: rgba(251, 113, 133, 0.08);
+    }
+
+    .support-coord-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      color: #fdba74;
+    }
+
+    .support-coord-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .coord-mini-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .coord-mini-field label {
+      font-size: 0.63rem;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+    }
+
+    .coord-mini-field .num-wrap {
+      width: 100%;
+      padding: 3px 5px;
+    }
+
+    .coord-mini-field .num-wrap input[type="number"] {
+      font-size: 0.72rem;
+    }
+
     /* 右側多視窗模擬舞台 */
     .main-stage {
       display: flex;
@@ -590,15 +654,22 @@
       min-width: 0;
     }
 
-    /* 視窗 1 & 視窗 2 並排網格 */
+    /* 視窗並排網格 */
     .top-viewports-grid {
       display: grid;
       grid-template-columns: 1fr 1.25fr;
       gap: 14px;
     }
 
+    .bottom-viewports-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+    }
+
     @media (max-width: 1320px) {
-      .top-viewports-grid {
+      .top-viewports-grid,
+      .bottom-viewports-grid {
         grid-template-columns: 1fr;
       }
     }
@@ -657,6 +728,10 @@
 
     .canvas-wrap.tall {
       height: 430px;
+    }
+
+    .canvas-wrap.med {
+      height: 350px;
     }
 
     @media (max-width: 768px) {
@@ -752,7 +827,7 @@
   <!-- 主工作區 -->
   <main class="workspace">
 
-    <!-- 左側步驟控制面板 -->
+    <!-- 左側六階段參數控制面板 -->
     <aside class="sidebar">
 
       <!-- 步驟 1：選擇光學感應器型號 -->
@@ -1137,7 +1212,7 @@
         </div>
       </section>
 
-      <!-- 步驟 6：軌跡球支撐配置（滾珠 / 微型軸承） -->
+      <!-- 步驟 6：軌跡球支撐配置（滾珠 / 微型軸承，球心原點 ±X / ±Y 座標系統） -->
       <section class="panel" id="panelStep6">
         <div class="panel-header">
           <div class="panel-title">
@@ -1154,14 +1229,14 @@
             <span id="lblSupportState" class="ctrl-val" style="color: var(--orange);">模擬關閉</span>
           </div>
           <div class="offset-grid-2">
-            <button type="button" class="seg-btn support-enable-btn" data-sup-en="on">開啟模擬<small>顯示支撐與干涉檢核</small></button>
-            <button type="button" class="seg-btn support-enable-btn active-orange" data-sup-en="off">關閉模擬<small>隱藏支撐件</small></button>
+            <button type="button" class="seg-btn support-enable-btn" data-sup-en="on">開啟模擬<small>同步渲染規格與俯視圖</small></button>
+            <button type="button" class="seg-btn support-enable-btn active-orange" data-sup-en="off">關閉模擬<small>視窗維持待機狀態</small></button>
           </div>
         </div>
 
         <!-- 未開啟時的提示 -->
         <div id="step6DisabledHint" class="ref-note">
-          開啟後以「球心赤道線」為 0° 基準（橫向往左為 0°，向下至球底為 90°）模擬滾珠或微型軸承位置，獨立於感應器角度運作。
+          開啟後以「軌跡球球心為絕對原點 (0, 0, 0)」建立 ±X（右+ / 左-）、±Y（上+ / 下-）、Z 垂直高度座標系統，並同步聯動側視主視圖、規格剖面視圖與俯視方位模擬圖。
         </div>
 
         <!-- 開啟後的自定義參數區 -->
@@ -1175,7 +1250,7 @@
             </div>
             <div class="offset-grid-2">
               <button type="button" class="seg-btn support-type-btn active-orange" data-sup-type="bead">滾珠 / 撐珠<small>直接定義直徑或半徑</small></button>
-              <button type="button" class="seg-btn support-type-btn" data-sup-type="bearing">微型軸承<small>M2~M5 內徑與自訂外徑</small></button>
+              <button type="button" class="seg-btn support-type-btn" data-sup-type="bearing">微型軸承<small>內外徑 ＋ 厚度 B</small></button>
             </div>
           </div>
 
@@ -1218,46 +1293,63 @@
             </div>
           </div>
 
-          <!-- 模式 B：微型軸承內徑 (M2-M5) 與外徑自定義 -->
+          <!-- 模式 B：微型軸承內徑 (M2-M5)、外徑 OD 與厚度 B -->
           <div id="supportBearingFields" class="ctrl-group hidden" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
             <div class="ctrl-head">
-              <label for="inputBearingID" class="ctrl-label">軸承內徑 ID（M2~M5 基準套用）</label>
+              <label for="inputBearingID" class="ctrl-label">軸承規格（M2~M5 基準套用）</label>
               <span id="lblBearingWallVal" class="ctrl-val" style="color: var(--orange);">單邊壁厚 1.50 mm</span>
             </div>
-            <div class="slider-row">
-              <span class="hint-text">孔徑 ID</span>
-              <div class="num-wrap" style="width: 112px;">
-                <input id="inputBearingID" type="number" min="1.00" max="25.00" step="0.001" value="3.00" />
-                <span>mm</span>
-              </div>
-            </div>
             <div class="seg-grid-4">
-              <button type="button" class="seg-btn bearing-m-btn" data-id="2.0" data-od="5.0">M2<small>MR52 · 2×5</small></button>
-              <button type="button" class="seg-btn bearing-m-btn active-orange" data-id="3.0" data-od="6.0">M3<small>MR63 · 3×6</small></button>
-              <button type="button" class="seg-btn bearing-m-btn" data-id="4.0" data-od="8.0">M4<small>MR84 · 4×8</small></button>
-              <button type="button" class="seg-btn bearing-m-btn" data-id="5.0" data-od="10.0">M5<small>MR105 · 5×10</small></button>
+              <button type="button" class="seg-btn bearing-m-btn" data-id="2.0" data-od="5.0" data-thk="2.5">M2<small>2×5×2.5</small></button>
+              <button type="button" class="seg-btn bearing-m-btn active-orange" data-id="3.0" data-od="6.0" data-thk="2.5">M3<small>3×6×2.5</small></button>
+              <button type="button" class="seg-btn bearing-m-btn" data-id="4.0" data-od="8.0" data-thk="3.0">M4<small>4×8×3.0</small></button>
+              <button type="button" class="seg-btn bearing-m-btn" data-id="5.0" data-od="10.0" data-thk="4.0">M5<small>5×10×4.0</small></button>
             </div>
 
-            <div class="ctrl-head" style="margin-top: 6px;">
-              <label for="inputBearingOD" class="ctrl-label">軸承外徑 OD（依基準值可自由調整）</label>
-              <span id="lblBearingDimBadge" class="ctrl-val">ID 3.0 / OD 6.0</span>
-            </div>
-            <div class="slider-row">
-              <input id="sliderBearingOD" class="orange-slider" type="range" min="2.00" max="25.00" step="0.10" value="6.00" />
-              <div class="num-wrap">
-                <input id="inputBearingOD" type="number" min="1.00" max="40.00" step="0.001" value="6.00" />
-                <span>mm</span>
+            <div class="support-coord-grid" style="margin-top: 4px;">
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <label for="inputBearingID" class="ctrl-label" style="color: var(--orange);">內徑 ID</label>
+                </div>
+                <div class="num-wrap">
+                  <input id="inputBearingID" type="number" min="1.00" max="25.00" step="0.001" value="3.00" />
+                  <span>mm</span>
+                </div>
+              </div>
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <label for="inputBearingOD" class="ctrl-label" style="color: var(--orange);">外徑 OD</label>
+                </div>
+                <div class="num-wrap">
+                  <input id="inputBearingOD" type="number" min="1.00" max="40.00" step="0.001" value="6.00" />
+                  <span>mm</span>
+                </div>
+              </div>
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <label for="inputBearingThk" class="ctrl-label" style="color: var(--orange);">厚度 B</label>
+                </div>
+                <div class="num-wrap">
+                  <input id="inputBearingThk" type="number" min="0.50" max="20.00" step="0.001" value="2.50" />
+                  <span>mm</span>
+                </div>
               </div>
             </div>
+
+            <div class="slider-row">
+              <span class="hint-text">OD</span>
+              <input id="sliderBearingOD" class="orange-slider" type="range" min="2.00" max="25.00" step="0.10" value="6.00" />
+              <span id="lblBearingDimBadge" class="ctrl-val">3.0×6.0×2.5</span>
+            </div>
             <div class="ref-note">
-              基準預設：M2→MR52 (2×5)、M3→MR63 (3×6)、M4→MR84 (4×8)、M5→MR105 (5×10)。單邊壁厚 (OD−ID)/2 若小於 1.00 mm 將觸發壁厚過薄警告。
+              基準預設：M2→MR52 (2×5×2.5)、M3→MR63 (3×6×2.5)、M4→MR84 (4×8×3.0)、M5→MR105 (5×10×4.0)。單邊壁厚 (OD−ID)/2 若小於 1.00 mm 將觸發壁厚過薄警告。
             </div>
           </div>
 
-          <!-- 支撐方位角 α (0°~90°，以球心赤道橫向往左為 0°，下至 90°) -->
+          <!-- 支撐緯度角 α (0°~90°，以球心赤道線往左為 0°，下至 90°) -->
           <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
             <div class="ctrl-head">
-              <label for="inputSupportAngle" class="ctrl-label">支撐方位角 α（赤道往左 0° → 球底 90°）</label>
+              <label for="inputSupportAngle" class="ctrl-label">支撐緯度角 α（赤道往左 0° → 球底 90°）</label>
               <span id="lblSupportAngleVal" class="ctrl-val" style="color: var(--orange);">25.00° (推薦區間)</span>
             </div>
             <div class="slider-row">
@@ -1272,9 +1364,6 @@
               <button type="button" class="seg-btn sup-ang-btn active-orange" data-sang="25">25°<small>預設推薦</small></button>
               <button type="button" class="seg-btn sup-ang-btn" data-sang="35">35°<small>穩固支撐</small></button>
               <button type="button" class="seg-btn sup-ang-btn" data-sang="45">45°<small>低重心</small></button>
-            </div>
-            <div class="ref-note">
-              基準定義：以球心為原點，水平赤道線往左為 0°、垂直向下至球底為 90°（預設 25°；建議穩定區間 15°~55°）。以球心到底面垂直線為基準，不隨感應器角度聯動。
             </div>
           </div>
 
@@ -1293,12 +1382,41 @@
             </div>
           </div>
 
-          <!-- CAD 建模參考座標輸出 -->
-          <div id="supportCadSummary" class="spec-summary-box">
-            中心離底面高 H_s = 21.17 mm ｜ 3點分佈 PCD = 33.12 mm
+          <!-- 支撐件數量 (2-5 顆，預設 3 顆) 與位置鎖定/解鎖 -->
+          <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+            <div class="ctrl-head">
+              <span class="ctrl-label">支撐件數量（預設 3 顆，可調 2~5 顆）</span>
+              <span id="lblSupportCountVal" class="ctrl-val" style="color: var(--orange);">3 顆（靜定三點）</span>
+            </div>
+            <div class="seg-grid-4">
+              <button type="button" class="seg-btn sup-cnt-btn" data-scnt="2">2 顆<small>需側壁限位</small></button>
+              <button type="button" class="seg-btn sup-cnt-btn active-orange" data-scnt="3">3 顆<small>預設最佳</small></button>
+              <button type="button" class="seg-btn sup-cnt-btn" data-scnt="4">4 顆<small>超靜定</small></button>
+              <button type="button" class="seg-btn sup-cnt-btn" data-scnt="5">5 顆<small>超靜定</small></button>
+            </div>
+
+            <div class="ctrl-head" style="margin-top: 6px;">
+              <span class="ctrl-label">俯視圓周位置鎖定</span>
+              <span id="lblSupportLockVal" class="ctrl-val" style="color: var(--orange);">已鎖定（等分陣列）</span>
+            </div>
+            <div class="offset-grid-2">
+              <button type="button" class="seg-btn sup-lock-btn active-orange" data-slock="locked">位置鎖定<small>等分陣列 · 避開 -X 感應器</small></button>
+              <button type="button" class="seg-btn sup-lock-btn" data-slock="unlocked">解鎖微調<small>獨立調整 φ / ±X / ±Y</small></button>
+            </div>
+            <div class="ref-note">
+              球心原點座標定義：球心為 (0, 0, 0)，右為 +X、左為 -X、上(12點鐘)為 +Y、下(6點鐘)為 -Y。φ 定義：-X（9點鐘方向）= 0°，往 +Y（12點鐘）遞增，+X（3點鐘）= 180°，-Y（6點鐘）= 270°（與 CAD 慣例 +X = 0° 不同，請勿混淆）。俯視圖不改變到圓心的投影半徑 R_PCD（嚴格維持同一水平高度）。
+            </div>
           </div>
 
-          <!-- Step 6 干涉警告框 -->
+          <!-- CAD 建模參考座標總覽 -->
+          <div id="supportCadSummary" class="spec-summary-box">
+            Z（相對球心）= -7.71 mm ｜ 離底面高 H_s = 21.29 mm ｜ 投影半徑 R_PCD = 16.54 mm
+          </div>
+
+          <!-- 各顆支撐件 ±X / ±Y / φ 座標清單（支援解鎖後雙向編輯） -->
+          <div id="supportCoordList" class="support-coord-list"></div>
+
+          <!-- Step 6 警告與干涉框 -->
           <div id="step6WarnBox" class="warn-pill is-ok">✓ 支撐配置無干涉</div>
 
         </div>
@@ -1353,12 +1471,12 @@
 
       </div>
 
-      <!-- 下排：側視組裝基準預覽視圖 -->
+      <!-- 中排：側視組裝基準預覽主視圖（聯動 Step 6 支撐件 3D 位置投影） -->
       <div class="viewport-card">
         <div class="viewport-header">
           <h3>
             <span class="dot" style="background: var(--emerald);"></span>
-            <span data-i18n="win3Title">側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）</span>
+            <span data-i18n="win3Title">側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 支撐件 3D 位置聯動）</span>
           </h3>
           <div class="side-toolbar">
             <label for="sliderSideZoom" style="font-size: 0.72rem; color: var(--text-muted);" data-i18n="sideZoomLabel">縮放</label>
@@ -1380,6 +1498,49 @@
           <div class="legend-item"><span class="swatch" style="background: rgba(163,230,53,0.25); border: 1px solid #a3e635;"></span><span data-i18n="legMainPcb">主 PCB</span></div>
           <div class="legend-item"><span class="swatch" style="background: rgba(251,146,60,0.28); border: 1.5px solid #fb923c;"></span><span id="legSupportText">支撐件（Step 6 關閉）</span></div>
         </div>
+      </div>
+
+      <!-- 下排：模擬窗口 4（滾珠／軸承規格剖面視圖）與模擬窗口 5（支撐數量與球心原點 ±X/±Y 俯視模擬圖） -->
+      <div class="bottom-viewports-grid">
+
+        <!-- 模擬窗口 4：滾珠及軸承規格剖面視圖 -->
+        <div class="viewport-card">
+          <div class="viewport-header">
+            <h3>
+              <span class="dot" style="background: var(--orange);"></span>
+              <span>模擬窗口 4：滾珠 / 軸承規格視圖 (正面與側面剖面)</span>
+            </h3>
+            <span id="win4Sub">Step 6 模擬關閉（待機）</span>
+          </div>
+          <div class="canvas-wrap med" id="supportSpecWrap">
+            <canvas id="supportSpecCanvas" class="cad-canvas"></canvas>
+          </div>
+          <div class="legend-bar">
+            <div class="legend-item"><span class="swatch" style="background: rgba(251,146,60,0.25); border: 1.5px solid #fb923c;"></span><span>滾珠 / 軸承外廓 (D / OD)</span></div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(34,211,238,0.22); border: 1.5px solid #22d3ee;"></span><span>軸承內孔與滾道節圓 (ID)</span></div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.25); border: 1.5px solid #34d399;"></span><span>側面厚度剖面 (B)</span></div>
+          </div>
+        </div>
+
+        <!-- 模擬窗口 5：軸承/滾珠數量與球心原點 ±X/±Y 俯視位置模擬圖 -->
+        <div class="viewport-card">
+          <div class="viewport-header">
+            <h3>
+              <span class="dot" style="background: var(--orange);"></span>
+              <span>模擬窗口 5：支撐數量與圓周方位俯視圖 (球心原點 ±X/±Y)</span>
+            </h3>
+            <span id="win5Sub">Step 6 模擬關閉（待機）</span>
+          </div>
+          <div class="canvas-wrap med" id="supportTopWrap">
+            <canvas id="supportTopCanvas" class="cad-canvas"></canvas>
+          </div>
+          <div class="legend-bar">
+            <div class="legend-item"><span class="swatch" style="background: rgba(56,189,248,0.14); border: 1.5px solid #38bdf8;"></span><span>軌跡球外廓 (球心原點 0,0)</span></div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(251,146,60,0.28); border: 1.5px solid #fb923c;"></span><span>支撐件 #1~#N (PCD 節圓)</span></div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(16,185,129,0.16); border: 1px dashed #10b981;"></span><span>感應器 PCB / 透鏡俯視投影</span></div>
+          </div>
+        </div>
+
       </div>
 
     </section>
@@ -1423,7 +1584,7 @@
         '透鏡法蘭與導光稜鏡': '透鏡法蘭與導光稜鏡',
         '法蘭基準面 (Z 量測起點)': '法蘭基準面 (Z 量測起點)',
         '光學中心軸線': '光學中心軸線',
-        '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）': '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）',
+        '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 支撐件 3D 位置聯動）': '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 支撐件 3D 位置聯動）',
         '縮放': '縮放',
         '重設視角': '重設視角',
         '軌跡球大小與感應器位置配置': '軌跡球大小與感應器位置配置',
@@ -1968,6 +2129,21 @@
       }
     };
 
+    // 預設鎖定等分陣列的角度產生器（避開 -X 0° 正左側感應器方位）
+    function getDefaultSupportAngles(count) {
+      const n = Math.min(5, Math.max(2, Math.round(count)));
+      if (n === 2) return [90, 270];
+      if (n === 3) return [60, 180, 300];
+      if (n === 4) return [45, 135, 225, 315];
+      return [36, 108, 180, 252, 324];
+    }
+
+    function normalizeAngle360(deg) {
+      let a = deg % 360;
+      if (a < 0) a += 360;
+      return Math.round(a * 1000) / 1000;
+    }
+
     // =========================================================================
     // 全域狀態管理
     // =========================================================================
@@ -2003,14 +2179,19 @@
       linkDist: 0.0,            // 聯動距離 Δ_link：dw − (感應器 PCB 中心高度 − 底面高度) (mm)
       perfectFitPcb: false,     // 完美貼合模式：dw = 感應器 PCB 下緣離底面高度，T_main = T_sensor（0° 或 180° 可開啟）
 
-      // Step 6：軌跡球支撐配置（滾珠 / 微型軸承，以球心赤道線為 0° 基準往左向下至 90°）
-      supportEnabled: false,    // 開關切換是否開啟滾珠/軸承模擬
-      supportType: 'bead',      // 'bead' (滾珠) | 'bearing' (微型軸承)
-      beadDia: 2.50,            // 滾珠直徑 (mm)，半徑 r = beadDia / 2
-      bearingID: 3.00,          // 軸承內徑 ID (mm)
-      bearingOD: 6.00,          // 軸承外徑 OD (mm)
-      supportAngleDeg: 25.0,    // 支撐方位角 α (0°~90°)：球心赤道橫向往左為 0°，向下至球底為 90°
-      supportGap: 0.00          // 球面徑向公差 / 干涉量 δ_gap (mm)，0 = 剛好相切球面
+      // Step 6：軌跡球支撐配置（球心為絕對原點 (0,0,0)：右+X / 左-X / 上+Y / 下-Y / 垂直Z）
+      supportEnabled: false,            // 開關切換是否開啟滾珠/軸承模擬
+      supportType: 'bead',              // 'bead' (滾珠) | 'bearing' (微型軸承)
+      beadDia: 2.50,                    // 滾珠直徑 (mm)，半徑 r = beadDia / 2
+      bearingID: 3.00,                  // 軸承內徑 ID (mm)
+      bearingOD: 6.00,                  // 軸承外徑 OD (mm)
+      bearingThk: 2.50,                 // 軸承厚度（寬度）B (mm)
+      supportAngleDeg: 25.0,            // 支撐緯度角 α (0°~90°)：球心赤道橫向往左為 0°，向下至球底為 90°
+      supportGap: 0.00,                 // 球面徑向公差 / 干涉量 δ_gap (mm)，0 = 剛好相切球面
+      supportCount: 3,                  // 支撐件數量（預設 3 顆，可調 2~5 顆）
+      supportLocked: true,              // 俯視圓周位置鎖定（true = 等分陣列，false = 解鎖單顆調整）
+      supportPhis: [60, 180, 300],      // 各顆支撐件的俯視圓周方位角 φ_i（以 -X 正左側為 0°，順時針經 +Y 90°、+X 180°、-Y 270°）
+      selectedSupportIdx: -1            // 滑鼠懸停／選取高亮的支撐件索引
     };
 
     const el = {
@@ -2100,16 +2281,20 @@
       supportBearingFields: document.getElementById('supportBearingFields'),
       lblBearingWallVal: document.getElementById('lblBearingWallVal'),
       inputBearingID: document.getElementById('inputBearingID'),
+      inputBearingOD: document.getElementById('inputBearingOD'),
+      inputBearingThk: document.getElementById('inputBearingThk'),
       lblBearingDimBadge: document.getElementById('lblBearingDimBadge'),
       sliderBearingOD: document.getElementById('sliderBearingOD'),
-      inputBearingOD: document.getElementById('inputBearingOD'),
       lblSupportAngleVal: document.getElementById('lblSupportAngleVal'),
       sliderSupportAngle: document.getElementById('sliderSupportAngle'),
       inputSupportAngle: document.getElementById('inputSupportAngle'),
       btnResetSupportGap: document.getElementById('btnResetSupportGap'),
       sliderSupportGap: document.getElementById('sliderSupportGap'),
       inputSupportGap: document.getElementById('inputSupportGap'),
+      lblSupportCountVal: document.getElementById('lblSupportCountVal'),
+      lblSupportLockVal: document.getElementById('lblSupportLockVal'),
       supportCadSummary: document.getElementById('supportCadSummary'),
+      supportCoordList: document.getElementById('supportCoordList'),
       step6WarnBox: document.getElementById('step6WarnBox'),
 
       // 側視圖縮放工具列
@@ -2121,13 +2306,19 @@
 
       win1Sub: document.getElementById('win1Sub'),
       win2Sub: document.getElementById('win2Sub'),
+      win4Sub: document.getElementById('win4Sub'),
+      win5Sub: document.getElementById('win5Sub'),
 
       sensorTopWrap: document.getElementById('sensorTopWrap'),
       sensorTopCanvas: document.getElementById('sensorTopCanvas'),
       lens3ViewWrap: document.getElementById('lens3ViewWrap'),
       lens3ViewCanvas: document.getElementById('lens3ViewCanvas'),
       assemblySideWrap: document.getElementById('assemblySideWrap'),
-      assemblySideCanvas: document.getElementById('assemblySideCanvas')
+      assemblySideCanvas: document.getElementById('assemblySideCanvas'),
+      supportSpecWrap: document.getElementById('supportSpecWrap'),
+      supportSpecCanvas: document.getElementById('supportSpecCanvas'),
+      supportTopWrap: document.getElementById('supportTopWrap'),
+      supportTopCanvas: document.getElementById('supportTopCanvas')
     };
 
     // =========================================================================
@@ -2672,7 +2863,7 @@
 
     // =========================================================================
     // Step 5 幾何計算：單一底面基準＋三種明確模式（0° 與 180° 100% 統一）
-    // 世界座標：球心為原點 (0, 0)，Y 向上為正。底面 Y = -(R + d)。
+    // 世界座標：球心為原點 (0, 0, 0)，右 +X、左 -X、上(12點鐘) +Y、下(6點鐘) -Y、垂直向上 +Z
     // =========================================================================
     function computeStep5Geometry() {
       const sensor = SENSORS_DB[state.sensorId];
@@ -2727,20 +2918,39 @@
       const mainPcbBottomY = baseY + dw;
       const mainPcbTopY = baseY + du;
 
+      // 3D 空間邊界盒（含 Y 向寬度範圍，供 Step 6 逐顆 3D 干涉判定與俯視圖投影）
       const corners = [];
-      const sensorRectsLocal = [];
+      const sensorBoxes3D = [];
+      const pcbYMin = -state.pcbMinusY;
+      const pcbYMax =  state.pcbPlusY;
+      const lensYMin = -lens.width / 2;
+      const lensYMax =  lens.width / 2;
+      const icYMin = -sensor.optOffsetY - sensor.leadSpanW / 2;
+      const icYMax = -sensor.optOffsetY + sensor.leadSpanW / 2;
+
       if (lens.style !== 'no_lens') {
         corners.push([lU1, orbitN], [lU2, orbitN], [lU1, orbitN + lens.height], [lU2, orbitN + lens.height]);
-        sensorRectsLocal.push({ u1: lU1, u2: lU2, n1: orbitN, n2: orbitN + lens.height });
+        sensorBoxes3D.push({ name: '透鏡', u1: lU1, u2: lU2, n1: orbitN, n2: orbitN + lens.height, y1: lensYMin, y2: lensYMax });
         if (lens.prismProt > 0.05) {
           corners.push([0, orbitN - lens.prismProt]);
-          sensorRectsLocal.push({ u1: -1.4, u2: 1.4, n1: orbitN - lens.prismProt, n2: orbitN });
+          sensorBoxes3D.push({ name: '透鏡稜鏡', u1: -1.4, u2: 1.4, n1: orbitN - lens.prismProt, n2: orbitN, y1: -1.4, y2: 1.4 });
         }
       }
       corners.push([pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]);
-      sensorRectsLocal.push({ u1: pcbU1, u2: pcbU2, n1: pcbN1, n2: pcbN2 });
+      sensorBoxes3D.push({ name: '感應器PCB', u1: pcbU1, u2: pcbU2, n1: pcbN1, n2: pcbN2, y1: pcbYMin, y2: pcbYMax });
       corners.push([icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]);
-      sensorRectsLocal.push({ u1: icU1, u2: icU2, n1: pcbN2, n2: icN2 });
+      sensorBoxes3D.push({ name: '感應器IC', u1: icU1, u2: icU2, n1: pcbN2, n2: icN2, y1: icYMin, y2: icYMax });
+
+      // 俯視平面 (X, Y) 投影範圍
+      const pcbWorldXs = [pcbU1 * ux + pcbN1 * nx, pcbU2 * ux + pcbN1 * nx, pcbU1 * ux + pcbN2 * nx, pcbU2 * ux + pcbN2 * nx];
+      const pcbProjXMin = Math.min(...pcbWorldXs);
+      const pcbProjXMax = Math.max(...pcbWorldXs);
+
+      const lensWorldXs = lens.style !== 'no_lens'
+        ? [lU1 * ux + orbitN * nx, lU2 * ux + orbitN * nx, lU1 * ux + (orbitN + lens.height) * nx, lU2 * ux + (orbitN + lens.height) * nx]
+        : [0];
+      const lensProjXMin = Math.min(...lensWorldXs);
+      const lensProjXMax = Math.max(...lensWorldXs);
 
       const moduleYs = corners.map(c => worldY(c[0], c[1]));
       const moduleMinY = Math.min(...moduleYs);
@@ -2753,7 +2963,9 @@
       const mainPcbHitsBall = Math.abs(closestY) < R - 1e-6;
 
       return {
-        R, baseY, nx, ny, ux, uy, sensorRectsLocal,
+        R, baseY, nx, ny, ux, uy, sensorBoxes3D,
+        pcbProjXMin, pcbProjXMax, pcbYMin, pcbYMax,
+        lensProjXMin, lensProjXMax, lensYMin, lensYMax,
         sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY,
         fitDw, fitDu, fitActive, linkActive, isZeroAngle, isBottomAngle,
         mainPcbT, mainPcbH: dw, dw, du, linkAngleAllowed,
@@ -2770,8 +2982,8 @@
     }
 
     // =========================================================================
-    // Step 6 幾何計算：滾珠 / 微型軸承支撐配置（以球心赤道線往左為 0°，下至 90°）
-    // 獨立於感應器角度，以球心到底面垂直線為基準
+    // Step 6 幾何計算：球心為絕對原點 (0, 0, 0) 之 ±X / ±Y / Z 座標與 3D 干涉判定
+    // X: 右+ / 左-；Y: 上(12點鐘)+ / 下(6點鐘)-；Z: 垂直向上+（底面 Z = -(R+d)）
     // =========================================================================
     function computeStep6Geometry(g5) {
       const R = g5.R;
@@ -2779,18 +2991,81 @@
       const dia = isBearing ? state.bearingOD : state.beadDia;
       const rs = Math.max(0.1, dia / 2);
       const ri = isBearing ? Math.max(0.05, state.bearingID / 2) : 0;
+      const thk = isBearing ? Math.max(0.2, state.bearingThk) : dia;
       const wallT = isBearing ? (state.bearingOD - state.bearingID) / 2 : 0;
 
       const alphaRad = (state.supportAngleDeg * Math.PI) / 180;
       const Lc = R + rs + state.supportGap;
-      const xs = -Lc * Math.cos(alphaRad);
-      const ys = -Lc * Math.sin(alphaRad);
+      const rPcd = Lc * Math.cos(alphaRad);        // 俯視到球心垂直軸的投影半徑（俯視不改變）
+      const pcd = 2 * rPcd;
+      const zCenter = -Lc * Math.sin(alphaRad);    // 相對球心的垂直 Z 座標
+      const heightFromBase = zCenter - g5.baseY;   // 離底面高度 H_s
+      const bottomClearance = (zCenter - rs) - g5.baseY;
 
-      const heightFromBase = ys - g5.baseY;
-      const bottomClearance = (ys - rs) - g5.baseY;
-      const pcd = 2 * Math.abs(xs);
+      const count = Math.min(5, Math.max(2, Math.round(state.supportCount)));
+      const phis = state.supportLocked
+        ? getDefaultSupportAngles(count)
+        : Array.from({ length: count }, (_, idx) => normalizeAngle360(state.supportPhis[idx] ?? getDefaultSupportAngles(count)[idx]));
 
-      // 檢核項目
+      // 建立每顆支撐件的 (X_i, Y_i, Z) 座標與 3D 感應器碰撞判定
+      const items = phis.map((phiDeg, idx) => {
+        const phiRad = (phiDeg * Math.PI) / 180;
+        // φ = 0° 在 -X 正左側；順時針 90° 在 +Y (12點鐘)；180° 在 +X (3點鐘)；270° 在 -Y (6點鐘)
+        const x = -rPcd * Math.cos(phiRad);
+        const y =  rPcd * Math.sin(phiRad);
+        const z = zCenter;
+
+        // 3D 空間感應器模組干涉檢核（同時比對側視 (u, n) 與俯視 Y 軸寬度）
+        const su = x * g5.ux + z * g5.uy;
+        const sn = x * g5.nx + z * g5.ny;
+        let hitsSensor = false;
+        const halfYExtent = isBearing ? Math.max(rs, thk / 2) : rs;
+        for (const box of g5.sensorBoxes3D) {
+          const cu = Math.max(box.u1, Math.min(box.u2, su));
+          const cn = Math.max(box.n1, Math.min(box.n2, sn));
+          const distUN = Math.hypot(su - cu, sn - cn);
+          const cy = Math.max(box.y1, Math.min(box.y2, y));
+          const distY = Math.abs(y - cy);
+          if (distUN < rs - 1e-4 && distY < halfYExtent - 1e-4) {
+            hitsSensor = true;
+            break;
+          }
+        }
+
+        return {
+          index: idx + 1,
+          phiDeg,
+          phiRad,
+          x,
+          y,
+          z,
+          hitsSensor,
+          neighborCollision: false
+        };
+      });
+
+      // 相鄰支撐件 3D 實體碰撞檢核（解鎖調整過近時跳出警告）
+      const minCenterDist = isBearing ? Math.max(dia, (dia + thk) / 2) : dia;
+      const neighborPairs = [];
+      for (let i = 0; i < items.length; i++) {
+        for (let j = i + 1; j < items.length; j++) {
+          const d = Math.hypot(items[i].x - items[j].x, items[i].y - items[j].y);
+          if (d < minCenterDist - 1e-3) {
+            items[i].neighborCollision = true;
+            items[j].neighborCollision = true;
+            neighborPairs.push(`#${items[i].index} 與 #${items[j].index}`);
+          }
+        }
+      }
+
+      // 數量非 3 顆警告
+      let countWarn = null;
+      if (count === 2) {
+        countWarn = '⚠ 支撐數量為 2 顆：兩點支撐無法獨立限定球心，需搭配球杯側壁限位防傾倒';
+      } else if (count >= 4) {
+        countWarn = `⚠ 支撐數量為 ${count} 顆：超過三點屬超靜定（過約束）結構，對平面度公差敏感，易有單顆懸空或阻力不均`;
+      }
+
       const ballInterference = state.supportGap < -1e-5;
       const ballInterferenceBy = Math.abs(state.supportGap);
       const ballGapTooLoose = state.supportGap > 0.5 + 1e-5;
@@ -2804,38 +3079,41 @@
       const hitsBase = bottomClearance < -1e-5;
       const hitsBaseBy = -bottomClearance;
 
-      const hitsMainPcb = (ys + rs > g5.mainPcbBottomY + 1e-5) && (ys - rs < g5.mainPcbTopY - 1e-5);
+      const hitsMainPcb = (zCenter + rs > g5.mainPcbBottomY + 1e-5) && (zCenter - rs < g5.mainPcbTopY - 1e-5);
 
-      // 精確檢測支撐件圓形與旋轉後的感應器模組矩形（透鏡 / PCB / IC）是否碰撞
-      const su = xs * g5.ux + ys * g5.uy;
-      const sn = xs * g5.nx + ys * g5.ny;
-      let hitsSensorModule = false;
-      for (const rect of g5.sensorRectsLocal) {
-        const cu = Math.max(rect.u1, Math.min(rect.u2, su));
-        const cn = Math.max(rect.n1, Math.min(rect.n2, sn));
-        if (Math.hypot(su - cu, sn - cn) < rs - 1e-5) {
-          hitsSensorModule = true;
-          break;
+      // 支撐多邊形穩定檢查：相鄰 φ 最大間隔 ≥ 180° 時球心投影落在支撐多邊形外，可能傾倒
+      // （等分鎖定間隔 180°/120°/90°/72°；2 顆已有傾倒警告，故僅 count ≥ 3 時判定）
+      let maxPhiGap = 0;
+      if (count >= 3) {
+        const sortedPhis = [...phis].sort((a, b) => a - b);
+        for (let i = 0; i < sortedPhis.length; i++) {
+          const cur = sortedPhis[i];
+          const nxt = sortedPhis[(i + 1) % sortedPhis.length] + (i === sortedPhis.length - 1 ? 360 : 0);
+          maxPhiGap = Math.max(maxPhiGap, nxt - cur);
         }
       }
+      const unstablePolygon = count >= 3 && maxPhiGap >= 180 - 1e-6;
+      const sensorHitItems = items.filter(it => it.hitsSensor).map(it => `#${it.index}`);
 
-      const hasCollision = ballInterference || bearingInvalidRing || hitsBase || hitsMainPcb || hitsSensorModule;
+      const hasCollision = ballInterference || bearingInvalidRing || hitsBase || hitsMainPcb || sensorHitItems.length > 0 || neighborPairs.length > 0;
 
       return {
-        isBearing, dia, rs, ri, wallT,
-        alphaRad, Lc, xs, ys,
-        heightFromBase, bottomClearance, pcd,
+        isBearing, dia, rs, ri, thk, wallT,
+        alphaRad, Lc, rPcd, pcd, zCenter,
+        heightFromBase, bottomClearance,
+        count, phis, items,
+        countWarn, neighborPairs, sensorHitItems,
         ballInterference, ballInterferenceBy, ballGapTooLoose,
         bearingInvalidRing, bearingThinWall,
         angleTooHigh, angleTooLow,
         hitsBase, hitsBaseBy,
-        hitsMainPcb, hitsSensorModule,
+        hitsMainPcb, maxPhiGap, unstablePolygon,
         hasCollision
       };
     }
 
     // =========================================================================
-    // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面、Pin 1、Step 5 底面與主 PCB、Step 6 滾珠/軸承）
+    // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面、Pin 1、Step 5 底面與主 PCB、Step 6 支撐件 3D 聯動）
     // =========================================================================
     function renderAssemblySidePreview() {
       const { ctx, w, h } = setupCanvas(el.assemblySideCanvas, el.assemblySideWrap);
@@ -2862,7 +3140,7 @@
       const g5 = computeStep5Geometry();
       const g6 = computeStep6Geometry(g5);
 
-      const supExtent = state.supportEnabled ? Math.max(Math.abs(g6.xs) + g6.rs + 10, Math.abs(g6.ys) + g6.rs + 10) : 0;
+      const supExtent = state.supportEnabled ? Math.max(g6.rPcd + g6.rs + 10, Math.abs(g6.zCenter) + g6.rs + 10) : 0;
       const baseExtent = Math.max(Math.abs(g5.baseY), Math.abs(g5.mainPcbTopY), Math.abs(g5.moduleMaxY), supExtent) + 8;
       const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, Math.max(state.sensorPcbL, lens.length) + 16, baseExtent * 1.5);
 
@@ -3159,107 +3437,107 @@
           g5.mainPcbHitsBall ? '#fb7185' : '#a3e635');
       }
 
-      // 9) Step 6：滾珠 / 微型軸承支撐模擬繪製（以球心赤道線往左為 0°，向下至 90°）
+      // 9) Step 6：主視圖根據每顆支撐件的實際 3D 位置 (X_i, Y_i, Z) 聯動投影（不顯示文字 Tag）
       if (state.supportEnabled) {
-        const spSx = ballCx + g6.xs * scale;
-        const spSy = ballCy - g6.ys * scale;
+        // 先依 Y 深度排序（+Y 後半球先畫，-Y 前半球後畫覆蓋）
+        const sortedItems = [...g6.items].sort((a, b) => b.y - a.y);
         const rsPx = Math.max(3.0, g6.rs * scale);
-        const supStroke = g6.hasCollision ? '#fb7185' : '#fb923c';
-        const supFill   = g6.hasCollision ? 'rgba(251, 113, 133, 0.28)' : 'rgba(251, 146, 60, 0.26)';
-        const supText   = g6.hasCollision ? '#fda4af' : '#fdba74';
 
-        // 球心至支撐中心的徑向參考線 + 赤道起算角度圓弧
+        // 水平支撐高度參考虛線 (Z = zCenter)
+        const supLinePy = ballCy - g6.zCenter * scale;
+        const pcdHalfPx = g6.rPcd * scale;
         ctx.save();
-        ctx.strokeStyle = 'rgba(251, 146, 60, 0.55)';
-        ctx.lineWidth = 1.1;
-        ctx.setLineDash([3, 3]);
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.32)';
+        ctx.lineWidth = 1.0;
+        ctx.setLineDash([4, 4]);
         ctx.beginPath();
-        ctx.moveTo(ballCx, ballCy);
-        ctx.lineTo(spSx, spSy);
+        ctx.moveTo(ballCx - pcdHalfPx - rsPx, supLinePy);
+        ctx.lineTo(ballCx + pcdHalfPx + rsPx, supLinePy);
         ctx.stroke();
-        ctx.setLineDash([]);
-
-        if (state.supportAngleDeg > 2) {
-          const sArcR = Math.min(30, rPx * 0.52);
-          ctx.beginPath();
-          // Canvas 角度：正左側 (赤道) 為 Math.PI，向下旋轉 alphaRad 為 Math.PI - alphaRad
-          ctx.arc(ballCx, ballCy, sArcR, Math.PI, Math.PI - g6.alphaRad, true);
-          ctx.strokeStyle = '#fb923c';
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-        }
         ctx.restore();
 
-        if (g6.isBearing) {
-          // 軸承：外環 + 內孔（挖空呈現雙環結構）+ 節圓虛線
-          const riPx = Math.min(rsPx - 1.2, Math.max(1.5, g6.ri * scale));
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(spSx, spSy, rsPx, 0, Math.PI * 2);
-          ctx.fillStyle = supFill;
-          ctx.fill();
-          ctx.strokeStyle = supStroke;
-          ctx.lineWidth = 1.7;
-          ctx.stroke();
+        sortedItems.forEach(it => {
+          const spSx = ballCx + it.x * scale;
+          const spSy = ballCy - it.z * scale;
+          const isBackHalf = it.y > 0.05; // +Y 為後半球（12點鐘方向），以虛線區分前後層次
+          const isSelected = state.selectedSupportIdx === (it.index - 1);
+          const itemDanger = g6.ballInterference || g6.bearingInvalidRing || g6.hitsBase || g6.hitsMainPcb || it.hitsSensor || it.neighborCollision;
 
-          if (riPx > 1.2 && !g6.bearingInvalidRing) {
+          const strokeCol = itemDanger ? '#fb7185' : (isSelected ? '#fde047' : '#fb923c');
+          const fillCol   = itemDanger
+            ? 'rgba(251, 113, 133, 0.28)'
+            : (isBackHalf ? 'rgba(251, 146, 60, 0.14)' : 'rgba(251, 146, 60, 0.30)');
+
+          // 球心至該支撐件的空間投影連線
+          ctx.save();
+          ctx.strokeStyle = itemDanger ? 'rgba(251, 113, 133, 0.45)' : 'rgba(251, 146, 60, 0.42)';
+          ctx.lineWidth = isSelected ? 1.5 : 1.0;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(ballCx, ballCy);
+          ctx.lineTo(spSx, spSy);
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.save();
+          if (isBackHalf) ctx.setLineDash([3, 2]);
+          ctx.strokeStyle = strokeCol;
+          ctx.fillStyle = fillCol;
+          ctx.lineWidth = isSelected ? 2.2 : 1.6;
+
+          if (g6.isBearing) {
+            // 軸承依俯視圓周角 φ_i 呈現真實 3D 透視投影：
+            // 圓盤法線沿徑向，故在 X-Z 側視平面投影為寬度 rxPx、高度 rsPx 的橢圓＋內孔
+            const cosPhi = Math.abs(Math.cos(it.phiRad));
+            const sinPhi = Math.abs(Math.sin(it.phiRad));
+            const thkPx = Math.max(2.5, g6.thk * scale);
+            const projHalfW = Math.max(thkPx * 0.5, rsPx * cosPhi + (thkPx * 0.5) * sinPhi);
+
+            if (cosPhi < 0.22) {
+              // 接近正前後方（12 點／6 點鐘）：呈現側面矩形厚度 B × OD
+              roundRect(ctx, spSx - thkPx / 2, spSy - rsPx, thkPx, rsPx * 2, 2);
+              ctx.fill();
+              ctx.stroke();
+            } else {
+              // 側向／斜向：呈現外橢圓＋內孔橢圓
+              ctx.beginPath();
+              ctx.ellipse(spSx, spSy, projHalfW, rsPx, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+
+              const riPx = Math.min(rsPx - 1.2, Math.max(1.4, g6.ri * scale));
+              if (riPx > 1.2 && !g6.bearingInvalidRing) {
+                ctx.beginPath();
+                ctx.ellipse(spSx, spSy, Math.max(1.2, riPx * cosPhi), riPx, 0, 0, Math.PI * 2);
+                ctx.fillStyle = '#0b111a';
+                ctx.fill();
+                ctx.stroke();
+              }
+            }
+          } else {
+            // 滾珠：實心圓截面＋高光
             ctx.beginPath();
-            ctx.arc(spSx, spSy, riPx, 0, Math.PI * 2);
-            ctx.fillStyle = '#0b111a';
+            ctx.arc(spSx, spSy, rsPx, 0, Math.PI * 2);
             ctx.fill();
-            ctx.strokeStyle = supStroke;
-            ctx.lineWidth = 1.3;
             ctx.stroke();
 
-            // 滾道中心節圓虛線
-            const pitchR = (rsPx + riPx) / 2;
-            if (pitchR - riPx > 1.5) {
-              ctx.beginPath();
-              ctx.arc(spSx, spSy, pitchR, 0, Math.PI * 2);
-              ctx.strokeStyle = 'rgba(253, 186, 116, 0.5)';
-              ctx.lineWidth = 0.8;
-              ctx.setLineDash([2, 2]);
-              ctx.stroke();
-            }
+            ctx.setLineDash([]);
+            ctx.beginPath();
+            ctx.arc(spSx - rsPx * 0.26, spSy - rsPx * 0.26, Math.max(1.1, rsPx * 0.2), 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(255, 237, 213, 0.78)';
+            ctx.fill();
           }
           ctx.restore();
 
-          drawTag(
-            ctx,
-            spSx - rsPx - 46,
-            spSy,
-            `軸承 ${state.bearingID.toFixed(1)}×${state.bearingOD.toFixed(1)} (α=${state.supportAngleDeg.toFixed(1)}°)`,
-            supText,
-            'rgba(11,17,26,0.94)',
-            supStroke
-          );
-        } else {
-          // 滾珠 / 撐珠：實心球體截面＋高光點
+          // 精簡編號徽章 (#1 ~ #N)，不顯示冗長文字 Tag
           ctx.save();
-          ctx.beginPath();
-          ctx.arc(spSx, spSy, rsPx, 0, Math.PI * 2);
-          ctx.fillStyle = supFill;
-          ctx.fill();
-          ctx.strokeStyle = supStroke;
-          ctx.lineWidth = 1.7;
-          ctx.stroke();
-
-          ctx.beginPath();
-          ctx.arc(spSx - rsPx * 0.28, spSy - rsPx * 0.28, Math.max(1.2, rsPx * 0.22), 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 237, 213, 0.75)';
-          ctx.fill();
+          ctx.font = '700 9.5px "JetBrains Mono", monospace';
+          ctx.fillStyle = strokeCol;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`#${it.index}`, spSx, spSy - rsPx - 8);
           ctx.restore();
-
-          drawTag(
-            ctx,
-            spSx - rsPx - 42,
-            spSy,
-            `撐珠 Ø${state.beadDia.toFixed(2)} (α=${state.supportAngleDeg.toFixed(1)}°)`,
-            supText,
-            'rgba(11,17,26,0.94)',
-            supStroke
-          );
-        }
+        });
       }
 
       const midAngRad = thetaRad / 2;
@@ -3273,6 +3551,344 @@
         'rgba(11,17,26,0.9)',
         '#a78bfa'
       );
+    }
+
+    // =========================================================================
+    // 模擬窗口 4：滾珠 / 微型軸承規格剖面視圖（正面剖面 + 側面厚度剖面 B）
+    // =========================================================================
+    function renderSupportSpecView() {
+      const { ctx, w, h } = setupCanvas(el.supportSpecCanvas, el.supportSpecWrap);
+      drawGridBackground(ctx, w, h, 20);
+
+      if (!state.supportEnabled) {
+        const cx = w / 2;
+        const cy = h / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.45)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.4;
+        roundRect(ctx, cx - 140, cy - 48, 280, 96, 12);
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, cx, cy - 10, 'Step 6 滾珠 / 軸承模擬尚未開啟', '#fb923c', 'rgba(11,17,26,0.95)', '#fb923c');
+        drawTag(ctx, cx, cy + 14, '開啟後即時顯示內外徑、壁厚與厚度 B 規格剖面', '#94a3b8');
+        return;
+      }
+
+      const g5 = computeStep5Geometry();
+      const g6 = computeStep6Geometry(g5);
+
+      // 中央分隔線：左半為正面剖面 (FRONT)，右半為側面厚度剖面 (SIDE)
+      const halfW = w * 0.5;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(50, 70, 102, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(halfW, 10);
+      ctx.lineTo(halfW, h - 10);
+      ctx.stroke();
+      ctx.restore();
+
+      drawTag(ctx, halfW * 0.5, 18, '正面剖面 (FRONT VIEW)', '#cbd5e1', 'rgba(15,23,36,0.9)');
+      drawTag(ctx, halfW * 1.5, 18, '側面厚度剖面 (SIDE VIEW)', '#cbd5e1', 'rgba(15,23,36,0.9)');
+
+      const maxDim = Math.max(g6.dia, g6.thk, 3.0);
+      const scale = Math.min((halfW - 95) / maxDim, (h - 115) / maxDim, 24);
+
+      const leftCx = halfW * 0.5;
+      const rightCx = halfW * 1.5;
+      const cy = h * 0.52;
+      const rOutPx = (g6.dia / 2) * scale;
+
+      if (!g6.isBearing) {
+        // 滾珠模式：左正面圓 (D)，右側面圓 (r)
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(leftCx, cy, rOutPx, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.22)';
+        ctx.fill();
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        // 中心十字線
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.5)';
+        ctx.lineWidth = 0.9;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(leftCx - rOutPx - 12, cy); ctx.lineTo(leftCx + rOutPx + 12, cy);
+        ctx.moveTo(leftCx, cy - rOutPx - 12); ctx.lineTo(leftCx, cy + rOutPx + 12);
+        ctx.stroke();
+        ctx.restore();
+
+        drawLineDimH(ctx, leftCx - rOutPx, leftCx + rOutPx, cy + rOutPx + 22, cy, cy, `D = ${state.beadDia.toFixed(2)} mm`, '#fb923c', 12);
+
+        // 右半側面圓與半徑 r 標註
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(rightCx, cy, rOutPx, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.16)';
+        ctx.fill();
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(rightCx, cy);
+        ctx.lineTo(rightCx + rOutPx, cy);
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+
+        drawTag(ctx, rightCx, cy + rOutPx + 24, `半徑 r = ${(state.beadDia / 2).toFixed(2)} mm`, '#34d399', 'rgba(11,17,26,0.92)', '#34d399');
+        drawTag(ctx, rightCx, cy - rOutPx - 18, `接觸公差 δ = ${state.supportGap >= 0 ? '+' : ''}${state.supportGap.toFixed(2)} mm`, '#22d3ee', 'rgba(11,17,26,0.92)');
+        return;
+      }
+
+      // 軸承模式：左同心雙圓 (ID / OD / 壁厚)，右側面矩形 (OD × 厚度 B)
+      const rInPx = Math.min(rOutPx - 1.5, Math.max(2, (state.bearingID / 2) * scale));
+      const ringDanger = g6.bearingInvalidRing || g6.bearingThinWall;
+      const ringCol = ringDanger ? '#fb7185' : '#fb923c';
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(leftCx, cy, rOutPx, 0, Math.PI * 2);
+      ctx.fillStyle = ringDanger ? 'rgba(251, 113, 133, 0.24)' : 'rgba(251, 146, 60, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = ringCol;
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      if (!g6.bearingInvalidRing) {
+        ctx.beginPath();
+        ctx.arc(leftCx, cy, rInPx, 0, Math.PI * 2);
+        ctx.fillStyle = '#0b111a';
+        ctx.fill();
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        const pitchR = (rOutPx + rInPx) / 2;
+        if (pitchR - rInPx > 2) {
+          ctx.beginPath();
+          ctx.arc(leftCx, cy, pitchR, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(253, 186, 116, 0.55)';
+          ctx.lineWidth = 0.9;
+          ctx.setLineDash([3, 3]);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+
+      drawLineDimH(ctx, leftCx - rOutPx, leftCx + rOutPx, cy + rOutPx + 20, cy, cy, `OD = ${state.bearingOD.toFixed(2)} mm`, ringCol, 12);
+      if (!g6.bearingInvalidRing) {
+        drawLineDimH(ctx, leftCx - rInPx, leftCx + rInPx, cy - rOutPx - 16, cy, cy, `ID = ${state.bearingID.toFixed(2)} mm`, '#22d3ee', -11);
+      }
+
+      // 右半側面矩形剖面（厚度 B × 外徑 OD）
+      const thkPx = Math.max(6, state.bearingThk * scale);
+      const xL = rightCx - thkPx / 2;
+      const yT = cy - rOutPx;
+      const hPx = rOutPx * 2;
+
+      ctx.save();
+      ctx.fillStyle = 'rgba(52, 211, 153, 0.18)';
+      ctx.strokeStyle = '#34d399';
+      ctx.lineWidth = 1.8;
+      roundRect(ctx, xL, yT, thkPx, hPx, 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // 內孔虛線投影
+      if (!g6.bearingInvalidRing) {
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        ctx.moveTo(xL, cy - rInPx); ctx.lineTo(xL + thkPx, cy - rInPx);
+        ctx.moveTo(xL, cy + rInPx); ctx.lineTo(xL + thkPx, cy + rInPx);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      drawLineDimH(ctx, xL, xL + thkPx, yT + hPx + 20, yT + hPx, yT + hPx, `厚度 B = ${state.bearingThk.toFixed(2)} mm`, '#34d399', 12);
+      drawTag(
+        ctx,
+        rightCx,
+        yT - 18,
+        `單邊壁厚 = ${g6.wallT.toFixed(2)} mm`,
+        ringDanger ? '#fda4af' : '#fdba74',
+        'rgba(11,17,26,0.92)',
+        ringDanger ? '#fb7185' : '#fb923c'
+      );
+    }
+
+    // =========================================================================
+    // 模擬窗口 5：支撐數量與球心原點 ±X / ±Y 俯視位置模擬圖
+    // 球心為絕對原點 (0, 0)：右 +X / 左 -X / 上(12點鐘) +Y / 下(6點鐘) -Y
+    // =========================================================================
+    function renderSupportTopView() {
+      const { ctx, w, h } = setupCanvas(el.supportTopCanvas, el.supportTopWrap);
+      drawGridBackground(ctx, w, h, 20);
+
+      if (!state.supportEnabled) {
+        const cx = w / 2;
+        const cy = h / 2;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.45)';
+        ctx.setLineDash([5, 4]);
+        ctx.lineWidth = 1.4;
+        roundRect(ctx, cx - 155, cy - 48, 310, 96, 12);
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, cx, cy - 10, 'Step 6 滾珠 / 軸承模擬尚未開啟', '#fb923c', 'rgba(11,17,26,0.95)', '#fb923c');
+        drawTag(ctx, cx, cy + 14, '開啟後顯示球心原點 ±X/±Y 座標軸與 2~5 顆方位佈局', '#94a3b8');
+        return;
+      }
+
+      const g5 = computeStep5Geometry();
+      const g6 = computeStep6Geometry(g5);
+      const R = g5.R;
+
+      const maxSpan = Math.max(
+        state.ballDia + 14,
+        g6.pcd + g6.dia + 18,
+        Math.max(Math.abs(g5.pcbProjXMin), Math.abs(g5.pcbProjXMax)) * 2 + 12,
+        Math.max(Math.abs(g5.pcbYMin), Math.abs(g5.pcbYMax)) * 2 + 12
+      );
+      const scale = Math.min((w - 135) / maxSpan, (h - 90) / maxSpan, 9.0);
+
+      const cx = w * 0.50;
+      const cy = h * 0.52;
+      const toPx = (xMm, yMm) => ({
+        x: cx + xMm * scale,
+        y: cy - yMm * scale
+      });
+
+      const rBallPx = R * scale;
+      const rPcdPx = g6.rPcd * scale;
+
+      // 1) 感應器 PCB 俯視投影輪廓（虛線參考）
+      {
+        const pTL = toPx(g5.pcbProjXMin, g5.pcbYMax);
+        const pBR = toPx(g5.pcbProjXMax, g5.pcbYMin);
+        const pw = Math.max(4, pBR.x - pTL.x);
+        const ph = Math.max(4, pBR.y - pTL.y);
+        ctx.save();
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.07)';
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.55)';
+        ctx.lineWidth = 1.1;
+        ctx.setLineDash([4, 3]);
+        ctx.fillRect(pTL.x, pTL.y, pw, ph);
+        ctx.strokeRect(pTL.x, pTL.y, pw, ph);
+        ctx.restore();
+      }
+
+      // 2) 軌跡球外廓圓
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, rBallPx, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.09)';
+      ctx.fill();
+      ctx.strokeStyle = '#38bdf8';
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+      ctx.restore();
+
+      // 3) 支撐 PCD 節圓虛線（俯視到圓心距離不變）
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, cy, rPcdPx, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(251, 146, 60, 0.65)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 3]);
+      ctx.stroke();
+      ctx.restore();
+
+      // 4) 球心絕對原點 (0, 0) 與 ±X / ±Y 基準座標軸 ＋ 方位刻度
+      const axisLen = Math.max(rBallPx, rPcdPx) + 22;
+      ctx.save();
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(cx - axisLen, cy); ctx.lineTo(cx + axisLen, cy);
+      ctx.moveTo(cx, cy - axisLen); ctx.lineTo(cx, cy + axisLen);
+      ctx.stroke();
+
+      // 原點十字高亮
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 6, cy); ctx.lineTo(cx + 6, cy);
+      ctx.moveTo(cx, cy - 6); ctx.lineTo(cx, cy + 6);
+      ctx.stroke();
+      ctx.restore();
+
+      drawTag(ctx, cx - axisLen - 26, cy, '-X (0°/9點)', '#22d3ee', 'rgba(11,17,26,0.9)');
+      drawTag(ctx, cx + axisLen + 28, cy, '+X (180°/3點)', '#22d3ee', 'rgba(11,17,26,0.9)');
+      drawTag(ctx, cx, cy - axisLen - 12, '+Y (90°/12點)', '#34d399', 'rgba(11,17,26,0.9)');
+      drawTag(ctx, cx, cy + axisLen + 12, '-Y (270°/6點)', '#34d399', 'rgba(11,17,26,0.9)');
+
+      // 5) 繪製 N 顆支撐件（#1 ~ #N）與 ±X / ±Y 座標標註
+      const rsPx = Math.max(3.5, g6.rs * scale);
+      g6.items.forEach(it => {
+        const sp = toPx(it.x, it.y);
+        const isSelected = state.selectedSupportIdx === (it.index - 1);
+        const itemDanger = g6.ballInterference || g6.bearingInvalidRing || g6.hitsBase || g6.hitsMainPcb || it.hitsSensor || it.neighborCollision;
+        const strokeCol = itemDanger ? '#fb7185' : (isSelected ? '#fde047' : '#fb923c');
+        const fillCol   = itemDanger ? 'rgba(251, 113, 133, 0.30)' : 'rgba(251, 146, 60, 0.28)';
+
+        // 球心至支撐點徑向虛線
+        ctx.save();
+        ctx.strokeStyle = 'rgba(251, 146, 60, 0.35)';
+        ctx.lineWidth = 0.9;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(sp.x, sp.y);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(sp.x, sp.y);
+        if (g6.isBearing) {
+          // 俯視下軸承矩形長軸（外徑 OD 方向）沿徑向對齊（球心→支撐點）：
+          // 螢幕座標 y 向下，徑向角 = atan2(-y, x)（φ 定義 x=-R_PCD·cosφ, y=R_PCD·sinφ 時等於 φ-180°）
+          ctx.rotate(Math.atan2(-it.y, it.x));
+          const thkPx = Math.max(4, g6.thk * scale);
+          ctx.fillStyle = fillCol;
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = isSelected ? 2.2 : 1.6;
+          roundRect(ctx, -rsPx, -thkPx / 2, rsPx * 2, thkPx, 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          ctx.beginPath();
+          ctx.arc(0, 0, rsPx, 0, Math.PI * 2);
+          ctx.fillStyle = fillCol;
+          ctx.fill();
+          ctx.strokeStyle = strokeCol;
+          ctx.lineWidth = isSelected ? 2.2 : 1.6;
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 標籤位置沿徑向往外偏移避免重疊
+        const dirX = Math.abs(it.x) > 1e-4 ? Math.sign(it.x) : 0;
+        const dirY = Math.abs(it.y) > 1e-4 ? -Math.sign(it.y) : 1;
+        const xStr = `${it.x >= 0 ? '+' : ''}${it.x.toFixed(2)}`;
+        const yStr = `${it.y >= 0 ? '+' : ''}${it.y.toFixed(2)}`;
+        drawTag(
+          ctx,
+          sp.x + dirX * (rsPx + 34),
+          sp.y + dirY * (rsPx + 12),
+          `#${it.index} (${xStr}, ${yStr})`,
+          itemDanger ? '#fda4af' : '#fdba74',
+          'rgba(11,17,26,0.93)',
+          strokeCol
+        );
+      });
     }
 
     // =========================================================================
@@ -3367,6 +3983,107 @@
       applyCenteringModeToOffsets();
 
       state.confirmed = true;
+    }
+
+    // 建構 Step 6 支撐件 ±X / ±Y / φ 座標清單（支持鎖定唯讀與解鎖後雙向輸入）
+    function renderSupportCoordRows(g6) {
+      el.supportCoordList.innerHTML = '';
+      const locked = state.supportLocked;
+      const rPcd = g6.rPcd;
+
+      g6.items.forEach((it, idx) => {
+        const row = document.createElement('div');
+        const isDanger = it.hitsSensor || it.neighborCollision;
+        row.className = 'support-coord-row' + (isDanger ? ' is-collision' : '');
+
+        row.addEventListener('mouseenter', () => {
+          state.selectedSupportIdx = idx;
+          renderAssemblySidePreview();
+          renderSupportTopView();
+        });
+        row.addEventListener('mouseleave', () => {
+          state.selectedSupportIdx = -1;
+          renderAssemblySidePreview();
+          renderSupportTopView();
+        });
+
+        const statusBadge = it.hitsSensor
+          ? '<span style="color: var(--rose);">⚠ 撞擊感應器</span>'
+          : (it.neighborCollision
+            ? '<span style="color: var(--rose);">⚠ 相鄰碰撞</span>'
+            : `<span>Z=${it.z.toFixed(2)} / H_s=${g6.heightFromBase.toFixed(2)}</span>`);
+
+        row.innerHTML = `
+          <div class="support-coord-head">
+            <strong>#${it.index} 支撐點（球心原點）</strong>
+            ${statusBadge}
+          </div>
+          <div class="support-coord-grid">
+            <div class="coord-mini-field">
+              <label>方位角 φ (°)</label>
+              <div class="num-wrap">
+                <input type="number" step="0.001" min="0" max="360" value="${it.phiDeg.toFixed(2)}" ${locked ? 'disabled' : ''} data-role="phi" />
+                <span>°</span>
+              </div>
+            </div>
+            <div class="coord-mini-field">
+              <label>±X 座標 (mm)</label>
+              <div class="num-wrap">
+                <input type="number" step="0.001" value="${it.x.toFixed(3)}" ${locked ? 'disabled' : ''} data-role="x" />
+              </div>
+            </div>
+            <div class="coord-mini-field">
+              <label>±Y 座標 (mm)</label>
+              <div class="num-wrap">
+                <input type="number" step="0.001" value="${it.y.toFixed(3)}" ${locked ? 'disabled' : ''} data-role="y" />
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (!locked) {
+          const inpPhi = row.querySelector('[data-role="phi"]');
+          const inpX   = row.querySelector('[data-role="x"]');
+          const inpY   = row.querySelector('[data-role="y"]');
+
+          inpPhi.addEventListener('change', () => {
+            const v = parseFloat(inpPhi.value);
+            if (!isNaN(v)) {
+              state.supportPhis[idx] = normalizeAngle360(v);
+              updateAll();
+            }
+          });
+
+          // 直接修改 X_i：保持到球心投影距離 R_PCD 不變，反推 φ_i 與對應 Y_i
+          inpX.addEventListener('change', () => {
+            const newX = parseFloat(inpX.value);
+            if (!isNaN(newX) && rPcd > 1e-4) {
+              const clampedX = Math.max(-rPcd, Math.min(rPcd, newX));
+              const cosPhi = -clampedX / rPcd;
+              const absPhiDeg = (Math.acos(Math.max(-1, Math.min(1, cosPhi))) * 180) / Math.PI;
+              const keepLowerHalf = it.phiDeg > 180;
+              state.supportPhis[idx] = normalizeAngle360(keepLowerHalf ? (360 - absPhiDeg) : absPhiDeg);
+              updateAll();
+            }
+          });
+
+          // 直接修改 Y_i：保持到球心投影距離 R_PCD 不變，反推 φ_i 與對應 X_i
+          inpY.addEventListener('change', () => {
+            const newY = parseFloat(inpY.value);
+            if (!isNaN(newY) && rPcd > 1e-4) {
+              const clampedY = Math.max(-rPcd, Math.min(rPcd, newY));
+              const sinPhi = clampedY / rPcd;
+              const asinDeg = (Math.asin(Math.max(-1, Math.min(1, sinPhi))) * 180) / Math.PI;
+              const keepRightHalf = (it.phiDeg > 90 && it.phiDeg < 270);
+              const phiDeg = keepRightHalf ? (180 - asinDeg) : asinDeg;
+              state.supportPhis[idx] = normalizeAngle360(phiDeg);
+              updateAll();
+            }
+          });
+        }
+
+        el.supportCoordList.appendChild(row);
+      });
     }
 
     function updateUI() {
@@ -3521,7 +4238,7 @@
         b.classList.toggle('active', b.dataset.pin1 === state.pin1Side);
       });
 
-      // 6) 更新 Step 5 底面 d、主 PCB 與三種統一模式 UI（0° 與 180° 邏輯 100% 一致）
+      // 6) 更新 Step 5 底面 d、主 PCB 與三種統一模式 UI
       let g5 = computeStep5Geometry();
       {
         let linkAutoOff = false;
@@ -3613,7 +4330,7 @@
         }
       }
 
-      // 7) 更新 Step 6 滾珠 / 軸承配置與干涉檢核 UI
+      // 7) 更新 Step 6 滾珠 / 軸承配置、球心原點 ±X/±Y 座標與兩個新模擬窗口副標題
       {
         const g6 = computeStep6Geometry(g5);
         document.querySelectorAll('.support-enable-btn').forEach(b => {
@@ -3626,6 +4343,8 @@
           el.step6DisabledHint.classList.remove('hidden');
           el.step6CustomFields.classList.add('hidden');
           el.legSupportText.textContent = '支撐件（Step 6 關閉）';
+          el.win4Sub.textContent = 'Step 6 模擬關閉（待機）';
+          el.win5Sub.textContent = 'Step 6 模擬關閉（待機）';
         } else {
           el.step6DisabledHint.classList.add('hidden');
           el.step6CustomFields.classList.remove('hidden');
@@ -3637,7 +4356,7 @@
 
           if (state.supportType === 'bead') {
             el.lblSupportTypeBadge.textContent = '滾珠 / 撐珠';
-            el.lblSupportStepBadge.textContent = `撐珠 Ø${state.beadDia.toFixed(2)} @ ${state.supportAngleDeg.toFixed(1)}°`;
+            el.lblSupportStepBadge.textContent = `${g6.count}顆撐珠 Ø${state.beadDia.toFixed(2)} @ α=${state.supportAngleDeg.toFixed(2)}°`;
             el.supportBeadFields.classList.remove('hidden');
             el.supportBearingFields.classList.add('hidden');
 
@@ -3649,25 +4368,28 @@
             document.querySelectorAll('.bead-preset-btn').forEach(b => {
               b.classList.toggle('active-orange', Math.abs(parseFloat(b.dataset.bead) - state.beadDia) < 0.01);
             });
-            el.legSupportText.textContent = `撐珠 Ø${state.beadDia.toFixed(2)} mm @ α=${state.supportAngleDeg.toFixed(1)}°`;
+            el.legSupportText.textContent = `${g6.count}顆撐珠 Ø${state.beadDia.toFixed(2)} mm @ α=${state.supportAngleDeg.toFixed(2)}°`;
+            el.win4Sub.textContent = `滾珠 Ø${state.beadDia.toFixed(2)} mm (r=${(state.beadDia / 2).toFixed(2)} mm)`;
           } else {
             el.lblSupportTypeBadge.textContent = '微型軸承';
-            el.lblSupportStepBadge.textContent = `軸承 ${state.bearingID.toFixed(1)}×${state.bearingOD.toFixed(1)} @ ${state.supportAngleDeg.toFixed(1)}°`;
+            el.lblSupportStepBadge.textContent = `${g6.count}顆軸承 ${state.bearingID.toFixed(2)}×${state.bearingOD.toFixed(2)}×${state.bearingThk.toFixed(2)}`;
             el.supportBeadFields.classList.add('hidden');
             el.supportBearingFields.classList.remove('hidden');
 
             el.lblBearingWallVal.textContent = `單邊壁厚 ${g6.wallT.toFixed(2)} mm`;
             el.lblBearingWallVal.style.color = (g6.bearingInvalidRing || g6.bearingThinWall) ? 'var(--rose)' : 'var(--orange)';
-            el.lblBearingDimBadge.textContent = `ID ${state.bearingID.toFixed(2)} / OD ${state.bearingOD.toFixed(2)}`;
+            el.lblBearingDimBadge.textContent = `${state.bearingID.toFixed(2)}×${state.bearingOD.toFixed(2)}×${state.bearingThk.toFixed(2)}`;
 
             if (document.activeElement !== el.inputBearingID) el.inputBearingID.value = state.bearingID.toFixed(3);
-            el.sliderBearingOD.value = Math.min(25, Math.max(2, state.bearingOD));
             if (document.activeElement !== el.inputBearingOD) el.inputBearingOD.value = state.bearingOD.toFixed(3);
+            if (document.activeElement !== el.inputBearingThk) el.inputBearingThk.value = state.bearingThk.toFixed(3);
+            el.sliderBearingOD.value = Math.min(25, Math.max(2, state.bearingOD));
 
             document.querySelectorAll('.bearing-m-btn').forEach(b => {
               b.classList.toggle('active-orange', Math.abs(parseFloat(b.dataset.id) - state.bearingID) < 0.01);
             });
-            el.legSupportText.textContent = `軸承 ID${state.bearingID.toFixed(1)}/OD${state.bearingOD.toFixed(1)} mm @ α=${state.supportAngleDeg.toFixed(1)}°`;
+            el.legSupportText.textContent = `${g6.count}顆軸承 ${state.bearingID.toFixed(2)}×${state.bearingOD.toFixed(2)}×${state.bearingThk.toFixed(2)} mm`;
+            el.win4Sub.textContent = `軸承 ID ${state.bearingID.toFixed(2)} × OD ${state.bearingOD.toFixed(2)} × 厚度 ${state.bearingThk.toFixed(2)} mm`;
           }
 
           let sAngHint = ' (推薦區間)';
@@ -3686,21 +4408,41 @@
           el.sliderSupportGap.value = Math.min(2, Math.max(-1, state.supportGap));
           if (document.activeElement !== el.inputSupportGap) el.inputSupportGap.value = state.supportGap.toFixed(3);
 
+          // 數量與鎖定按鈕更新
+          el.lblSupportCountVal.textContent = g6.count === 3 ? '3 顆（靜定三點）' : `${g6.count} 顆（非標準三點）`;
+          el.lblSupportCountVal.style.color = g6.count === 3 ? 'var(--orange)' : 'var(--rose)';
+          document.querySelectorAll('.sup-cnt-btn').forEach(b => {
+            b.classList.toggle('active-orange', parseInt(b.dataset.scnt, 10) === g6.count);
+          });
+
+          el.lblSupportLockVal.textContent = state.supportLocked ? '已鎖定（等分陣列）' : '已解鎖（獨立可調）';
+          document.querySelectorAll('.sup-lock-btn').forEach(b => {
+            b.classList.toggle('active-orange', (b.dataset.slock === 'locked') === state.supportLocked);
+          });
+
+          el.win5Sub.textContent = `${g6.count} 顆 ｜ R_PCD = ${g6.rPcd.toFixed(2)} mm (PCD ${g6.pcd.toFixed(2)}) ｜ Z = ${g6.zCenter.toFixed(2)} mm`;
+
           el.supportCadSummary.innerHTML = `
-            <div>中心離底面高 H_s = <strong style="color: var(--orange);">${g6.heightFromBase.toFixed(2)}</strong> mm ｜ 最低點距底面 = <strong>${g6.bottomClearance.toFixed(2)}</strong> mm</div>
-            <div class="mono">3點分佈節圓直徑 PCD = ${g6.pcd.toFixed(2)} mm（單邊半徑 ${Math.abs(g6.xs).toFixed(2)} mm）</div>
+            <div>球心原點高度 Z = <strong style="color: var(--orange);">${g6.zCenter.toFixed(2)}</strong> mm ｜ 離底面高 H_s = <strong>${g6.heightFromBase.toFixed(2)}</strong> mm</div>
+            <div class="mono">投影半徑 R_PCD = ${g6.rPcd.toFixed(2)} mm (PCD ${g6.pcd.toFixed(2)}) ｜ 最低點距底面 = ${g6.bottomClearance.toFixed(2)} mm</div>
           `;
 
+          // 繪製各顆支撐點 ±X / ±Y / φ 座標清單
+          renderSupportCoordRows(g6);
+
           const sWarns = [];
+          if (g6.countWarn) sWarns.push(g6.countWarn);
           if (g6.bearingInvalidRing) sWarns.push('⚠ 軸承外徑必須大於內徑（內外徑重疊無法成形）');
           else if (g6.bearingThinWall) sWarns.push(`⚠ 軸承單邊壁厚僅 ${g6.wallT.toFixed(2)} mm（過薄，建議 ≥ 1.00 mm）`);
           if (g6.ballInterference) sWarns.push(`⚠ 支撐件侵入球面 ${g6.ballInterferenceBy.toFixed(2)} mm（接觸球面干涉）`);
           else if (g6.ballGapTooLoose) sWarns.push(`⚠ 徑向間隙偏大（${state.supportGap.toFixed(2)} mm），球體滾動可能產生晃動`);
-          if (g6.angleTooHigh) sWarns.push(`⚠ 支撐角 ${state.supportAngleDeg.toFixed(1)}° 偏高（建議 15°~55°），易卡球或受操作干擾`);
-          if (g6.angleTooLow) sWarns.push(`⚠ 支撐角 ${state.supportAngleDeg.toFixed(1)}° 偏低（建議 15°~55°），跨距較窄易晃動`);
+          if (g6.angleTooHigh) sWarns.push(`⚠ 支撐角 ${state.supportAngleDeg.toFixed(2)}° 偏高（建議 15°~55°），易卡球或受操作干擾`);
+          if (g6.angleTooLow) sWarns.push(`⚠ 支撐角 ${state.supportAngleDeg.toFixed(2)}° 偏低（建議 15°~55°），跨距較窄易晃動`);
+          if (g6.neighborPairs.length) sWarns.push(`⚠ 相鄰支撐件實體碰撞：${g6.neighborPairs.join('、')}`);
           if (g6.hitsBase) sWarns.push(`⚠ 支撐件最低點低於底面 ${g6.hitsBaseBy.toFixed(2)} mm`);
           if (g6.hitsMainPcb) sWarns.push('⚠ 支撐件與主 PCB 高度重疊，需開孔避讓');
-          if (g6.hitsSensorModule) sWarns.push('⚠ 支撐件與光學感應器模組干涉');
+          if (g6.sensorHitItems.length) sWarns.push(`⚠ 支撐件 ${g6.sensorHitItems.join('、')} 與光學感應器模組 3D 空間干涉`);
+          if (g6.unstablePolygon) sWarns.push(`⚠ 支撐點集中於同一側（最大間隔 ${g6.maxPhiGap.toFixed(2)}° ≥ 180°），球體可能傾倒`);
 
           if (sWarns.length) {
             el.step6WarnBox.className = 'warn-pill';
@@ -3726,6 +4468,8 @@
       renderSensorTopView();
       renderLens3View();
       renderAssemblySidePreview();
+      renderSupportSpecView();
+      renderSupportTopView();
     }
 
     // =========================================================================
@@ -4097,7 +4841,7 @@
       });
 
       // =====================================================================
-      // Step 6 事件綁定：滾珠 / 微型軸承支撐模擬
+      // Step 6 事件綁定：滾珠 / 微型軸承支撐模擬（2~5 顆、鎖定/解鎖、±X/±Y 座標）
       // =====================================================================
       document.querySelectorAll('.support-enable-btn').forEach(b => {
         b.addEventListener('click', () => {
@@ -4158,13 +4902,15 @@
         });
       });
 
-      // 軸承內徑 ID（M2~M5 基準套用）與外徑 OD
+      // 軸承內徑 ID、外徑 OD 與厚度 B（M2~M5 基準套用）
       document.querySelectorAll('.bearing-m-btn').forEach(b => {
         b.addEventListener('click', () => {
           state.bearingID = parseFloat(b.dataset.id);
           state.bearingOD = parseFloat(b.dataset.od);
+          state.bearingThk = parseFloat(b.dataset.thk);
           el.inputBearingID.value = state.bearingID.toFixed(3);
           el.inputBearingOD.value = state.bearingOD.toFixed(3);
+          el.inputBearingThk.value = state.bearingThk.toFixed(3);
           updateAll();
         });
       });
@@ -4201,7 +4947,21 @@
         updateAll();
       });
 
-      // 支撐方位角 α (0°~90°，以球心赤道線往左為 0°，向下至 90°)
+      el.inputBearingThk.addEventListener('input', () => {
+        const v = parseFloat(el.inputBearingThk.value);
+        if (!isNaN(v) && v >= 0.50 && v <= 20.00) {
+          state.bearingThk = v;
+          updateAll();
+        }
+      });
+      el.inputBearingThk.addEventListener('blur', () => {
+        const v = parseFloat(el.inputBearingThk.value);
+        state.bearingThk = isNaN(v) ? 2.50 : Math.min(20.00, Math.max(0.50, v));
+        el.inputBearingThk.value = state.bearingThk.toFixed(3);
+        updateAll();
+      });
+
+      // 支撐緯度角 α (0°~90°，以球心赤道線往左為 0°，向下至 90°)
       el.sliderSupportAngle.addEventListener('input', () => {
         state.supportAngleDeg = parseFloat(el.sliderSupportAngle.value);
         el.inputSupportAngle.value = state.supportAngleDeg.toFixed(3);
@@ -4253,6 +5013,30 @@
         updateAll();
       });
 
+      // 支撐件數量 (2~5 顆，預設 3 顆)
+      document.querySelectorAll('.sup-cnt-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const n = parseInt(b.dataset.scnt, 10);
+          state.supportCount = n;
+          state.supportPhis = getDefaultSupportAngles(n);
+          updateAll();
+        });
+      });
+
+      // 俯視圓周位置鎖定 / 解鎖
+      document.querySelectorAll('.sup-lock-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const nextLocked = b.dataset.slock === 'locked';
+          state.supportLocked = nextLocked;
+          if (nextLocked) {
+            state.supportPhis = getDefaultSupportAngles(state.supportCount);
+          } else if (!state.supportPhis || state.supportPhis.length !== state.supportCount) {
+            state.supportPhis = getDefaultSupportAngles(state.supportCount);
+          }
+          updateAll();
+        });
+      });
+
       // 側視圖縮放、滾輪縮放、拖曳平移與重設視角
       el.sliderSideZoom.addEventListener('input', () => {
         state.sideZoom = parseInt(el.sliderSideZoom.value, 10);
@@ -4300,15 +5084,19 @@
         renderAssemblySidePreview();
       }, { passive: false });
 
-      // RWD 自適應重繪三個模擬視窗
+      // RWD 自適應重繪五個模擬視窗
       const ro = new ResizeObserver(() => {
         renderSensorTopView();
         renderLens3View();
         renderAssemblySidePreview();
+        renderSupportSpecView();
+        renderSupportTopView();
       });
       ro.observe(el.sensorTopWrap);
       ro.observe(el.lens3ViewWrap);
       ro.observe(el.assemblySideWrap);
+      ro.observe(el.supportSpecWrap);
+      ro.observe(el.supportTopWrap);
 
       updateAll();
     }
