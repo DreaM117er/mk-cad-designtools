@@ -1077,7 +1077,7 @@
             <button type="button" class="seg-btn fit-pcb-btn active" data-fit="off">貼合關閉<small>主 PCB 獨立自定義</small></button>
           </div>
           <div class="ref-note" data-i18n="fitPcbNote">
-            提醒：開啟後以 Step 3 感應器 PCB 為基準貼合——主 PCB 厚度等於 Step 3 感應器 PCB 厚度，dw/du 對齊感應器 PCB 下緣/上緣，兩個 PCB 完美重疊。貼合期間 Step 5 主 PCB 厚度欄位鎖定（修正請至 Step 3）；dw 仍可調整，調整 dw 會連動 d（球體與感應器模組整體相對底面上下移動，兩 PCB 維持完美重疊，d 超出 -10~30mm 範圍時以實際值為準）；僅方位角 0° / 180°（感應器 PCB 水平）可開啟，角度離開時自動關閉；開啟時聯動功能停用。關閉後恢復獨立，保留當下數值。
+            提醒：開啟後以 Step 3 感應器 PCB 為基準貼合——主 PCB 厚度等於 Step 3 感應器 PCB 厚度，dw/du 對齊感應器 PCB 下緣/上緣，兩個 PCB 完美重疊。貼合期間 Step 5 主 PCB 厚度欄位鎖定（修正請至 Step 3）；dw 仍可調整，調整 dw 會連動 d（球體與感應器模組整體相對底面上下移動，兩 PCB 維持完美重疊，d 超出 -10~30mm 範圍時以實際值為準）；僅方位角 0° / 180°（感應器 PCB 水平）可開啟，角度離開時自動關閉；開啟時聯動功能停用。0° 時主 PCB 以底面為準獨立計算，貼合位置綁定不生效（僅厚度同步 Step 3），回到 180° 恢復綁定。關閉後恢復獨立，保留當下數值。
           </div>
         </div>
 
@@ -1115,7 +1115,7 @@
             主 PCB 下緣 dw = <strong id="lblDwVal">3.50</strong> mm；上緣 du = dw + 主 PCB 厚度 = <strong id="lblDuVal">5.10</strong> mm（du − dw = 主 PCB 厚度，皆以底面為基準）。dw 預設 3.5 mm。
           </div>
           <div class="ref-note" id="linkAngleNote" data-i18n="linkNote">
-            聯動定義：僅感應器方位角 0° / 180°（感應器 PCB 水平）可開啟聯動；聯動時 dw = 感應器 PCB 中心點垂直高度 + 聯動距離（可正可負），dw 仍可直接編輯、會反推更新聯動距離；關閉時聯動距離不可編輯。dw < 2mm 時底部元件可能干涉。角度離開 0° / 180° 時聯動自動關閉。
+            聯動定義：僅感應器方位角 0° / 180°（感應器 PCB 水平）可開啟聯動；180° 聯動時 dw = 感應器 PCB 中心點垂直高度 + 聯動距離（可正可負），dw 仍可直接編輯、會反推更新聯動距離；0° 時主 PCB 以底面為準獨立計算，聯動位置綁定不生效，dw 直接編輯不反推，回到 180° 恢復綁定。關閉時聯動距離不可編輯。dw < 2mm 時底部元件可能干涉。角度離開 0° / 180° 時聯動自動關閉。
           </div>
         </div>
 
@@ -1296,6 +1296,7 @@
         '聯動開啟': '聯動開啟',
         '聯動關閉': '聯動關閉',
         '聯動已自動關閉（角度非 0° / 180°）': '聯動已自動關閉（角度非 0° / 180°）',
+        '0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效': '0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效',
         '僅 0° / 180°（感應器 PCB 水平）可聯動': '僅 0° / 180°（感應器 PCB 水平）可聯動',
         '底面（底殼內側平面）': '底面（底殼內側平面）',
         '主 PCB': '主 PCB',
@@ -2512,19 +2513,24 @@
       const sensorPcbCenterY = worldY((pcbU1 + pcbU2) / 2, (pcbN1 + pcbN2) / 2);
 
       const baseY = -(R + state.ballBaseD);
-      const linkAngleAllowed = Math.abs(state.sensorAngleDeg) <= 0.01 || Math.abs(state.sensorAngleDeg - 180) <= 0.01;
+      const isZeroAngle = Math.abs(state.sensorAngleDeg) <= 0.01;
+      const isBottomAngle = Math.abs(state.sensorAngleDeg - 180) <= 0.01;
+      const linkAngleAllowed = isZeroAngle || isBottomAngle;
+      // 0° 感應器在球頂上方：主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效（僅 180° 綁定）
+      const linkBindActive = state.linkMainPcb && isBottomAngle;
+      const fitBindActive = state.perfectFitPcb && isBottomAngle;
       // 感應器 PCB 矩形在世界座標的 Y 範圍（水平時即上下緣高度）
       const sensorPcbYs = [[pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]].map(c => worldY(c[0], c[1]));
       const sensorPcbMinY = Math.min(...sensorPcbYs);
       const sensorPcbMaxY = Math.max(...sensorPcbYs);
       const fitDw = sensorPcbMinY - baseY;    // 貼合時 dw = 感應器 PCB 下緣離底面高度
       const fitDu = sensorPcbMaxY - baseY;    // 貼合時 du = 感應器 PCB 上緣離底面高度
-      const fitActive = state.perfectFitPcb && linkAngleAllowed;
+      const fitActive = state.perfectFitPcb && linkAngleAllowed; // 厚度同步（0°/180° 皆生效）
       const mainPcbT = fitActive ? state.sensorPcbT : state.mainPcbT;
-      let mainPcbH = state.mainPcbH;
-      if (fitActive) {
+      let mainPcbH = state.mainPcbH; // 預設以底面為準獨立計算（0° 及未綁定時）
+      if (fitBindActive) {
         mainPcbH = fitDw;
-      } else if (state.linkMainPcb && linkAngleAllowed) {
+      } else if (linkBindActive) {
         mainPcbH = (sensorPcbCenterY + state.linkDist) - baseY;
       }
       const dw = mainPcbH;                    // 主 PCB 下緣離底面高度
@@ -2550,7 +2556,7 @@
       const mainPcbHitsBall = Math.abs(closestY) < R - 1e-6;
 
       return {
-        R, baseY, sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY, fitDw, fitDu, fitActive, mainPcbT, mainPcbH, dw, du, linkAngleAllowed, mainPcbBottomY, mainPcbTopY,
+        R, baseY, sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY, fitDw, fitDu, fitActive, fitBindActive, linkBindActive, isZeroAngle, isBottomAngle, mainPcbT, mainPcbH, dw, du, linkAngleAllowed, mainPcbBottomY, mainPcbTopY,
         moduleMinY, icMinY, sensorBodyTouchesBase,
         dwLowWarn: dw < 2,
         moduleBelowBase: moduleMinY < baseY - 1e-6,
@@ -3178,12 +3184,13 @@
           g5 = computeStep5Geometry();
         }
         if (state.perfectFitPcb) {
-          // 以 Step 3 感應器 PCB 為基準：主 PCB 厚度與 dw 對齊重疊，聯動停用
+          // 以 Step 3 感應器 PCB 為基準：厚度同步；位置綁定僅 180°，0° 時 dw 以底面為準獨立計算
           state.linkMainPcb = false;
           state.mainPcbT = state.sensorPcbT;
-          state.mainPcbH = Math.round((g5.dw) * 1000) / 10000;
-        } else if (state.linkMainPcb) {
-          state.mainPcbH = Math.round((g5.mainPcbH) * 1000) / 10000;
+          if (g5.fitBindActive) state.mainPcbH = Math.round(g5.dw * 1000) / 1000;
+        } else if (g5.linkBindActive) {
+          // 同步綁定中的 dw 至 mainPcbH，轉到 0° 時以此值為獨立基準、不跳變
+          state.mainPcbH = Math.round(g5.mainPcbH * 1000) / 1000;
         }
         const R5 = state.ballDia / 2;
         el.lblBaseStepBadge.textContent = `d=${state.ballBaseD.toFixed(2)} mm`;
@@ -3201,7 +3208,9 @@
 
         el.lblLinkState.textContent = linkAutoOff
           ? t('聯動已自動關閉（角度非 0° / 180°）')
-          : (state.linkMainPcb ? t('聯動開啟') : t('聯動關閉'));
+          : (state.linkMainPcb && g5.isZeroAngle
+            ? t('0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效')
+            : (state.linkMainPcb ? t('聯動開啟') : t('聯動關閉')));
         document.querySelectorAll('.link-main-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.link === 'on') === state.linkMainPcb);
           b.disabled = !g5.linkAngleAllowed || state.perfectFitPcb;
@@ -3210,7 +3219,9 @@
         el.lblDuVal.textContent = g5.du.toFixed(2);
         el.lblFitState.textContent = fitAutoOff
           ? t('貼合已自動關閉（角度非 0° / 180°）')
-          : (state.perfectFitPcb ? t('貼合開啟（以 Step 3 為基準）') : t('貼合關閉'));
+          : (state.perfectFitPcb && g5.isZeroAngle
+            ? t('0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效')
+            : (state.perfectFitPcb ? t('貼合開啟（以 Step 3 為基準）') : t('貼合關閉')));
         document.querySelectorAll('.fit-pcb-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.fit === 'on') === state.perfectFitPcb);
           b.disabled = !g5.linkAngleAllowed;
@@ -3218,8 +3229,8 @@
         el.sliderMainPcbT.disabled = state.perfectFitPcb;
         el.inputMainPcbT.disabled = state.perfectFitPcb;
         document.querySelectorAll('.main-pcb-t-btn').forEach(b => { b.disabled = state.perfectFitPcb; });
-        el.sliderLinkDist.disabled = !state.linkMainPcb;
-        el.inputLinkDist.disabled = !state.linkMainPcb;
+        el.sliderLinkDist.disabled = !g5.linkBindActive;
+        el.inputLinkDist.disabled = !g5.linkBindActive;
         if (document.activeElement !== el.inputLinkDist) el.inputLinkDist.value = state.linkDist.toFixed(3);
         el.sliderLinkDist.value = Math.min(20, Math.max(-20, state.linkDist));
 
@@ -3606,6 +3617,12 @@
       });
       // dw 不管聯動與否都可調整：聯動開啟時反推聯動距離；完美貼合時反推 d，整體移動保持重疊
       function setDw(v) {
+        if (Math.abs(state.sensorAngleDeg) <= 0.01) {
+          // 0°：dw 以底面為準獨立計算，不反推 linkDist、不反推 d
+          state.mainPcbH = v;
+          updateAll();
+          return;
+        }
         if (state.perfectFitPcb) {
           // fitDw 隨 d 等量平移：dw 目標與目前 fitDw 的差值即 d 的調整量
           const g = computeStep5Geometry();
