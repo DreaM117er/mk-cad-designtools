@@ -508,6 +508,41 @@
       display: none !important;
     }
 
+    .ball-preset-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .side-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .side-toolbar input[type="range"] {
+      width: 96px;
+    }
+
+    .mini-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+
+    .mini-btn:hover {
+      background: #1e2d45;
+      border-color: var(--border-strong);
+      color: #fff;
+    }
+
     /* 右側多視窗模擬舞台 */
     .main-stage {
       display: flex;
@@ -582,7 +617,7 @@
     }
 
     .canvas-wrap.tall {
-      height: 340px;
+      height: 430px;
     }
 
     @media (max-width: 768px) {
@@ -884,6 +919,78 @@
         </div>
       </section>
 
+      <!-- 步驟 4：軌跡球直徑與感應器左半邊 180° 方位角配置 -->
+      <section class="panel" id="panelStep4">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="step-badge" style="background: rgba(167,139,250,0.22); color: var(--violet);">STEP 4</span>
+            <span data-i18n="step4Title">軌跡球大小與感應器位置配置</span>
+          </div>
+          <span id="lblBallStepBadge" class="hint-text">Ø34.0 / 180°</span>
+        </div>
+
+        <!-- 功能一：軌跡球直徑自定義輸入 + 常用規格預設 -->
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <label for="inputBallDia" class="ctrl-label" data-i18n="ballDiaLabel">軌跡球直徑 ØB</label>
+            <span class="hint-text">半徑 <strong id="lblBallRad" style="color: var(--sky);">17.00</strong> mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderBallDia" type="range" min="12.0" max="65.0" step="0.5" value="34.0" />
+            <div class="num-wrap">
+              <input id="inputBallDia" type="number" min="10.0" max="80.0" step="0.1" value="34.0" />
+              <span>mm</span>
+            </div>
+          </div>
+          <div class="ball-preset-grid" id="ballPresetGrid">
+            <button type="button" class="seg-btn ball-dia-btn" data-ball="16">Ø16<small>客製</small></button>
+            <button type="button" class="seg-btn ball-dia-btn" data-ball="19">Ø19<small>拇指球</small></button>
+            <button type="button" class="seg-btn ball-dia-btn" data-ball="25">Ø25<small>標準小</small></button>
+            <button type="button" class="seg-btn ball-dia-btn" data-ball="33">Ø33<small>迷你食指</small></button>
+            <button type="button" class="seg-btn ball-dia-btn active" data-ball="34">Ø34<small>主流通用</small></button>
+            <button type="button" class="seg-btn ball-dia-btn" data-ball="40">Ø40<small>中大型</small></button>
+            <button type="button" class="seg-btn ball-dia-btn" data-ball="44">Ø44<small>Perixx</small></button>
+            <button type="button" class="seg-btn ball-dia-btn" data-ball="55">Ø55<small>大食指球</small></button>
+          </div>
+        </div>
+
+        <!-- 功能二：感應器＋PCB 在球體左半邊 0°~180° 方位角 -->
+        <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div class="ctrl-head">
+            <label for="inputSensorAngle" class="ctrl-label" data-i18n="sensorAngleLabel">感應器左半邊方位角 θ_s (0°~180°)</label>
+            <span id="lblSensorAngleVal" class="ctrl-val" style="color: var(--violet);">180.0° (正下方)</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderSensorAngle" type="range" min="0" max="180" step="1" value="180" />
+            <div class="num-wrap">
+              <input id="inputSensorAngle" type="number" min="0" max="180" step="0.5" value="180" />
+              <span>°</span>
+            </div>
+          </div>
+          <div class="seg-grid-4">
+            <button type="button" class="seg-btn angle-btn" data-ang="0">0°<small>正上方</small></button>
+            <button type="button" class="seg-btn angle-btn" data-ang="45">45°<small>左上斜</small></button>
+            <button type="button" class="seg-btn angle-btn" data-ang="90">90°<small>正左側</small></button>
+            <button type="button" class="seg-btn angle-btn active" data-ang="180">180°<small>正下方</small></button>
+          </div>
+          <div class="ref-note" data-i18n="angleRefNote">
+            定義基準：以球心為原點，沿左半圓弧從 0° (正上方) → 90° (正左側水平) → 180° (正下方) 自由旋轉，法蘭基準面始終維持距離 ds。
+          </div>
+        </div>
+
+        <!-- 功能二附屬：Pin 1 左右交替切換 -->
+        <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div class="ctrl-head">
+            <span class="ctrl-label" data-i18n="pin1DirLabel">感應器 Pin 1 朝向切換</span>
+            <span id="lblPin1DirVal" class="ctrl-val">Pin 1 朝左 (-U)</span>
+          </div>
+          <div class="offset-grid-2">
+            <button type="button" class="seg-btn pin1-btn active" data-pin1="left">Pin 1 朝左 (-U)<small>沿左/上側</small></button>
+            <button type="button" class="seg-btn pin1-btn" data-pin1="right">Pin 1 朝右 (+U)<small>翻轉 180°</small></button>
+          </div>
+        </div>
+      </section>
+
     </aside>
 
     <!-- 右側多視窗模擬舞台 -->
@@ -938,18 +1045,24 @@
         <div class="viewport-header">
           <h3>
             <span class="dot" style="background: var(--emerald);"></span>
-            <span data-i18n="win3Title">側視組裝基準預覽（已連動感應器 PCB 尺寸、工作距離 ds 與透鏡凸出量）</span>
+            <span data-i18n="win3Title">側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）</span>
           </h3>
-          <span id="win3Sub">後續階段將在此繼續調整軌跡球直徑、傾角與支撐珠配置</span>
+          <div class="side-toolbar">
+            <label for="sliderSideZoom" style="font-size: 0.72rem; color: var(--text-muted);" data-i18n="sideZoomLabel">縮放</label>
+            <input id="sliderSideZoom" type="range" min="60" max="240" step="5" value="100" />
+            <span id="lblSideZoomVal" class="ctrl-val" style="min-width: 38px; text-align: right;">100%</span>
+            <button id="btnResetSideView" type="button" class="mini-btn" data-i18n="resetSideViewBtn">重設視角</button>
+          </div>
         </div>
         <div class="canvas-wrap tall" id="assemblySideWrap">
-          <canvas id="assemblySideCanvas" class="cad-canvas"></canvas>
+          <canvas id="assemblySideCanvas" class="cad-canvas" style="cursor: grab; touch-action: none;"></canvas>
         </div>
         <div class="legend-bar">
-          <div class="legend-item"><span class="swatch" style="background: rgba(56,189,248,0.16); border: 1.5px solid #38bdf8;"></span><span data-i18n="legBallRef">軌跡球基準 (Ø34.0 mm)</span></div>
+          <div class="legend-item"><span class="swatch" style="background: rgba(56,189,248,0.16); border: 1.5px solid #38bdf8;"></span><span id="legBallText">軌跡球 Ø34.0 mm (左半 0°~180° 軌跡)</span></div>
+          <div class="legend-item"><span class="swatch" style="background: #22d3ee;"></span><span data-i18n="legFlangeRef">法蘭基準面 (Z 量測起點)</span></div>
           <div class="legend-item"><span class="swatch" style="background: #064e3b; border: 1px solid #10b981;"></span><span data-i18n="legCustomPcb">自定義感應器 PCB (L×W×T)</span></div>
           <div class="legend-item"><span class="swatch" style="background: rgba(251,191,36,0.22); border: 1.5px solid #fbbf24;"></span><span data-i18n="legSensorLens">感測器＋匹配透鏡模組</span></div>
-          <div class="legend-item"><span class="swatch" style="background: #22d3ee;"></span><span data-i18n="legClampedDist">規格書限制距離 ds</span></div>
+          <div class="legend-item"><span class="swatch" style="background: #fb7185;"></span><span data-i18n="legPin1Dir">PIN 1 方向標記</span></div>
         </div>
       </div>
 
@@ -1001,6 +1114,15 @@
         '自定義感應器 PCB (L×W×T)': '自定義感應器 PCB (L×W×T)',
         '感測器＋匹配透鏡模組': '感測器＋匹配透鏡模組',
         '規格書限制距離 ds': '規格書限制距離 ds',
+        '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）': '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）',
+        '縮放': '縮放',
+        '重設視角': '重設視角',
+        '軌跡球大小與感應器位置配置': '軌跡球大小與感應器位置配置',
+        '軌跡球直徑 ØB': '軌跡球直徑 ØB',
+        '感應器左半邊方位角 θ_s (0°~180°)': '感應器左半邊方位角 θ_s (0°~180°)',
+        '定義基準：以球心為原點，沿左半圓弧從 0° (正上方) → 90° (正左側水平) → 180° (正下方) 自由旋轉，法蘭基準面始終維持距離 ds。': '定義基準：以球心為原點，沿左半圓弧從 0° (正上方) → 90° (正左側水平) → 180° (正下方) 自由旋轉，法蘭基準面始終維持距離 ds。',
+        '感應器 Pin 1 朝向切換': '感應器 Pin 1 朝向切換',
+        'PIN 1 方向標記': 'PIN 1 方向標記',
         '感應器封裝、光學中心座標與透鏡三視圖皆依據 PixArt / Avago 官方規格書實測建檔，僅供機構設計參考。': '感應器封裝、光學中心座標與透鏡三視圖皆依據 PixArt / Avago 官方規格書實測建檔，僅供機構設計參考。',
 
         // 動態模板字串
@@ -1020,7 +1142,10 @@
         '無透鏡（裸晶直照）': '無透鏡（裸晶直照）',
         '✓ 中心點已置中於射出光中心 (0.00, 0.00)': '✓ 中心點已置中於射出光中心 (0.00, 0.00)',
         '✓ 中心點已置中於 IC 封裝中心 (相對光心 {a}, {b})': '✓ 中心點已置中於 IC 封裝中心 (相對光心 {a}, {b})',
-        '偏心配置：PCB 中心相對光心 ({a}, {b}) mm': '偏心配置：PCB 中心相對光心 ({a}, {b}) mm'
+        '偏心配置：PCB 中心相對光心 ({a}, {b}) mm': '偏心配置：PCB 中心相對光心 ({a}, {b}) mm',
+        '軌跡球 Ø{a} mm (左半 0°~180° 軌跡)': '軌跡球 Ø{a} mm (左半 0°~180° 軌跡)',
+        'Pin 1 朝左 (-U)': 'Pin 1 朝左 (-U)',
+        'Pin 1 朝右 (+U)': 'Pin 1 朝右 (+U)'
       }
     };
 
@@ -1521,7 +1646,15 @@
       pcbMinusY: 10.5,          // 射出光中心至 PCB 下緣 (-Y) 距離 (mm)
       sensorPcbL: 24.0,         // PCB 總長 L = pcbPlusX + pcbMinusX (mm)
       sensorPcbW: 21.0,         // PCB 總寬 W = pcbPlusY + pcbMinusY (mm)
-      sensorPcbT: 1.60          // 感應器 PCB 厚度 (mm)
+      sensorPcbT: 1.60,         // 感應器 PCB 厚度 (mm)
+
+      // Step 4：軌跡球大小與左半邊 0°~180° 方位角 + Pin 1 左右方向 + 側視圖縮放平移
+      ballDia: 34.0,            // 軌跡球直徑 (mm)，常用 16/19/25/33/34/40/44/55
+      sensorAngleDeg: 180.0,    // 左半邊方位角：0° = 正上方, 90° = 正左側水平, 180° = 正下方
+      pin1Side: 'left',         // 'left' (Pin 1 在 -U 側) | 'right' (Pin 1 翻轉至 +U 側)
+      sideZoom: 100,            // 側視組裝預覽縮放百分比 (60 ~ 240)
+      sidePanX: 0,
+      sidePanY: 0
     };
 
     const el = {
@@ -1566,9 +1699,24 @@
       sliderPcbT: document.getElementById('sliderPcbT'),
       inputPcbT: document.getElementById('inputPcbT'),
 
+      // Step 4 元素
+      lblBallStepBadge: document.getElementById('lblBallStepBadge'),
+      lblBallRad: document.getElementById('lblBallRad'),
+      sliderBallDia: document.getElementById('sliderBallDia'),
+      inputBallDia: document.getElementById('inputBallDia'),
+      lblSensorAngleVal: document.getElementById('lblSensorAngleVal'),
+      sliderSensorAngle: document.getElementById('sliderSensorAngle'),
+      inputSensorAngle: document.getElementById('inputSensorAngle'),
+      lblPin1DirVal: document.getElementById('lblPin1DirVal'),
+
+      // 側視圖縮放工具列
+      sliderSideZoom: document.getElementById('sliderSideZoom'),
+      lblSideZoomVal: document.getElementById('lblSideZoomVal'),
+      btnResetSideView: document.getElementById('btnResetSideView'),
+      legBallText: document.getElementById('legBallText'),
+
       win1Sub: document.getElementById('win1Sub'),
       win2Sub: document.getElementById('win2Sub'),
-      win3Sub: document.getElementById('win3Sub'),
 
       sensorTopWrap: document.getElementById('sensorTopWrap'),
       sensorTopCanvas: document.getElementById('sensorTopCanvas'),
@@ -1870,14 +2018,15 @@
       ctx.stroke();
       ctx.restore();
 
-      // Pin 1 圓點標記（左上角）
-      const pin1X = icCx + (-halfL + Math.min(1.5, sensor.bodyL * 0.14)) * scale;
+      // Pin 1 圓點標記（依 pin1Side 左右交替切換）
+      const pin1DirSign = state.pin1Side === 'right' ? 1 : -1;
+      const pin1X = icCx + pin1DirSign * (halfL - Math.min(1.5, sensor.bodyL * 0.14)) * scale;
       const pin1Y = icCy - (halfW - Math.min(1.5, sensor.bodyW * 0.18)) * scale;
       ctx.beginPath();
       ctx.arc(pin1X, pin1Y, Math.max(2.5, 0.35 * scale), 0, Math.PI * 2);
       ctx.fillStyle = '#38bdf8';
       ctx.fill();
-      drawTag(ctx, pin1X - 16, pin1Y - 11, 'PIN 1', '#7dd3fc', 'rgba(11,17,26,0.9)');
+      drawTag(ctx, pin1X + pin1DirSign * 16, pin1Y - 11, 'PIN 1', '#7dd3fc', 'rgba(11,17,26,0.9)');
 
       // 4) 繪製光源孔 / LED 照明位置
       const srcX = icCx + sensor.sourceOffsetX * scale;
@@ -2138,7 +2287,7 @@
     }
 
     // =========================================================================
-    // 模擬窗口 3：側視組裝基準預覽（連動 PCB 長寬厚、限制距離 ds 與透鏡）
+    // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面 Tag、Pin1 方向、球徑與 0°~180° 左半圓位置）
     // =========================================================================
     function renderAssemblySidePreview() {
       const { ctx, w, h } = setupCanvas(el.assemblySideCanvas, el.assemblySideWrap);
@@ -2146,125 +2295,278 @@
       const lens   = LENSES_DB[state.lensId];
       drawGridBackground(ctx, w, h, 20);
 
-      const ballDia = 34.0;
+      const ballDia = state.ballDia;
       const R = ballDia / 2;
       const ds = state.sensorDist;
-      const pcbL = state.sensorPcbL;
       const pcbT = state.sensorPcbT;
       const pl = lens.prismProt;
+      const thetaRad = (state.sensorAngleDeg * Math.PI) / 180;
 
-      const totalH = ballDia + ds + lens.height + sensor.pcbToTopH + 14;
-      const scale = Math.min((h - 46) / totalH, (w - 160) / Math.max(ballDia + 20, pcbL + 20), 9.2);
+      // 局部座標轉換：
+      // 球心 O_ball 為原點 (0, 0)，X 向右為正，Y 向上為正（繪圖時 Y 向下翻轉）。
+      // 方位角 θ_s：0° = 正上方 (0, +1)，90° = 正左側 (-1, 0)，180° = 正下方 (0, -1)。
+      // 徑向單位向量 e_n（球心指向感應器法蘭基準面）：
+      //   nx = -sin(θ_s), ny = cos(θ_s)
+      // 切向單位向量 e_u（沿法蘭基準面，θ_s = 180° 時指向右側 +X，θ_s = 0° 時指向左側 -X）：
+      //   ux = -cos(θ_s), uy = -sin(θ_s)
+      const nx = -Math.sin(thetaRad);
+      const ny =  Math.cos(thetaRad);
+      const ux = -Math.cos(thetaRad);
+      const uy = -Math.sin(thetaRad);
 
-      const cx = w * 0.48;
-      const refY = h * 0.72;
-      const ballBottomY = refY - ds * scale;
-      const ballCenterY = ballBottomY - R * scale;
+      // Pin 1 方向翻轉（-1 = Pin 1 在 -U 側；+1 = Pin 1 翻轉至 +U 側）
+      const pinSign = state.pin1Side === 'right' ? 1 : -1;
+
+      const lensStackH = lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4);
+      const totalStackOut = R + ds + lensStackH + pcbT + sensor.pcbToTopH + 4;
+      const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, Math.max(state.sensorPcbL, lens.length) + 16);
+
+      const baseScale = Math.min((h - 60) / maxExtent, (w - 140) / maxExtent, 9.5);
+      const scale = baseScale * (state.sideZoom / 100);
+
+      // 球心畫布座標（搭配拖曳平移）
+      const ballCx = w * 0.54 + state.sidePanX;
+      const ballCy = h * 0.50 + state.sidePanY;
+
+      // 將局部 (u, n) 座標映射至畫布像素座標 (px, py)
+      // u: 沿法蘭基準面切向（+u 為右手側方向），n: 沿光軸自球心向外（n = R + ds 為法蘭基準面）
+      const toScreen = (u, n) => ({
+        x: ballCx + (u * ux + n * nx) * scale,
+        y: ballCy - (u * uy + n * ny) * scale
+      });
+
+      const drawLocalPoly = (pts, fillStyle, strokeStyle, lineWidth = 1.4, dash = []) => {
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, idx) => {
+          const sp = toScreen(p.u, p.n);
+          if (idx === 0) ctx.moveTo(sp.x, sp.y);
+          else ctx.lineTo(sp.x, sp.y);
+        });
+        ctx.closePath();
+        if (fillStyle) {
+          ctx.fillStyle = fillStyle;
+          ctx.fill();
+        }
+        if (strokeStyle) {
+          ctx.setLineDash(dash);
+          ctx.strokeStyle = strokeStyle;
+          ctx.lineWidth = lineWidth;
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
       const rPx = R * scale;
 
-      // 1) 繪製軌跡球基準輪廓 (Ø34.0 mm)
+      // 1) 繪製左半邊 0°~180° 感應器可移動軌道虛線圓弧
+      const orbitN = R + ds;
       ctx.save();
       ctx.beginPath();
-      ctx.arc(cx, ballCenterY, rPx, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.arc(ballCx, ballCy, orbitN * scale, Math.PI * 0.5, Math.PI * 1.5, false);
+      ctx.strokeStyle = 'rgba(167, 139, 250, 0.38)';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+
+      // 2) 繪製軌跡球輪廓與球心十字
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(ballCx, ballCy, rPx, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.11)';
       ctx.fill();
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 1.8;
       ctx.stroke();
-      ctx.restore();
-      drawTag(ctx, cx, ballCenterY - rPx - 12, '軌跡球基準 Ø34.0 mm', '#38bdf8', 'rgba(11,17,26,0.92)', '#38bdf8');
 
-      // 2) 法蘭基準面線（依 -X 與 +X 延伸）
-      const leftSpanPx  = Math.max(state.pcbMinusX, lens.length / 2) * scale;
-      const rightSpanPx = Math.max(state.pcbPlusX, lens.length / 2) * scale;
+      // 球心十字與垂直參考軸
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 0.9;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(ballCx - rPx - 10, ballCy);
+      ctx.lineTo(ballCx + rPx + 10, ballCy);
+      ctx.moveTo(ballCx, ballCy - rPx - 14);
+      ctx.lineTo(ballCx, ballCy + rPx + 14);
+      ctx.stroke();
+      ctx.restore();
+
+      drawTag(ctx, ballCx + rPx * 0.45, ballCy - rPx * 0.35, `Ø${ballDia.toFixed(1)} mm`, '#38bdf8', 'rgba(11,17,26,0.9)', '#38bdf8');
+
+      // 3) 繪製法蘭基準面 (n = R + ds) 與明確的「法蘭基準面」Tag
+      const flgLeftU  = -Math.max(state.pcbMinusX, state.pcbPlusX, lens.length / 2) - 4;
+      const flgRightU =  Math.max(state.pcbMinusX, state.pcbPlusX, lens.length / 2) + 4;
+      const pFlgL = toScreen(flgLeftU, orbitN);
+      const pFlgR = toScreen(flgRightU, orbitN);
+
       ctx.save();
       ctx.strokeStyle = '#22d3ee';
       ctx.lineWidth = 2.0;
       ctx.beginPath();
-      ctx.moveTo(cx - leftSpanPx - 10, refY);
-      ctx.lineTo(cx + rightSpanPx + 10, refY);
+      ctx.moveTo(pFlgL.x, pFlgL.y);
+      ctx.lineTo(pFlgR.x, pFlgR.y);
       ctx.stroke();
       ctx.restore();
 
-      // 3) 距離 ds 標註線（球底 -> 法蘭基準面）
-      drawLineDimV(
+      const pFlgTag = toScreen(flgRightU + 2, orbitN);
+      drawTag(
         ctx,
-        ballBottomY,
-        refY,
-        cx - leftSpanPx - 16,
-        cx,
-        cx - lens.length * scale * 0.5,
-        `ds = ${ds.toFixed(2)} mm (${sensor.zMin.toFixed(2)}~${sensor.zMax.toFixed(2)})`,
+        pFlgTag.x + (nx >= 0 ? 34 : 34),
+        pFlgTag.y,
+        `${t('法蘭基準面')} (ds=${ds.toFixed(2)})`,
         '#22d3ee',
-        'left'
+        'rgba(11,17,26,0.95)',
+        '#22d3ee'
       );
 
-      // 4) 繪製透鏡模組
+      // 4) 繪製透鏡模組（位於 n ∈ [orbitN, orbitN + lens.height]，稜鏡凸出朝向球體 n ∈ [orbitN - pl, orbitN]）
       if (lens.style !== 'no_lens') {
-        const lensLpx = lens.length * scale;
-        const lensHpx = lens.height * scale;
-        const prismPx = pl * scale;
-        ctx.fillStyle = 'rgba(251, 191, 36, 0.20)';
-        ctx.strokeStyle = '#fbbf24';
-        ctx.lineWidth = 1.4;
-        ctx.fillRect(cx - lensLpx / 2, refY, lensLpx, lensHpx);
-        ctx.strokeRect(cx - lensLpx / 2, refY, lensLpx, lensHpx);
+        const lensOptShift = pinSign * lens.optOffsetX;
+        const lU1 = -lens.length / 2 - lensOptShift;
+        const lU2 =  lens.length / 2 - lensOptShift;
+        drawLocalPoly(
+          [
+            { u: lU1, n: orbitN },
+            { u: lU2, n: orbitN },
+            { u: lU2, n: orbitN + lens.height },
+            { u: lU1, n: orbitN + lens.height }
+          ],
+          'rgba(251, 191, 36, 0.18)',
+          '#fbbf24',
+          1.4
+        );
 
-        if (prismPx > 0.2) {
-          ctx.beginPath();
-          ctx.moveTo(cx - 1.4 * scale, refY);
-          ctx.lineTo(cx + 1.4 * scale, refY);
-          ctx.lineTo(cx, refY - prismPx);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(251, 191, 36, 0.45)';
-          ctx.fill();
+        if (pl > 0.05) {
+          drawLocalPoly(
+            [
+              { u: -1.4, n: orbitN },
+              { u:  1.4, n: orbitN },
+              { u:  0.0, n: orbitN - pl }
+            ],
+            'rgba(251, 191, 36, 0.45)',
+            '#fbbf24',
+            1.2
+          );
         }
       }
 
-      // 5) 繪製以射出光中心為原點之自定義感應器 PCB (-X 至 +X, 厚度 T_pcb)
-      const pcbTopY = lens.style === 'no_lens' ? refY : (refY + Math.max(2.0, lens.height - 2.4) * scale);
-      const pcbLeftPx  = cx - state.pcbMinusX * scale;
-      const pcbRightPx = cx + state.pcbPlusX * scale;
-      const pcbLpx = pcbRightPx - pcbLeftPx;
-      const pcbTpx = Math.max(3, pcbT * scale);
+      // 5) 繪製感應器 PCB（依 pinSign 決定 -X 與 +X 方向，厚度 pcbT）
+      const pcbN1 = orbitN + lensStackH;
+      const pcbN2 = pcbN1 + pcbT;
+      const pcbU1 = pinSign < 0 ? -state.pcbMinusX : -state.pcbPlusX;
+      const pcbU2 = pinSign < 0 ?  state.pcbPlusX  :  state.pcbMinusX;
 
-      ctx.fillStyle = 'rgba(16, 185, 129, 0.28)';
-      ctx.strokeStyle = '#10b981';
-      ctx.lineWidth = 1.5;
-      ctx.fillRect(pcbLeftPx, pcbTopY, pcbLpx, pcbTpx);
-      ctx.strokeRect(pcbLeftPx, pcbTopY, pcbLpx, pcbTpx);
-
-      // 6) 繪製感應器 IC 本體（依 optOffsetX 對齊光學軸線）
-      const icCenterPx = cx - sensor.optOffsetX * scale;
-      const icLpx = sensor.bodyL * scale;
-      const icHpx = Math.max(4, sensor.pcbToTopH * scale);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.25)';
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 1.4;
-      ctx.fillRect(icCenterPx - icLpx / 2, pcbTopY + pcbTpx, icLpx, icHpx);
-      ctx.strokeRect(icCenterPx - icLpx / 2, pcbTopY + pcbTpx, icLpx, icHpx);
-
-      drawTag(
-        ctx,
-        pcbRightPx + 96,
-        pcbTopY + pcbTpx / 2,
-        `PCB -X=${state.pcbMinusX.toFixed(1)} / +X=${state.pcbPlusX.toFixed(1)} (L=${pcbL.toFixed(1)})`,
-        '#6ee7b7',
-        'rgba(11,17,26,0.92)',
-        '#10b981'
+      drawLocalPoly(
+        [
+          { u: pcbU1, n: pcbN1 },
+          { u: pcbU2, n: pcbN1 },
+          { u: pcbU2, n: pcbN2 },
+          { u: pcbU1, n: pcbN2 }
+        ],
+        'rgba(16, 185, 129, 0.28)',
+        '#10b981',
+        1.5
       );
 
-      // 光學中心軸線
+      // 6) 繪製感應器 IC 本體與 Pin 1 方向標記（隨 pin1Side 左右交替切換）
+      const icCenterU = pinSign * sensor.optOffsetX;
+      const icU1 = icCenterU - sensor.bodyL / 2;
+      const icU2 = icCenterU + sensor.bodyL / 2;
+      const icN1 = pcbN2;
+      const icN2 = pcbN2 + sensor.pcbToTopH;
+
+      drawLocalPoly(
+        [
+          { u: icU1, n: icN1 },
+          { u: icU2, n: icN1 },
+          { u: icU2, n: icN2 },
+          { u: icU1, n: icN2 }
+        ],
+        'rgba(56, 189, 248, 0.26)',
+        '#38bdf8',
+        1.5
+      );
+
+      // Pin 1 端面高亮標記與方向箭頭
+      const pin1EndU = pinSign < 0 ? icU1 : icU2;
+      const pPin1Dot = toScreen(pin1EndU - pinSign * 0.6, (icN1 + icN2) / 2);
+      const pPin1Tag = toScreen(pin1EndU + pinSign * 4.5, icN2 + 2.8);
+
       ctx.save();
-      ctx.strokeStyle = '#fb7185';
-      ctx.lineWidth = 1.2;
-      ctx.setLineDash([4, 3]);
       ctx.beginPath();
-      ctx.moveTo(cx, ballCenterY);
-      ctx.lineTo(cx, pcbTopY + pcbTpx + icHpx + 10);
+      ctx.arc(pPin1Dot.x, pPin1Dot.y, Math.max(3.2, 0.45 * scale), 0, Math.PI * 2);
+      ctx.fillStyle = '#fb7185';
+      ctx.fill();
+      ctx.strokeStyle = '#ffe4e6';
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      ctx.moveTo(pPin1Dot.x, pPin1Dot.y);
+      ctx.lineTo(pPin1Tag.x, pPin1Tag.y);
       ctx.stroke();
       ctx.restore();
+
+      const pin1DirText = state.pin1Side === 'left' ? 'PIN 1 ◀ (-U)' : 'PIN 1 ▶ (+U)';
+      drawTag(ctx, pPin1Tag.x, pPin1Tag.y, pin1DirText, '#fda4af', 'rgba(11,17,26,0.95)', '#fb7185');
+
+      // 7) 球心至感應器光軸虛線與方位角標示
+      const pBallCenter = toScreen(0, 0);
+      const pBallSurf   = toScreen(0, R);
+      const pFlgCenter  = toScreen(0, orbitN);
+      const pIcTop      = toScreen(0, icN2 + 3.5);
+
+      ctx.save();
+      ctx.strokeStyle = '#fb7185';
+      ctx.lineWidth = 1.3;
+      ctx.setLineDash([4, 3]);
+      ctx.beginPath();
+      ctx.moveTo(pBallCenter.x, pBallCenter.y);
+      ctx.lineTo(pIcTop.x, pIcTop.y);
+      ctx.stroke();
+
+      // 距離 ds 高亮線段（球面 -> 法蘭基準面）
+      ctx.setLineDash([]);
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      ctx.moveTo(pBallSurf.x, pBallSurf.y);
+      ctx.lineTo(pFlgCenter.x, pFlgCenter.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // 方位角圓弧標記（從正上方 0° 逆時針畫至 θ_s）
+      if (state.sensorAngleDeg > 2) {
+        const arcR = Math.min(24, rPx * 0.42);
+        ctx.save();
+        ctx.beginPath();
+        // Canvas 角度：正上方為 -PI/2，逆時針轉 thetaRad 為 -PI/2 - thetaRad
+        ctx.arc(ballCx, ballCy, arcR, -Math.PI / 2, -Math.PI / 2 - thetaRad, true);
+        ctx.strokeStyle = '#a78bfa';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      const midAngRad = thetaRad / 2;
+      const angLabelR = Math.min(36, rPx * 0.58);
+      drawTag(
+        ctx,
+        ballCx - Math.sin(midAngRad) * angLabelR,
+        ballCy - Math.cos(midAngRad) * angLabelR,
+        `θ=${state.sensorAngleDeg.toFixed(1)}°`,
+        '#c4b5fd',
+        'rgba(11,17,26,0.9)',
+        '#a78bfa'
+      );
     }
+
+    // =========================================================================
+    // UI 建構與同步邏輯
+    // =========================================================================
 
     // =========================================================================
     // UI 建構與同步邏輯
@@ -2482,11 +2784,45 @@
         b.classList.toggle('active', Math.abs(parseFloat(b.dataset.pcbt) - state.sensorPcbT) < 1e-3);
       });
 
+      // 5) 更新 Step 4 軌跡球直徑、180° 方位角、Pin 1 方向與側視縮放 UI
+      el.lblBallStepBadge.textContent = `Ø${state.ballDia.toFixed(1)} / ${state.sensorAngleDeg.toFixed(0)}°`;
+      el.lblBallRad.textContent = (state.ballDia / 2).toFixed(2);
+      if (document.activeElement !== el.inputBallDia) {
+        el.inputBallDia.value = state.ballDia.toFixed(1);
+      }
+      el.sliderBallDia.value = Math.min(65, Math.max(12, state.ballDia));
+
+      document.querySelectorAll('.ball-dia-btn').forEach(b => {
+        b.classList.toggle('active', Math.abs(parseFloat(b.dataset.ball) - state.ballDia) < 0.05);
+      });
+
+      let angHint = '';
+      if (Math.abs(state.sensorAngleDeg) < 0.1) angHint = ' (正上方)';
+      else if (Math.abs(state.sensorAngleDeg - 90) < 0.1) angHint = ' (正左側)';
+      else if (Math.abs(state.sensorAngleDeg - 180) < 0.1) angHint = ' (正下方)';
+      el.lblSensorAngleVal.textContent = `${state.sensorAngleDeg.toFixed(1)}°${angHint}`;
+      if (document.activeElement !== el.inputSensorAngle) {
+        el.inputSensorAngle.value = state.sensorAngleDeg.toFixed(1);
+      }
+      el.sliderSensorAngle.value = state.sensorAngleDeg;
+
+      document.querySelectorAll('.angle-btn').forEach(b => {
+        b.classList.toggle('active', Math.abs(parseFloat(b.dataset.ang) - state.sensorAngleDeg) < 0.1);
+      });
+
+      el.lblPin1DirVal.textContent = state.pin1Side === 'left' ? t('Pin 1 朝左 (-U)') : t('Pin 1 朝右 (+U)');
+      document.querySelectorAll('.pin1-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.pin1 === state.pin1Side);
+      });
+
+      el.sliderSideZoom.value = state.sideZoom;
+      el.lblSideZoomVal.textContent = `${state.sideZoom}%`;
+      el.legBallText.textContent = t('軌跡球 Ø{a} mm (左半 0°~180° 軌跡)', { a: state.ballDia.toFixed(1) });
+
       // 更新頂部狀態與各視窗副標題
-      el.topStatusPill.textContent = `${sensor.name} + ${lens.id} ｜ ds = ${state.sensorDist.toFixed(2)} mm (限制 ${sensor.zMin.toFixed(2)}~${sensor.zMax.toFixed(2)})`;
+      el.topStatusPill.textContent = `${sensor.name} + ${lens.id} ｜ Ø${state.ballDia.toFixed(1)} @ ${state.sensorAngleDeg.toFixed(0)}° ｜ ds=${state.sensorDist.toFixed(2)}mm`;
       el.win1Sub.textContent = `${sensor.name} (${sensor.pkgType}) ｜ ${sensor.optFromPin1Label}`;
       el.win2Sub.textContent = `${lens.name} ｜ ${lens.length.toFixed(2)} × ${lens.width.toFixed(2)} × ${lens.height.toFixed(2)} mm`;
-      el.win3Sub.textContent = `PCB -X=${state.pcbMinusX.toFixed(1)}/+X=${state.pcbPlusX.toFixed(1)} (L=${state.sensorPcbL.toFixed(1)}) ｜ ds=${state.sensorDist.toFixed(2)} mm`;
     }
 
     function updateAll() {
@@ -2676,6 +3012,114 @@
           updateAll();
         });
       });
+
+      // Step 4：軌跡球直徑輸入與常用預設按鈕
+      el.sliderBallDia.addEventListener('input', () => {
+        state.ballDia = parseFloat(el.sliderBallDia.value);
+        el.inputBallDia.value = state.ballDia.toFixed(1);
+        updateAll();
+      });
+      el.inputBallDia.addEventListener('input', () => {
+        const v = parseFloat(el.inputBallDia.value);
+        if (!isNaN(v) && v >= 10.0 && v <= 80.0) {
+          state.ballDia = v;
+          updateAll();
+        }
+      });
+      el.inputBallDia.addEventListener('blur', () => {
+        const v = parseFloat(el.inputBallDia.value);
+        state.ballDia = isNaN(v) ? 34.0 : Math.min(80.0, Math.max(10.0, v));
+        el.inputBallDia.value = state.ballDia.toFixed(1);
+        updateAll();
+      });
+      document.querySelectorAll('.ball-dia-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.ballDia = parseFloat(b.dataset.ball);
+          updateAll();
+        });
+      });
+
+      // Step 4：左半邊 0°~180° 感應器方位角控制
+      el.sliderSensorAngle.addEventListener('input', () => {
+        state.sensorAngleDeg = parseFloat(el.sliderSensorAngle.value);
+        el.inputSensorAngle.value = state.sensorAngleDeg.toFixed(1);
+        updateAll();
+      });
+      el.inputSensorAngle.addEventListener('input', () => {
+        const v = parseFloat(el.inputSensorAngle.value);
+        if (!isNaN(v) && v >= 0 && v <= 180) {
+          state.sensorAngleDeg = v;
+          updateAll();
+        }
+      });
+      el.inputSensorAngle.addEventListener('blur', () => {
+        const v = parseFloat(el.inputSensorAngle.value);
+        state.sensorAngleDeg = isNaN(v) ? 180 : Math.min(180, Math.max(0, v));
+        el.inputSensorAngle.value = state.sensorAngleDeg.toFixed(1);
+        updateAll();
+      });
+      document.querySelectorAll('.angle-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.sensorAngleDeg = parseFloat(b.dataset.ang);
+          updateAll();
+        });
+      });
+
+      // Step 4：Pin 1 左右交替切換
+      document.querySelectorAll('.pin1-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.pin1Side = b.dataset.pin1;
+          updateAll();
+        });
+      });
+
+      // 側視圖縮放、滾輪縮放、拖曳平移與重設視角
+      el.sliderSideZoom.addEventListener('input', () => {
+        state.sideZoom = parseInt(el.sliderSideZoom.value, 10);
+        el.lblSideZoomVal.textContent = `${state.sideZoom}%`;
+        renderAssemblySidePreview();
+      });
+      el.btnResetSideView.addEventListener('click', () => {
+        state.sideZoom = 100;
+        state.sidePanX = 0;
+        state.sidePanY = 0;
+        el.sliderSideZoom.value = 100;
+        el.lblSideZoomVal.textContent = '100%';
+        renderAssemblySidePreview();
+      });
+
+      let sideDragging = false;
+      let sStartX = 0, sStartY = 0, sInitPanX = 0, sInitPanY = 0;
+      el.assemblySideCanvas.addEventListener('pointerdown', (e) => {
+        sideDragging = true;
+        sStartX = e.clientX;
+        sStartY = e.clientY;
+        sInitPanX = state.sidePanX;
+        sInitPanY = state.sidePanY;
+        el.assemblySideCanvas.style.cursor = 'grabbing';
+        el.assemblySideCanvas.setPointerCapture(e.pointerId);
+      });
+      el.assemblySideCanvas.addEventListener('pointermove', (e) => {
+        if (!sideDragging) return;
+        state.sidePanX = sInitPanX + (e.clientX - sStartX);
+        state.sidePanY = sInitPanY + (e.clientY - sStartY);
+        renderAssemblySidePreview();
+      });
+      const stopSideDrag = () => {
+        sideDragging = false;
+        el.assemblySideCanvas.style.cursor = 'grab';
+      };
+      el.assemblySideCanvas.addEventListener('pointerup', stopSideDrag);
+      el.assemblySideCanvas.addEventListener('pointercancel', stopSideDrag);
+      el.assemblySideCanvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const delta = e.deltaY < 0 ? 10 : -10;
+        state.sideZoom = Math.min(240, Math.max(60, state.sideZoom + delta));
+        el.sliderSideZoom.value = state.sideZoom;
+        el.lblSideZoomVal.textContent = `${state.sideZoom}%`;
+        renderAssemblySidePreview();
+      }, { passive: false });
+
 
       // RWD 自適應重繪三個模擬視窗
       const ro = new ResizeObserver(() => {
