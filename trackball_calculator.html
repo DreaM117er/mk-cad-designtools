@@ -385,6 +385,28 @@
       gap: 6px;
     }
 
+    .warn-pill {
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: rgba(251, 113, 133, 0.1);
+      border: 1px solid rgba(251, 113, 133, 0.45);
+      color: #fda4af;
+      line-height: 1.5;
+    }
+
+    .warn-pill.is-ok {
+      background: rgba(16, 185, 129, 0.1);
+      border-color: rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    input:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
     .center-status-pill.is-offset {
       background: rgba(251, 191, 36, 0.1);
       border-color: rgba(251, 191, 36, 0.4);
@@ -990,6 +1012,96 @@
         </div>
       </section>
 
+      <!-- 步驟 5：底面基準（球心高 = r + d）與主 PCB 聯動 -->
+      <section class="panel" id="panelStep5">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="step-badge" style="background: rgba(163,230,53,0.2); color: var(--lime);">STEP 5</span>
+            <span data-i18n="step5Title">底面基準與主 PCB 配置</span>
+          </div>
+          <span id="lblBaseStepBadge" class="hint-text">d=12.0 mm</span>
+        </div>
+
+        <!-- 功能一：球面最低點到底面距離 d -->
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <label for="inputBaseD" class="ctrl-label" data-i18n="baseDLabel">球底到底面距離 d</label>
+            <span class="hint-text">球心高 <strong id="lblCenterH" style="color: var(--lime);">29.00</strong> mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderBaseD" type="range" min="-10.0" max="30.0" step="0.5" value="12.0" />
+            <div class="num-wrap">
+              <input id="inputBaseD" type="number" min="-10.0" max="30.0" step="0.1" value="12.0" />
+              <span>mm</span>
+            </div>
+          </div>
+          <div class="ref-note" data-i18n="baseDNote">
+            定義基準：球心高度 = r + d，球頂總高 = 2r + d（目前 <span id="lblTotalH">46.00</span> mm）。d 可為負值，代表球底沉入底面以下，底殼需開沉孔避讓。
+          </div>
+        </div>
+
+        <!-- 功能二：主 PCB 厚度與高度 -->
+        <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div class="ctrl-head">
+            <label for="inputMainPcbT" class="ctrl-label" data-i18n="mainPcbTLabel">主 PCB 厚度</label>
+            <span id="lblMainPcbTVal" class="ctrl-val">1.60 mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderMainPcbT" type="range" min="0.40" max="3.20" step="0.05" value="1.60" />
+            <div class="num-wrap">
+              <input id="inputMainPcbT" type="number" min="0.40" max="3.20" step="0.05" value="1.60" />
+              <span>mm</span>
+            </div>
+          </div>
+          <div class="seg-grid-4">
+            <button type="button" class="seg-btn main-pcb-t-btn" data-mpcbt="0.8">0.8</button>
+            <button type="button" class="seg-btn main-pcb-t-btn" data-mpcbt="1.0">1.0</button>
+            <button type="button" class="seg-btn main-pcb-t-btn" data-mpcbt="1.2">1.2</button>
+            <button type="button" class="seg-btn main-pcb-t-btn active" data-mpcbt="1.6">1.6</button>
+          </div>
+        </div>
+
+        <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div class="ctrl-head">
+            <span class="ctrl-label" data-i18n="linkMainPcbLabel">主 PCB 與感應器 PCB 聯動</span>
+            <span id="lblLinkState" class="ctrl-val" style="color: var(--lime);">聯動開啟</span>
+          </div>
+          <div class="offset-grid-2">
+            <button type="button" class="seg-btn link-main-btn active" data-link="on">聯動開啟<small>跟隨感應器 PCB</small></button>
+            <button type="button" class="seg-btn link-main-btn" data-link="off">聯動關閉<small>獨立自定義高度</small></button>
+          </div>
+          <div class="ctrl-head" style="margin-top: 8px;">
+            <label for="inputLinkDist" class="ctrl-label" data-i18n="linkDistLabel">聯動距離（主 PCB 底面 − 感應器 PCB 中心高度）</label>
+          </div>
+          <div class="slider-row">
+            <input id="sliderLinkDist" type="range" min="-20.0" max="20.0" step="0.5" value="0.0" />
+            <div class="num-wrap">
+              <input id="inputLinkDist" type="number" min="-20.0" max="20.0" step="0.1" value="0.0" />
+              <span>mm</span>
+            </div>
+          </div>
+          <div class="ctrl-head" style="margin-top: 8px;">
+            <label for="inputMainPcbH" class="ctrl-label" data-i18n="mainPcbHLabel">主 PCB 底面離底面高度</label>
+            <span id="lblMainPcbHVal" class="ctrl-val">-- mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderMainPcbH" type="range" min="0.0" max="40.0" step="0.5" value="4.7" />
+            <div class="num-wrap">
+              <input id="inputMainPcbH" type="number" min="-10.0" max="60.0" step="0.1" value="4.7" />
+              <span>mm</span>
+            </div>
+          </div>
+          <div class="ref-note" data-i18n="linkNote">
+            聯動定義：感應器 PCB 隨方位角傾斜，以其中心點的垂直高度為基準，主 PCB 底面平面 = 該高度 + 聯動距離（可正可負）。聯動開啟時主 PCB 高度自動跟隨、不可直接編輯；關閉時聯動距離不可編輯。
+          </div>
+        </div>
+
+        <!-- 干涉提示 -->
+        <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+          <div id="step5WarnBox" class="warn-pill is-ok">✓ 無干涉</div>
+        </div>
+      </section>
+
     </aside>
 
     <!-- 右側多視窗模擬舞台 -->
@@ -1062,6 +1174,8 @@
           <div class="legend-item"><span class="swatch" style="background: #064e3b; border: 1px solid #10b981;"></span><span data-i18n="legCustomPcb">自定義感應器 PCB (L×W×T)</span></div>
           <div class="legend-item"><span class="swatch" style="background: rgba(251,191,36,0.22); border: 1.5px solid #fbbf24;"></span><span data-i18n="legSensorLens">感測器＋匹配透鏡模組</span></div>
           <div class="legend-item"><span class="swatch" style="background: #fb7185;"></span><span data-i18n="legPin1Dir">PIN 1 方向標記</span></div>
+          <div class="legend-item"><span class="swatch" style="background: #a3e635;"></span><span data-i18n="legBasePlane">底面（底殼內側平面）</span></div>
+          <div class="legend-item"><span class="swatch" style="background: rgba(163,230,53,0.25); border: 1px solid #a3e635;"></span><span data-i18n="legMainPcb">主 PCB</span></div>
         </div>
       </div>
 
@@ -1144,7 +1258,21 @@
         '偏心配置：PCB 中心相對光心 ({a}, {b}) mm': '偏心配置：PCB 中心相對光心 ({a}, {b}) mm',
         '軌跡球 Ø{a} mm (左半 0°~180° 軌跡)': '軌跡球 Ø{a} mm (左半 0°~180° 軌跡)',
         'Pin 1 朝左 (-U)': 'Pin 1 朝左 (-U)',
-        'Pin 1 朝右 (+U)': 'Pin 1 朝右 (+U)'
+        'Pin 1 朝右 (+U)': 'Pin 1 朝右 (+U)',
+        '底面基準與主 PCB 配置': '底面基準與主 PCB 配置',
+        '球底到底面距離 d': '球底到底面距離 d',
+        '主 PCB 厚度': '主 PCB 厚度',
+        '主 PCB 與感應器 PCB 聯動': '主 PCB 與感應器 PCB 聯動',
+        '聯動距離（主 PCB 底面 − 感應器 PCB 中心高度）': '聯動距離（主 PCB 底面 − 感應器 PCB 中心高度）',
+        '主 PCB 底面離底面高度': '主 PCB 底面離底面高度',
+        '底面（底殼內側平面）': '底面（底殼內側平面）',
+        '主 PCB': '主 PCB',
+        '底面': '底面',
+        '球底低於底面，需沉孔': '球底低於底面，需沉孔',
+        '✓ 無干涉': '✓ 無干涉',
+        '⚠ 感應器模組最低點低於底面 {a} mm': '⚠ 感應器模組最低點低於底面 {a} mm',
+        '⚠ 主 PCB 與球體干涉，需開孔避讓': '⚠ 主 PCB 與球體干涉，需開孔避讓',
+        '⚠ 球底低於底面 {a} mm，需沉孔': '⚠ 球底低於底面 {a} mm，需沉孔'
       }
     };
 
@@ -1653,7 +1781,14 @@
       pin1Side: 'left',         // 'left' (Pin 1 在 -U 側) | 'right' (Pin 1 翻轉至 +U 側)
       sideZoom: 100,            // 側視組裝預覽縮放百分比 (60 ~ 240)
       sidePanX: 0,
-      sidePanY: 0
+      sidePanY: 0,
+
+      // Step 5：底面基準（球心高 = r + d）與主 PCB 聯動
+      ballBaseD: 12.0,          // 球面最低點到底面距離 d (mm)，可為負（球沉入底面）
+      mainPcbT: 1.60,           // 主 PCB 厚度 (mm)
+      mainPcbH: 4.7,            // 主 PCB 底面離底面高度 (mm)，聯動開啟時自動計算
+      linkMainPcb: true,        // 主 PCB 是否與感應器 PCB 聯動
+      linkDist: 0.0             // 聯動距離：主 PCB 底面平面 − 感應器 PCB 中心點垂直高度 (mm)
     };
 
     const el = {
@@ -1707,6 +1842,23 @@
       sliderSensorAngle: document.getElementById('sliderSensorAngle'),
       inputSensorAngle: document.getElementById('inputSensorAngle'),
       lblPin1DirVal: document.getElementById('lblPin1DirVal'),
+
+      // Step 5 元素
+      lblBaseStepBadge: document.getElementById('lblBaseStepBadge'),
+      lblCenterH: document.getElementById('lblCenterH'),
+      lblTotalH: document.getElementById('lblTotalH'),
+      sliderBaseD: document.getElementById('sliderBaseD'),
+      inputBaseD: document.getElementById('inputBaseD'),
+      lblMainPcbTVal: document.getElementById('lblMainPcbTVal'),
+      sliderMainPcbT: document.getElementById('sliderMainPcbT'),
+      inputMainPcbT: document.getElementById('inputMainPcbT'),
+      lblLinkState: document.getElementById('lblLinkState'),
+      sliderLinkDist: document.getElementById('sliderLinkDist'),
+      inputLinkDist: document.getElementById('inputLinkDist'),
+      lblMainPcbHVal: document.getElementById('lblMainPcbHVal'),
+      sliderMainPcbH: document.getElementById('sliderMainPcbH'),
+      inputMainPcbH: document.getElementById('inputMainPcbH'),
+      step5WarnBox: document.getElementById('step5WarnBox'),
 
       // 側視圖縮放工具列
       sliderSideZoom: document.getElementById('sliderSideZoom'),
@@ -2288,6 +2440,70 @@
     // =========================================================================
     // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面 Tag、Pin1 方向、球徑與 0°~180° 左半圓位置）
     // =========================================================================
+
+    // =========================================================================
+    // Step 5 幾何計算：底面、主 PCB 聯動、干涉檢查
+    // 世界座標：球心為原點，Y 向上為正。底面 Y = -(r + d)。
+    // =========================================================================
+    function computeStep5Geometry() {
+      const sensor = SENSORS_DB[state.sensorId];
+      const lens   = LENSES_DB[state.lensId];
+      const R = state.ballDia / 2;
+      const ds = state.sensorDist;
+      const thetaRad = (state.sensorAngleDeg * Math.PI) / 180;
+      const nx = -Math.sin(thetaRad), ny = Math.cos(thetaRad);
+      const ux = -Math.cos(thetaRad), uy = -Math.sin(thetaRad);
+      const pinSign = state.pin1Side === 'right' ? 1 : -1;
+      const lensStackH = lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4);
+      const orbitN = R + ds;
+      const pcbN1 = orbitN + lensStackH;
+      const pcbN2 = pcbN1 + state.sensorPcbT;
+      const pcbU1 = pinSign < 0 ? -state.pcbMinusX : -state.pcbPlusX;
+      const pcbU2 = pinSign < 0 ?  state.pcbPlusX  :  state.pcbMinusX;
+      const icCenterU = pinSign * sensor.optOffsetX;
+      const icU1 = icCenterU - sensor.bodyL / 2;
+      const icU2 = icCenterU + sensor.bodyL / 2;
+      const icN2 = pcbN2 + sensor.pcbToTopH;
+      const lensOptShift = pinSign * lens.optOffsetX;
+      const lU1 = -lens.length / 2 - lensOptShift;
+      const lU2 =  lens.length / 2 - lensOptShift;
+
+      const worldY = (u, n) => u * uy + n * ny;
+      // 感應器 PCB 中心點垂直高度（聯動基準）
+      const sensorPcbCenterY = worldY((pcbU1 + pcbU2) / 2, (pcbN1 + pcbN2) / 2);
+
+      const baseY = -(R + state.ballBaseD);
+      let mainPcbH = state.mainPcbH;
+      if (state.linkMainPcb) {
+        mainPcbH = (sensorPcbCenterY + state.linkDist) - baseY;
+      }
+      const mainPcbBottomY = baseY + mainPcbH;
+      const mainPcbTopY = mainPcbBottomY + state.mainPcbT;
+
+      // 感應器模組外廓最低點：透鏡 / 感應器 PCB / IC 矩形四角 + 稜鏡尖端
+      const corners = [];
+      if (lens.style !== 'no_lens') {
+        corners.push([lU1, orbitN], [lU2, orbitN], [lU1, orbitN + lens.height], [lU2, orbitN + lens.height]);
+        if (lens.prismProt > 0.05) corners.push([0, orbitN - lens.prismProt]);
+      }
+      corners.push([pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]);
+      corners.push([icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]);
+      const moduleMinY = Math.min(...corners.map(c => worldY(c[0], c[1])));
+
+      // 主 PCB 與球體干涉：水平板帶（水平範圍涵蓋球體）與球的最近距離 < r
+      const closestY = Math.max(mainPcbBottomY, Math.min(mainPcbTopY, 0));
+      const mainPcbHitsBall = Math.abs(closestY) < R - 1e-6;
+
+      return {
+        R, baseY, sensorPcbCenterY, mainPcbH, mainPcbBottomY, mainPcbTopY,
+        moduleMinY,
+        moduleBelowBase: moduleMinY < baseY - 1e-6,
+        moduleBelowBy: baseY - moduleMinY,
+        mainPcbHitsBall,
+        ballBelowBase: state.ballBaseD < -1e-6
+      };
+    }
+
     function renderAssemblySidePreview() {
       const { ctx, w, h } = setupCanvas(el.assemblySideCanvas, el.assemblySideWrap);
       const sensor = SENSORS_DB[state.sensorId];
@@ -2318,7 +2534,9 @@
 
       const lensStackH = lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4);
       const totalStackOut = R + ds + lensStackH + pcbT + sensor.pcbToTopH + 4;
-      const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, Math.max(state.sensorPcbL, lens.length) + 16);
+      const g5 = computeStep5Geometry();
+      const baseExtent = Math.abs(g5.baseY) + 8;
+      const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, Math.max(state.sensorPcbL, lens.length) + 16, baseExtent * 1.5);
 
       const baseScale = Math.min((h - 60) / maxExtent, (w - 140) / maxExtent, 9.5);
       const scale = baseScale * (state.sideZoom / 100);
@@ -2549,6 +2767,73 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
+      }
+
+
+      // 8) Step 5：底面（水平線＋斜線陰影）與主 PCB
+      {
+        const basePy = ballCy - g5.baseY * scale;
+        const groundHalf = Math.max(rPx + 46, w * 0.42);
+        const gx1 = ballCx - groundHalf, gx2 = ballCx + groundHalf;
+        ctx.save();
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(gx1, basePy);
+        ctx.lineTo(gx2, basePy);
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(163, 230, 53, 0.45)';
+        ctx.lineWidth = 1.1;
+        for (let hx = gx1 + 4; hx < gx2; hx += 14) {
+          ctx.beginPath();
+          ctx.moveTo(hx, basePy);
+          ctx.lineTo(hx - 7, basePy + 8);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // d 間隙段標示（球底 -> 底面，右側垂直段）
+        const ballBottomPy = ballCy + rPx;
+        const dimX = ballCx + rPx + 26;
+        ctx.save();
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 1.2;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(ballCx, ballBottomPy);
+        ctx.lineTo(dimX + 6, ballBottomPy);
+        ctx.moveTo(gx1, basePy);
+        ctx.lineTo(dimX + 6, basePy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(dimX, ballBottomPy);
+        ctx.lineTo(dimX, basePy);
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, dimX + 30, (ballBottomPy + basePy) / 2,
+          `d=${state.ballBaseD.toFixed(1)}`, '#bef264', 'rgba(11,17,26,0.92)', '#a3e635');
+        drawTag(ctx, gx1 + 34, basePy + 18, t('底面'), '#bef264', 'rgba(11,17,26,0.92)', '#a3e635');
+        if (g5.ballBelowBase) {
+          drawTag(ctx, ballCx, basePy + 34, t('球底低於底面，需沉孔'),
+            '#fda4af', 'rgba(11,17,26,0.95)', '#fb7185');
+        }
+
+        // 主 PCB 水平長條
+        const mpTopPy = ballCy - g5.mainPcbTopY * scale;
+        const mpBotPy = ballCy - g5.mainPcbBottomY * scale;
+        ctx.save();
+        ctx.fillStyle = g5.mainPcbHitsBall ? 'rgba(251, 113, 133, 0.30)' : 'rgba(163, 230, 53, 0.22)';
+        ctx.strokeStyle = g5.mainPcbHitsBall ? '#fb7185' : '#a3e635';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.rect(gx1, mpTopPy, gx2 - gx1, Math.max(2, mpBotPy - mpTopPy));
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, gx2 - 40, (mpTopPy + mpBotPy) / 2, t('主 PCB'),
+          g5.mainPcbHitsBall ? '#fda4af' : '#bef264', 'rgba(11,17,26,0.92)',
+          g5.mainPcbHitsBall ? '#fb7185' : '#a3e635');
       }
 
       const midAngRad = thetaRad / 2;
@@ -2815,6 +3100,52 @@
         b.classList.toggle('active', b.dataset.pin1 === state.pin1Side);
       });
 
+      // 6) 更新 Step 5 底面 d、主 PCB 與聯動 UI
+      {
+        const g5 = computeStep5Geometry();
+        if (state.linkMainPcb) state.mainPcbH = Math.round(g5.mainPcbH * 100) / 100;
+        const R5 = state.ballDia / 2;
+        el.lblBaseStepBadge.textContent = `d=${state.ballBaseD.toFixed(1)} mm`;
+        el.lblCenterH.textContent = (R5 + state.ballBaseD).toFixed(2);
+        el.lblTotalH.textContent = (2 * R5 + state.ballBaseD).toFixed(2);
+        if (document.activeElement !== el.inputBaseD) el.inputBaseD.value = state.ballBaseD.toFixed(1);
+        el.sliderBaseD.value = Math.min(30, Math.max(-10, state.ballBaseD));
+
+        el.lblMainPcbTVal.textContent = `${state.mainPcbT.toFixed(2)} mm`;
+        if (document.activeElement !== el.inputMainPcbT) el.inputMainPcbT.value = state.mainPcbT.toFixed(2);
+        el.sliderMainPcbT.value = state.mainPcbT.toFixed(2);
+        document.querySelectorAll('.main-pcb-t-btn').forEach(b => {
+          b.classList.toggle('active', Math.abs(parseFloat(b.dataset.mpcbt) - state.mainPcbT) < 1e-3);
+        });
+
+        el.lblLinkState.textContent = state.linkMainPcb ? '聯動開啟' : '聯動關閉';
+        document.querySelectorAll('.link-main-btn').forEach(b => {
+          b.classList.toggle('active', (b.dataset.link === 'on') === state.linkMainPcb);
+        });
+        el.sliderLinkDist.disabled = !state.linkMainPcb;
+        el.inputLinkDist.disabled = !state.linkMainPcb;
+        if (document.activeElement !== el.inputLinkDist) el.inputLinkDist.value = state.linkDist.toFixed(1);
+        el.sliderLinkDist.value = Math.min(20, Math.max(-20, state.linkDist));
+
+        el.sliderMainPcbH.disabled = state.linkMainPcb;
+        el.inputMainPcbH.disabled = state.linkMainPcb;
+        el.lblMainPcbHVal.textContent = `${state.mainPcbH.toFixed(2)} mm`;
+        if (document.activeElement !== el.inputMainPcbH) el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
+        el.sliderMainPcbH.value = Math.min(40, Math.max(0, state.mainPcbH));
+
+        const warns = [];
+        if (g5.ballBelowBase) warns.push(t('⚠ 球底低於底面 {a} mm，需沉孔', { a: Math.abs(state.ballBaseD).toFixed(2) }));
+        if (g5.moduleBelowBase) warns.push(t('⚠ 感應器模組最低點低於底面 {a} mm', { a: g5.moduleBelowBy.toFixed(2) }));
+        if (g5.mainPcbHitsBall) warns.push(t('⚠ 主 PCB 與球體干涉，需開孔避讓'));
+        if (warns.length) {
+          el.step5WarnBox.className = 'warn-pill';
+          el.step5WarnBox.innerHTML = warns.map(x => `<div>${x}</div>`).join('');
+        } else {
+          el.step5WarnBox.className = 'warn-pill is-ok';
+          el.step5WarnBox.textContent = t('✓ 無干涉');
+        }
+      }
+
       el.sliderSideZoom.value = state.sideZoom;
       el.lblSideZoomVal.textContent = `${state.sideZoom}%`;
       el.legBallText.textContent = t('軌跡球 Ø{a} mm (左半 0°~180° 軌跡)', { a: state.ballDia.toFixed(1) });
@@ -3071,6 +3402,101 @@
           state.pin1Side = b.dataset.pin1;
           updateAll();
         });
+      });
+
+
+      // Step 5：底面距離 d（允許負值）
+      el.sliderBaseD.addEventListener('input', () => {
+        state.ballBaseD = parseFloat(el.sliderBaseD.value);
+        el.inputBaseD.value = state.ballBaseD.toFixed(1);
+        updateAll();
+      });
+      el.inputBaseD.addEventListener('input', () => {
+        const v = parseFloat(el.inputBaseD.value);
+        if (!isNaN(v) && v >= -10.0 && v <= 30.0) {
+          state.ballBaseD = v;
+          updateAll();
+        }
+      });
+      el.inputBaseD.addEventListener('blur', () => {
+        const v = parseFloat(el.inputBaseD.value);
+        state.ballBaseD = isNaN(v) ? 12.0 : Math.min(30.0, Math.max(-10.0, v));
+        el.inputBaseD.value = state.ballBaseD.toFixed(1);
+        updateAll();
+      });
+
+      // Step 5：主 PCB 厚度
+      el.sliderMainPcbT.addEventListener('input', () => {
+        state.mainPcbT = parseFloat(el.sliderMainPcbT.value);
+        el.inputMainPcbT.value = state.mainPcbT.toFixed(2);
+        updateAll();
+      });
+      el.inputMainPcbT.addEventListener('input', () => {
+        const v = parseFloat(el.inputMainPcbT.value);
+        if (!isNaN(v) && v >= 0.40 && v <= 3.20) {
+          state.mainPcbT = v;
+          el.sliderMainPcbT.value = v;
+          updateAll();
+        }
+      });
+      el.inputMainPcbT.addEventListener('blur', () => {
+        const v = parseFloat(el.inputMainPcbT.value);
+        state.mainPcbT = isNaN(v) ? 1.60 : Math.min(3.20, Math.max(0.40, v));
+        el.inputMainPcbT.value = state.mainPcbT.toFixed(2);
+        el.sliderMainPcbT.value = state.mainPcbT;
+        updateAll();
+      });
+      document.querySelectorAll('.main-pcb-t-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.mainPcbT = parseFloat(b.dataset.mpcbt);
+          el.sliderMainPcbT.value = state.mainPcbT;
+          el.inputMainPcbT.value = state.mainPcbT.toFixed(2);
+          updateAll();
+        });
+      });
+
+      // Step 5：聯動開關、聯動距離、主 PCB 高度（聯動時高度自動跟隨）
+      document.querySelectorAll('.link-main-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.linkMainPcb = b.dataset.link === 'on';
+          updateAll();
+        });
+      });
+      el.sliderLinkDist.addEventListener('input', () => {
+        state.linkDist = parseFloat(el.sliderLinkDist.value);
+        el.inputLinkDist.value = state.linkDist.toFixed(1);
+        updateAll();
+      });
+      el.inputLinkDist.addEventListener('input', () => {
+        const v = parseFloat(el.inputLinkDist.value);
+        if (!isNaN(v) && v >= -20.0 && v <= 20.0) {
+          state.linkDist = v;
+          updateAll();
+        }
+      });
+      el.inputLinkDist.addEventListener('blur', () => {
+        const v = parseFloat(el.inputLinkDist.value);
+        state.linkDist = isNaN(v) ? 0.0 : Math.min(20.0, Math.max(-20.0, v));
+        el.inputLinkDist.value = state.linkDist.toFixed(1);
+        updateAll();
+      });
+      el.sliderMainPcbH.addEventListener('input', () => {
+        state.mainPcbH = parseFloat(el.sliderMainPcbH.value);
+        el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
+        updateAll();
+      });
+      el.inputMainPcbH.addEventListener('input', () => {
+        const v = parseFloat(el.inputMainPcbH.value);
+        if (!isNaN(v) && v >= -10.0 && v <= 60.0) {
+          state.mainPcbH = v;
+          updateAll();
+        }
+      });
+      el.inputMainPcbH.addEventListener('blur', () => {
+        const v = parseFloat(el.inputMainPcbH.value);
+        state.mainPcbH = isNaN(v) ? 4.7 : Math.min(60.0, Math.max(-10.0, v));
+        el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
+        updateAll();
       });
 
       // 側視圖縮放、滾輪縮放、拖曳平移與重設視角
