@@ -1105,7 +1105,7 @@
             <span id="lblMainPcbHVal" class="ctrl-val">-- mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderMainPcbH" type="range" min="0.0" max="40.0" step="0.5" value="3.5" />
+            <input id="sliderMainPcbH" type="range" min="-10.0" max="40.0" step="0.5" value="3.5" />
             <div class="num-wrap">
               <input id="inputMainPcbH" type="number" min="-10.0" max="60.0" step="0.1" value="3.5" />
               <span>mm</span>
@@ -1115,7 +1115,7 @@
             主 PCB 下緣 dw = <strong id="lblDwVal">3.50</strong> mm；上緣 du = dw + 主 PCB 厚度 = <strong id="lblDuVal">5.10</strong> mm（du − dw = 主 PCB 厚度，皆以底面為基準）。dw 預設 3.5 mm。
           </div>
           <div class="ref-note" id="linkAngleNote" data-i18n="linkNote">
-            聯動定義：僅感應器方位角 0° / 180°（感應器 PCB 水平）可開啟聯動；聯動時 dw = 感應器 PCB 中心點垂直高度 + 聯動距離（可正可負），dw 自動跟隨、不可直接編輯；關閉時聯動距離不可編輯。角度離開 0° / 180° 時聯動自動關閉。
+            聯動定義：僅感應器方位角 0° / 180°（感應器 PCB 水平）可開啟聯動；聯動時 dw = 感應器 PCB 中心點垂直高度 + 聯動距離（可正可負），dw 仍可直接編輯、會反推更新聯動距離；關閉時聯動距離不可編輯。dw < 2mm 時底部元件可能干涉。角度離開 0° / 180° 時聯動自動關閉。
           </div>
         </div>
 
@@ -1304,7 +1304,9 @@
         '✓ 無干涉': '✓ 無干涉',
         '⚠ 感應器模組最低點低於底面 {a} mm': '⚠ 感應器模組最低點低於底面 {a} mm',
         '⚠ 主 PCB 與球體干涉，需開孔避讓': '⚠ 主 PCB 與球體干涉，需開孔避讓',
-        '⚠ 球底低於底面 {a} mm，需沉孔': '⚠ 球底低於底面 {a} mm，需沉孔'
+        '⚠ 球底低於底面 {a} mm，需沉孔': '⚠ 球底低於底面 {a} mm，需沉孔',
+        '⚠ 干涉：光學感應器本體接觸／低於底面': '⚠ 干涉：光學感應器本體接觸／低於底面',
+        '⚠ Warning：dw < 2mm，PCB 底部元件可能與底面干涉': '⚠ Warning：dw < 2mm，PCB 底部元件可能與底面干涉'
       }
     };
 
@@ -2539,6 +2541,9 @@
       corners.push([pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]);
       corners.push([icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]);
       const moduleMinY = Math.min(...corners.map(c => worldY(c[0], c[1])));
+      // 光學感應器本體（IC 矩形，含旋轉）最低點：接觸底面即干涉（容差 0.001mm）
+      const icMinY = Math.min(...[[icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]].map(c => worldY(c[0], c[1])));
+      const sensorBodyTouchesBase = icMinY <= baseY + 0.001;
 
       // 主 PCB 與球體干涉：水平板帶（水平範圍涵蓋球體）與球的最近距離 < r
       const closestY = Math.max(mainPcbBottomY, Math.min(mainPcbTopY, 0));
@@ -2546,7 +2551,8 @@
 
       return {
         R, baseY, sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY, fitDw, fitDu, fitActive, mainPcbT, mainPcbH, dw, du, linkAngleAllowed, mainPcbBottomY, mainPcbTopY,
-        moduleMinY,
+        moduleMinY, icMinY, sensorBodyTouchesBase,
+        dwLowWarn: dw < 2,
         moduleBelowBase: moduleMinY < baseY - 1e-6,
         moduleBelowBy: baseY - moduleMinY,
         mainPcbHitsBall,
@@ -3217,16 +3223,18 @@
         if (document.activeElement !== el.inputLinkDist) el.inputLinkDist.value = state.linkDist.toFixed(1);
         el.sliderLinkDist.value = Math.min(20, Math.max(-20, state.linkDist));
 
-        el.sliderMainPcbH.disabled = state.linkMainPcb || state.perfectFitPcb;
-        el.inputMainPcbH.disabled = state.linkMainPcb || state.perfectFitPcb;
+        el.sliderMainPcbH.disabled = state.perfectFitPcb;
+        el.inputMainPcbH.disabled = state.perfectFitPcb;
         el.lblMainPcbHVal.textContent = `${state.mainPcbH.toFixed(2)} mm`;
         if (document.activeElement !== el.inputMainPcbH) el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
-        el.sliderMainPcbH.value = Math.min(40, Math.max(0, state.mainPcbH));
+        el.sliderMainPcbH.value = Math.min(40, Math.max(-10, state.mainPcbH));
 
         const warns = [];
         if (g5.ballBelowBase) warns.push(t('⚠ 球底低於底面 {a} mm，需沉孔', { a: Math.abs(state.ballBaseD).toFixed(2) }));
-        if (g5.moduleBelowBase) warns.push(t('⚠ 感應器模組最低點低於底面 {a} mm', { a: g5.moduleBelowBy.toFixed(2) }));
+        if (g5.sensorBodyTouchesBase) warns.push(t('⚠ 干涉：光學感應器本體接觸／低於底面'));
+        else if (g5.moduleBelowBase) warns.push(t('⚠ 感應器模組最低點低於底面 {a} mm', { a: g5.moduleBelowBy.toFixed(2) }));
         if (g5.mainPcbHitsBall) warns.push(t('⚠ 主 PCB 與球體干涉，需開孔避讓'));
+        if (g5.dwLowWarn) warns.push(t('⚠ Warning：dw < 2mm，PCB 底部元件可能與底面干涉'));
         if (warns.length) {
           el.step5WarnBox.className = 'warn-pill';
           el.step5WarnBox.innerHTML = warns.map(x => `<div>${x}</div>`).join('');
@@ -3596,23 +3604,30 @@
         el.inputLinkDist.value = state.linkDist.toFixed(1);
         updateAll();
       });
-      el.sliderMainPcbH.addEventListener('input', () => {
-        state.mainPcbH = parseFloat(el.sliderMainPcbH.value);
-        el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
+      // dw 不管聯動與否都可調整：聯動開啟時反推聯動距離保持聯動關係；完美貼合時鎖定
+      function setDw(v) {
+        if (state.perfectFitPcb) return;
+        state.mainPcbH = v;
+        if (state.linkMainPcb) {
+          const g = computeStep5Geometry();
+          state.linkDist = (g.baseY + v) - g.sensorPcbCenterY;
+        }
         updateAll();
+      }
+      el.sliderMainPcbH.addEventListener('input', () => {
+        const v = parseFloat(el.sliderMainPcbH.value);
+        el.inputMainPcbH.value = v.toFixed(1);
+        setDw(v);
       });
       el.inputMainPcbH.addEventListener('input', () => {
         const v = parseFloat(el.inputMainPcbH.value);
-        if (!isNaN(v) && v >= -10.0 && v <= 60.0) {
-          state.mainPcbH = v;
-          updateAll();
-        }
+        if (!isNaN(v) && v >= -10.0 && v <= 60.0) setDw(v);
       });
       el.inputMainPcbH.addEventListener('blur', () => {
         const v = parseFloat(el.inputMainPcbH.value);
-        state.mainPcbH = isNaN(v) ? 3.5 : Math.min(60.0, Math.max(-10.0, v));
-        el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
-        updateAll();
+        const clamped = isNaN(v) ? 3.5 : Math.min(60.0, Math.max(-10.0, v));
+        el.inputMainPcbH.value = clamped.toFixed(1);
+        setDw(clamped);
       });
 
       // 側視圖縮放、滾輪縮放、拖曳平移與重設視角
