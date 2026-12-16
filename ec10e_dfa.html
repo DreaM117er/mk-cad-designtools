@@ -2888,7 +2888,8 @@
     function init() {
       // Collapsible panels (consistent with index.html accordion):
       // wrap each panel's content in .panel-body, header click toggles,
-      // chevron button provides keyboard/aria semantics. State persisted.
+      // chevron button provides keyboard/aria semantics. State persisted,
+      // default all collapsed (only saved === true expands).
       const panelToggles = [];
       const savePanelState = () => {
         try {
@@ -2933,7 +2934,7 @@
       try {
         const savedPanels = JSON.parse(localStorage.getItem('mkcad-ec10e-collapse') || '{}');
         panelToggles.forEach(({ btn, body }) => {
-          if (savedPanels[body.id] === false) setPanelExpanded(btn, body, false);
+          if (savedPanels[body.id] !== true) setPanelExpanded(btn, body, false);
         });
       } catch (e) { /* ignore corrupt state */ }
       document.getElementById('btn-expand-all').addEventListener('click', () => {

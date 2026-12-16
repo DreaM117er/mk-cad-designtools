@@ -3894,7 +3894,7 @@
     window.addEventListener('DOMContentLoaded', () => {
       buildDynamicInputs();
 
-      // Accordion Collapse / Expand (state persisted, default all expanded)
+      // Accordion Collapse / Expand (state persisted, default all collapsed)
       const saveAccordionState = () => {
         try {
           const st = {};
@@ -3907,7 +3907,7 @@
       try {
         const savedAcc = JSON.parse(localStorage.getItem('mkcad-index-collapse') || '{}');
         document.querySelectorAll('.accordion-btn').forEach(btn => {
-          if (savedAcc[btn.dataset.target] === false) {
+          if (savedAcc[btn.dataset.target] !== true) {
             btn.setAttribute('aria-expanded', 'false');
             document.getElementById(btn.dataset.target).classList.add('is-collapsed');
           }
