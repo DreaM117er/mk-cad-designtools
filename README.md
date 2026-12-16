@@ -25,7 +25,12 @@ The tool has several core features as well as areas still being refined. Main ca
     - Calculates top-case cutout clearance for the upper protrusion of the scroll wheel.
 3. Trackball Optical Sensor, Lens Three-View & Mechanism Simulator: *(under development)*
     - `trackball_calculator.html`
-    - Sensors and matched lenses modeled from official datasheets; simulates optical center, lens three-view drawings and custom PCB dimensions.
+    - Optical sensors (15 datasheets archived in `datasheets/sensors/`) and matched lenses modeled from official datasheets; simulates the optical center, lens three-view drawings, custom sensor PCB dimensions and the datasheet-limited working distance `ds`.
+    - Custom ball diameter, sensor azimuth `0°–180°` (top → left → bottom) and Pin 1 direction toggle.
+    - Base-plane datum (ball center height = `r + d`) with main PCB `dw`/`du`, distance-linkage mode and a perfect-fit mode aligning the sensor PCB with the main PCB.
+    - Support configuration: balls / miniature bearings (ID, OD and thickness `B`), support angle `α`, `2–5` supports in top-view azimuth layout (PCD pitch circle), and support datum-plane tilt `β`.
+    - Full interference checks: bottoming out, main PCB collision, sensor module collision, support-to-support collision and stability warnings.
+    - Reference: [skubmdi's trackball simulation diagram](https://x.com/skubmdi/status/2131396857880588332).
 4. USB `Type-C` Receptacle Support:
     - Standard surface-mount (`SMT`).
     - Mid-mount (sunken PCB cutout).
