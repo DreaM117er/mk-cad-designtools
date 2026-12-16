@@ -1066,18 +1066,18 @@
           </div>
         </div>
 
-        <!-- 功能三：感應器 PCB 完美貼合主 PCB（厚度雙向聯動 Step 3） -->
+        <!-- 功能三：感應器 PCB 完美貼合主 PCB（以 Step 3 感應器 PCB 為基準，主 PCB 厚度與 dw/du 對齊重疊） -->
         <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
           <div class="ctrl-head">
             <span class="ctrl-label" data-i18n="fitPcbLabel">感應器 PCB 完美貼合主 PCB</span>
             <span id="lblFitState" class="ctrl-val" style="color: var(--lime);">貼合關閉</span>
           </div>
           <div class="offset-grid-2">
-            <button type="button" class="seg-btn fit-pcb-btn" data-fit="on">完美貼合開啟<small>厚度與 Step 3 同步</small></button>
-            <button type="button" class="seg-btn fit-pcb-btn active" data-fit="off">貼合關閉<small>兩邊厚度獨立</small></button>
+            <button type="button" class="seg-btn fit-pcb-btn" data-fit="on">完美貼合開啟<small>以 Step 3 為基準重疊</small></button>
+            <button type="button" class="seg-btn fit-pcb-btn active" data-fit="off">貼合關閉<small>主 PCB 獨立自定義</small></button>
           </div>
           <div class="ref-note" data-i18n="fitPcbNote">
-            提醒：開啟後感應器 PCB 厚度強制等於主 PCB 厚度（開啟當下以主 PCB 厚度為準同步至 Step 3）；之後在 Step 5 修正主 PCB 厚度會聯動到 Step 3 的值，在 Step 3 修正感應器 PCB 厚度也會同步主 PCB。關閉後兩邊恢復獨立，保留當下數值。
+            提醒：開啟後以 Step 3 感應器 PCB 為基準貼合——主 PCB 厚度等於 Step 3 感應器 PCB 厚度，dw/du 對齊感應器 PCB 下緣/上緣，兩個 PCB 完美重疊。貼合期間 Step 5 主 PCB 厚度與 dw 欄位鎖定，修正請至 Step 3；僅方位角 0° / 180°（感應器 PCB 水平）可開啟，角度離開時自動關閉；開啟時聯動功能停用。關閉後恢復獨立，保留當下數值。
           </div>
         </div>
 
@@ -1291,6 +1291,8 @@
         '感應器 PCB 完美貼合主 PCB': '感應器 PCB 完美貼合主 PCB',
         '貼合開啟': '貼合開啟',
         '貼合關閉': '貼合關閉',
+        '貼合開啟（以 Step 3 為基準）': '貼合開啟（以 Step 3 為基準）',
+        '貼合已自動關閉（角度非 0° / 180°）': '貼合已自動關閉（角度非 0° / 180°）',
         '聯動開啟': '聯動開啟',
         '聯動關閉': '聯動關閉',
         '聯動已自動關閉（角度非 0° / 180°）': '聯動已自動關閉（角度非 0° / 180°）',
@@ -1819,7 +1821,7 @@
       mainPcbH: 3.5,            // dw：主 PCB 下緣離底面高度 (mm)，預設 3.5；du = dw + mainPcbT
       linkMainPcb: false,       // 主 PCB 是否與感應器 PCB 聯動（僅角度 0°/180° 可開啟，預設關閉使 dw=3.5）
       linkDist: 0.0,            // 聯動距離：dw − 感應器 PCB 中心點垂直高度 (mm)
-      perfectFitPcb: false      // 感應器 PCB 完美貼合主 PCB：厚度與 Step 3 雙向聯動
+      perfectFitPcb: false      // 感應器 PCB 完美貼合主 PCB：以 Step 3 為基準，主 PCB 厚度與 dw/du 對齊重疊（僅 0°/180°）
     };
 
     const el = {
@@ -2509,12 +2511,22 @@
 
       const baseY = -(R + state.ballBaseD);
       const linkAngleAllowed = Math.abs(state.sensorAngleDeg) <= 0.01 || Math.abs(state.sensorAngleDeg - 180) <= 0.01;
+      // 感應器 PCB 矩形在世界座標的 Y 範圍（水平時即上下緣高度）
+      const sensorPcbYs = [[pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]].map(c => worldY(c[0], c[1]));
+      const sensorPcbMinY = Math.min(...sensorPcbYs);
+      const sensorPcbMaxY = Math.max(...sensorPcbYs);
+      const fitDw = sensorPcbMinY - baseY;    // 貼合時 dw = 感應器 PCB 下緣離底面高度
+      const fitDu = sensorPcbMaxY - baseY;    // 貼合時 du = 感應器 PCB 上緣離底面高度
+      const fitActive = state.perfectFitPcb && linkAngleAllowed;
+      const mainPcbT = fitActive ? state.sensorPcbT : state.mainPcbT;
       let mainPcbH = state.mainPcbH;
-      if (state.linkMainPcb && linkAngleAllowed) {
+      if (fitActive) {
+        mainPcbH = fitDw;
+      } else if (state.linkMainPcb && linkAngleAllowed) {
         mainPcbH = (sensorPcbCenterY + state.linkDist) - baseY;
       }
       const dw = mainPcbH;                    // 主 PCB 下緣離底面高度
-      const du = dw + state.mainPcbT;         // 主 PCB 上緣離底面高度，du − dw = 主 PCB 厚度
+      const du = dw + mainPcbT;               // 主 PCB 上緣離底面高度，du − dw = 主 PCB 厚度
       const mainPcbBottomY = baseY + dw;
       const mainPcbTopY = baseY + du;
 
@@ -2533,7 +2545,7 @@
       const mainPcbHitsBall = Math.abs(closestY) < R - 1e-6;
 
       return {
-        R, baseY, sensorPcbCenterY, mainPcbH, dw, du, linkAngleAllowed, mainPcbBottomY, mainPcbTopY,
+        R, baseY, sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY, fitDw, fitDu, fitActive, mainPcbT, mainPcbH, dw, du, linkAngleAllowed, mainPcbBottomY, mainPcbTopY,
         moduleMinY,
         moduleBelowBase: moduleMinY < baseY - 1e-6,
         moduleBelowBy: baseY - moduleMinY,
@@ -3146,14 +3158,27 @@
 
       // 6) 更新 Step 5 底面 d、主 PCB 與聯動 UI
       {
-        const g5 = computeStep5Geometry();
-        // 角度離開 0°/180° 時自動關閉聯動
+        let g5 = computeStep5Geometry();
+        // 角度離開 0°/180° 時自動關閉聯動與完美貼合
         let linkAutoOff = false;
+        let fitAutoOff = false;
         if (state.linkMainPcb && !g5.linkAngleAllowed) {
           state.linkMainPcb = false;
           linkAutoOff = true;
         }
-        if (state.linkMainPcb) state.mainPcbH = Math.round(g5.mainPcbH * 100) / 100;
+        if (state.perfectFitPcb && !g5.linkAngleAllowed) {
+          state.perfectFitPcb = false;
+          fitAutoOff = true;
+          g5 = computeStep5Geometry();
+        }
+        if (state.perfectFitPcb) {
+          // 以 Step 3 感應器 PCB 為基準：主 PCB 厚度與 dw 對齊重疊，聯動停用
+          state.linkMainPcb = false;
+          state.mainPcbT = state.sensorPcbT;
+          state.mainPcbH = Math.round(g5.dw * 100) / 100;
+        } else if (state.linkMainPcb) {
+          state.mainPcbH = Math.round(g5.mainPcbH * 100) / 100;
+        }
         const R5 = state.ballDia / 2;
         el.lblBaseStepBadge.textContent = `d=${state.ballBaseD.toFixed(1)} mm`;
         el.lblCenterH.textContent = (R5 + state.ballBaseD).toFixed(2);
@@ -3173,21 +3198,27 @@
           : (state.linkMainPcb ? t('聯動開啟') : t('聯動關閉'));
         document.querySelectorAll('.link-main-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.link === 'on') === state.linkMainPcb);
-          b.disabled = !g5.linkAngleAllowed;
+          b.disabled = !g5.linkAngleAllowed || state.perfectFitPcb;
         });
         el.lblDwVal.textContent = g5.dw.toFixed(2);
         el.lblDuVal.textContent = g5.du.toFixed(2);
-        el.lblFitState.textContent = state.perfectFitPcb ? t('貼合開啟') : t('貼合關閉');
+        el.lblFitState.textContent = fitAutoOff
+          ? t('貼合已自動關閉（角度非 0° / 180°）')
+          : (state.perfectFitPcb ? t('貼合開啟（以 Step 3 為基準）') : t('貼合關閉'));
         document.querySelectorAll('.fit-pcb-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.fit === 'on') === state.perfectFitPcb);
+          b.disabled = !g5.linkAngleAllowed;
         });
+        el.sliderMainPcbT.disabled = state.perfectFitPcb;
+        el.inputMainPcbT.disabled = state.perfectFitPcb;
+        document.querySelectorAll('.main-pcb-t-btn').forEach(b => { b.disabled = state.perfectFitPcb; });
         el.sliderLinkDist.disabled = !state.linkMainPcb;
         el.inputLinkDist.disabled = !state.linkMainPcb;
         if (document.activeElement !== el.inputLinkDist) el.inputLinkDist.value = state.linkDist.toFixed(1);
         el.sliderLinkDist.value = Math.min(20, Math.max(-20, state.linkDist));
 
-        el.sliderMainPcbH.disabled = state.linkMainPcb;
-        el.inputMainPcbH.disabled = state.linkMainPcb;
+        el.sliderMainPcbH.disabled = state.linkMainPcb || state.perfectFitPcb;
+        el.inputMainPcbH.disabled = state.linkMainPcb || state.perfectFitPcb;
         el.lblMainPcbHVal.textContent = `${state.mainPcbH.toFixed(2)} mm`;
         if (document.activeElement !== el.inputMainPcbH) el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
         el.sliderMainPcbH.value = Math.min(40, Math.max(0, state.mainPcbH));
@@ -3371,14 +3402,14 @@
       bindTotalDim(el.inputPcbL, true);
       bindTotalDim(el.inputPcbW, false);
 
-      // PCB 厚度設定：完美貼合開啟時 Step 3 與 Step 5 雙向同步
+      // PCB 厚度設定：完美貼合開啟時以 Step 3 為基準，主 PCB 厚度跟隨（Step 5 欄位鎖定）
       const setSensorPcbT = (v) => {
         state.sensorPcbT = v;
         if (state.perfectFitPcb) state.mainPcbT = v;
       };
       const setMainPcbT = (v) => {
+        if (state.perfectFitPcb) return; // 貼合期間由 Step 3 驅動
         state.mainPcbT = v;
-        if (state.perfectFitPcb) state.sensorPcbT = v;
       };
 
       // 感應器 PCB 厚度雙向綁定
@@ -3524,11 +3555,16 @@
         });
       });
 
-      // Step 5：感應器 PCB 完美貼合主 PCB 開關（開啟當下以主 PCB 厚度為準同步 Step 3）
+      // Step 5：感應器 PCB 完美貼合主 PCB 開關（以 Step 3 為基準；僅 0°/180° 可開啟，開啟時停用聯動）
       document.querySelectorAll('.fit-pcb-btn').forEach(b => {
         b.addEventListener('click', () => {
+          const allowed = Math.abs(state.sensorAngleDeg) <= 0.01 || Math.abs(state.sensorAngleDeg - 180) <= 0.01;
+          if (b.dataset.fit === 'on' && !allowed) return;
           state.perfectFitPcb = b.dataset.fit === 'on';
-          if (state.perfectFitPcb) state.sensorPcbT = state.mainPcbT;
+          if (state.perfectFitPcb) {
+            state.mainPcbT = state.sensorPcbT;
+            state.linkMainPcb = false;
+          }
           updateAll();
         });
       });
@@ -3537,7 +3573,7 @@
       document.querySelectorAll('.link-main-btn').forEach(b => {
         b.addEventListener('click', () => {
           const allowed = Math.abs(state.sensorAngleDeg) <= 0.01 || Math.abs(state.sensorAngleDeg - 180) <= 0.01;
-          if (b.dataset.link === 'on' && !allowed) return;
+          if (b.dataset.link === 'on' && (!allowed || state.perfectFitPcb)) return;
           state.linkMainPcb = b.dataset.link === 'on';
           updateAll();
         });
