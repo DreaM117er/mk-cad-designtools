@@ -1066,7 +1066,7 @@
           </div>
         </div>
 
-        <!-- 功能三：感應器 PCB 完美貼合主 PCB（以 Step 3 感應器 PCB 為基準，主 PCB 厚度與 dw/du 對齊重疊） -->
+        <!-- 功能三：感應器 PCB 完美貼合主 PCB（0° / 180° 統一邏輯） -->
         <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
           <div class="ctrl-head">
             <span class="ctrl-label" data-i18n="fitPcbLabel">感應器 PCB 完美貼合主 PCB</span>
@@ -1077,7 +1077,7 @@
             <button type="button" class="seg-btn fit-pcb-btn active" data-fit="off">貼合關閉<small>主 PCB 獨立自定義</small></button>
           </div>
           <div class="ref-note" data-i18n="fitPcbNote">
-            提醒：開啟後以 Step 3 感應器 PCB 為基準貼合——主 PCB 厚度等於 Step 3 感應器 PCB 厚度，dw/du 對齊感應器 PCB 下緣/上緣，兩個 PCB 完美重疊。貼合期間 Step 5 主 PCB 厚度欄位鎖定（修正請至 Step 3）；dw 仍可調整，調整 dw 會連動 d（球體與感應器模組整體相對底面上下移動，兩 PCB 維持完美重疊，d 超出 -10~30mm 範圍時以實際值為準）；僅方位角 0° / 180°（感應器 PCB 水平）可開啟，角度離開時自動關閉；開啟時聯動功能停用。0° 時主 PCB 以底面為準獨立計算，貼合位置綁定不生效（僅厚度同步 Step 3），回到 180° 恢復綁定。關閉後恢復獨立，保留當下數值。
+            定義基準：僅方位角 0° 或 180°（感應器 PCB 水平）可開啟，0° 與 180° 邏輯完全統一——主 PCB 厚度等於 Step 3 感應器 PCB 厚度，且 dw / du 直接對齊感應器 PCB 下緣 / 上緣（兩板完美重疊）。調整 d 時，球體＋感應器＋主 PCB 作為剛體同步升降；直接調整 dw 時會反推更新 d；開啟時自動停用距離聯動，角度離開 0° / 180° 時自動關閉並保留當下數值。
           </div>
         </div>
 
@@ -1107,7 +1107,7 @@
           <div class="slider-row">
             <input id="sliderMainPcbH" type="range" min="-10.0" max="40.0" step="0.5" value="3.5" />
             <div class="num-wrap">
-              <input id="inputMainPcbH" type="number" min="-10.0" max="60.0" step="0.001" value="3.5" />
+              <input id="inputMainPcbH" type="number" min="-10.0" max="150.0" step="0.001" value="3.5" />
               <span>mm</span>
             </div>
           </div>
@@ -1115,7 +1115,7 @@
             主 PCB 下緣 dw = <strong id="lblDwVal">3.50</strong> mm；上緣 du = dw + 主 PCB 厚度 = <strong id="lblDuVal">5.10</strong> mm（du − dw = 主 PCB 厚度，皆以底面為基準）。dw 預設 3.5 mm。
           </div>
           <div class="ref-note" id="linkAngleNote" data-i18n="linkNote">
-            聯動定義：僅感應器方位角 0° / 180°（感應器 PCB 水平）可開啟聯動；180° 聯動時 dw = 感應器 PCB 中心點垂直高度 + 聯動距離（可正可負），dw 仍可直接編輯、會反推更新聯動距離；0° 時主 PCB 以底面為準獨立計算，聯動位置綁定不生效，dw 直接編輯不反推，回到 180° 恢復綁定。關閉時聯動距離不可編輯。dw < 2mm 時底部元件可能干涉。角度離開 0° / 180° 時聯動自動關閉。
+            聯動定義：僅感應器方位角 0° 或 180°（感應器 PCB 水平）可開啟距離聯動，0° 與 180° 公式完全統一：dw = (感應器 PCB 中心高度 − 底面高度) + 聯動距離 Δ_link。調整 d 時兩板維持固定間距同步升降；直接編輯 dw 時會反推更新聯動距離 Δ_link。角度離開 0° / 180° 時自動關閉並保留當下高度。
           </div>
         </div>
 
@@ -1244,12 +1244,6 @@
         '透鏡法蘭與導光稜鏡': '透鏡法蘭與導光稜鏡',
         '法蘭基準面 (Z 量測起點)': '法蘭基準面 (Z 量測起點)',
         '光學中心軸線': '光學中心軸線',
-        '側視組裝基準預覽（已連動感應器 PCB 尺寸、工作距離 ds 與透鏡凸出量）': '側視組裝基準預覽（已連動感應器 PCB 尺寸、工作距離 ds 與透鏡凸出量）',
-        '後續階段將在此繼續調整軌跡球直徑、傾角與支撐珠配置': '後續階段將在此繼續調整軌跡球直徑、傾角與支撐珠配置',
-        '軌跡球基準 (Ø34.0 mm)': '軌跡球基準 (Ø34.0 mm)',
-        '自定義感應器 PCB (L×W×T)': '自定義感應器 PCB (L×W×T)',
-        '感測器＋匹配透鏡模組': '感測器＋匹配透鏡模組',
-        '規格書限制距離 ds': '規格書限制距離 ds',
         '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）': '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 180° 軌跡球配置）',
         '縮放': '縮放',
         '重設視角': '重設視角',
@@ -1296,7 +1290,6 @@
         '聯動開啟': '聯動開啟',
         '聯動關閉': '聯動關閉',
         '聯動已自動關閉（角度非 0° / 180°）': '聯動已自動關閉（角度非 0° / 180°）',
-        '0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效': '0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效',
         '僅 0° / 180°（感應器 PCB 水平）可聯動': '僅 0° / 180°（感應器 PCB 水平）可聯動',
         '底面（底殼內側平面）': '底面（底殼內側平面）',
         '主 PCB': '主 PCB',
@@ -1304,6 +1297,7 @@
         '球底低於底面，需沉孔': '球底低於底面，需沉孔',
         '✓ 無干涉': '✓ 無干涉',
         '⚠ 感應器模組最低點低於底面 {a} mm': '⚠ 感應器模組最低點低於底面 {a} mm',
+        '⚠ 主 PCB 下緣低於底面 {a} mm': '⚠ 主 PCB 下緣低於底面 {a} mm',
         '⚠ 主 PCB 與球體干涉，需開孔避讓': '⚠ 主 PCB 與球體干涉，需開孔避讓',
         '⚠ 球底低於底面 {a} mm，需沉孔': '⚠ 球底低於底面 {a} mm，需沉孔',
         '⚠ 干涉：光學感應器本體接觸／低於底面': '⚠ 干涉：光學感應器本體接觸／低於底面',
@@ -1818,13 +1812,13 @@
       sidePanX: 0,
       sidePanY: 0,
 
-      // Step 5：底面基準（球心高 = r + d）與主 PCB 聯動
+      // Step 5：底面基準（球心高 = r + d）與主 PCB 聯動（0° 與 180° 統一）
       ballBaseD: 12.0,          // 球面最低點到底面距離 d (mm)，可為負（球沉入底面）
       mainPcbT: 1.60,           // 主 PCB 厚度 (mm)
       mainPcbH: 3.5,            // dw：主 PCB 下緣離底面高度 (mm)，預設 3.5；du = dw + mainPcbT
-      linkMainPcb: false,       // 主 PCB 是否與感應器 PCB 聯動（僅角度 0°/180° 可開啟，預設關閉使 dw=3.5）
-      linkDist: 0.0,            // 聯動距離：dw − 感應器 PCB 中心點垂直高度 (mm)
-      perfectFitPcb: false      // 感應器 PCB 完美貼合主 PCB：以 Step 3 為基準，主 PCB 厚度與 dw/du 對齊重疊（僅 0°/180°）
+      linkMainPcb: false,       // 距離聯動模式（0° 或 180° 可開啟）
+      linkDist: 0.0,            // 聯動距離 Δ_link：dw − (感應器 PCB 中心高度 − 底面高度) (mm)
+      perfectFitPcb: false      // 完美貼合模式：dw = 感應器 PCB 下緣離底面高度，T_main = T_sensor（0° 或 180° 可開啟）
     };
 
     const el = {
@@ -2478,12 +2472,8 @@
     }
 
     // =========================================================================
-    // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面 Tag、Pin1 方向、球徑與 0°~180° 左半圓位置）
-    // =========================================================================
-
-    // =========================================================================
-    // Step 5 幾何計算：底面、主 PCB 聯動、干涉檢查
-    // 世界座標：球心為原點，Y 向上為正。底面 Y = -(r + d)。
+    // Step 5 幾何計算：單一底面基準＋三種明確模式（0° 與 180° 100% 統一）
+    // 世界座標：球心為原點，Y 向上為正。底面 Y = -(R + d)。
     // =========================================================================
     function computeStep5Geometry() {
       const sensor = SENSORS_DB[state.sensorId];
@@ -2509,36 +2499,38 @@
       const lU2 =  lens.length / 2 - lensOptShift;
 
       const worldY = (u, n) => u * uy + n * ny;
-      // 感應器 PCB 中心點垂直高度（聯動基準）
       const sensorPcbCenterY = worldY((pcbU1 + pcbU2) / 2, (pcbN1 + pcbN2) / 2);
 
       const baseY = -(R + state.ballBaseD);
       const isZeroAngle = Math.abs(state.sensorAngleDeg) <= 0.01;
       const isBottomAngle = Math.abs(state.sensorAngleDeg - 180) <= 0.01;
       const linkAngleAllowed = isZeroAngle || isBottomAngle;
-      // 0° 感應器在球頂上方：主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效（僅 180° 綁定）
-      const linkBindActive = state.linkMainPcb && isBottomAngle;
-      const fitBindActive = state.perfectFitPcb && isBottomAngle;
-      // 感應器 PCB 矩形在世界座標的 Y 範圍（水平時即上下緣高度）
+
+      // 0° 與 180° 完全統一：只要角度為 0° 或 180°，距離聯動與完美貼合皆生效
+      const fitActive = state.perfectFitPcb && linkAngleAllowed;
+      const linkActive = state.linkMainPcb && !fitActive && linkAngleAllowed;
+
+      // 感應器 PCB 矩形在世界座標的 Y 範圍（水平時即下緣與上緣高度）
       const sensorPcbYs = [[pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]].map(c => worldY(c[0], c[1]));
       const sensorPcbMinY = Math.min(...sensorPcbYs);
       const sensorPcbMaxY = Math.max(...sensorPcbYs);
-      const fitDw = sensorPcbMinY - baseY;    // 貼合時 dw = 感應器 PCB 下緣離底面高度
-      const fitDu = sensorPcbMaxY - baseY;    // 貼合時 du = 感應器 PCB 上緣離底面高度
-      const fitActive = state.perfectFitPcb && linkAngleAllowed; // 厚度同步（0°/180° 皆生效）
+      const fitDw = sensorPcbMinY - baseY;    // 完美貼合時 dw = 感應器 PCB 下緣離底面高度
+      const fitDu = sensorPcbMaxY - baseY;    // 完美貼合時 du = 感應器 PCB 上緣離底面高度
+
       const mainPcbT = fitActive ? state.sensorPcbT : state.mainPcbT;
-      let mainPcbH = state.mainPcbH; // 預設以底面為準獨立計算（0° 及未綁定時）
-      if (fitBindActive) {
-        mainPcbH = fitDw;
-      } else if (linkBindActive) {
-        mainPcbH = (sensorPcbCenterY + state.linkDist) - baseY;
+      let dw;
+      if (fitActive) {
+        dw = fitDw;
+      } else if (linkActive) {
+        dw = (sensorPcbCenterY - baseY) + state.linkDist;
+      } else {
+        dw = state.mainPcbH;
       }
-      const dw = mainPcbH;                    // 主 PCB 下緣離底面高度
       const du = dw + mainPcbT;               // 主 PCB 上緣離底面高度，du − dw = 主 PCB 厚度
       const mainPcbBottomY = baseY + dw;
       const mainPcbTopY = baseY + du;
 
-      // 感應器模組外廓最低點：透鏡 / 感應器 PCB / IC 矩形四角 + 稜鏡尖端
+      // 感應器模組外廓垂直包絡：透鏡 / 感應器 PCB / IC 矩形四角 + 稜鏡尖端
       const corners = [];
       if (lens.style !== 'no_lens') {
         corners.push([lU1, orbitN], [lU2, orbitN], [lU1, orbitN + lens.height], [lU2, orbitN + lens.height]);
@@ -2546,19 +2538,27 @@
       }
       corners.push([pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]);
       corners.push([icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]);
-      const moduleMinY = Math.min(...corners.map(c => worldY(c[0], c[1])));
+      const moduleYs = corners.map(c => worldY(c[0], c[1]));
+      const moduleMinY = Math.min(...moduleYs);
+      const moduleMaxY = Math.max(...moduleYs);
+
       // 光學感應器本體（IC 矩形，含旋轉）最低點：接觸底面即干涉（容差 0.001mm）
       const icMinY = Math.min(...[[icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]].map(c => worldY(c[0], c[1])));
       const sensorBodyTouchesBase = icMinY <= baseY + 0.001;
 
-      // 主 PCB 與球體干涉：水平板帶（水平範圍涵蓋球體）與球的最近距離 < r
+      // 主 PCB 與球體干涉：水平板帶與球的最近距離 < R
       const closestY = Math.max(mainPcbBottomY, Math.min(mainPcbTopY, 0));
       const mainPcbHitsBall = Math.abs(closestY) < R - 1e-6;
 
       return {
-        R, baseY, sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY, fitDw, fitDu, fitActive, fitBindActive, linkBindActive, isZeroAngle, isBottomAngle, mainPcbT, mainPcbH, dw, du, linkAngleAllowed, mainPcbBottomY, mainPcbTopY,
-        moduleMinY, icMinY, sensorBodyTouchesBase,
-        dwLowWarn: dw < 2,
+        R, baseY, sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY,
+        fitDw, fitDu, fitActive, linkActive, isZeroAngle, isBottomAngle,
+        mainPcbT, mainPcbH: dw, dw, du, linkAngleAllowed,
+        mainPcbBottomY, mainPcbTopY,
+        moduleMinY, moduleMaxY, icMinY, sensorBodyTouchesBase,
+        dwBelowBase: dw < -1e-6,
+        dwBelowBy: -dw,
+        dwLowWarn: dw >= -1e-6 && dw < 2,
         moduleBelowBase: moduleMinY < baseY - 1e-6,
         moduleBelowBy: baseY - moduleMinY,
         mainPcbHitsBall,
@@ -2566,6 +2566,9 @@
       };
     }
 
+    // =========================================================================
+    // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面 Tag、Pin1 方向、球徑與 0°~180° 左半圓位置）
+    // =========================================================================
     function renderAssemblySidePreview() {
       const { ctx, w, h } = setupCanvas(el.assemblySideCanvas, el.assemblySideWrap);
       const sensor = SENSORS_DB[state.sensorId];
@@ -2579,25 +2582,17 @@
       const pl = lens.prismProt;
       const thetaRad = (state.sensorAngleDeg * Math.PI) / 180;
 
-      // 局部座標轉換：
-      // 球心 O_ball 為原點 (0, 0)，X 向右為正，Y 向上為正（繪圖時 Y 向下翻轉）。
-      // 方位角 θ_s：0° = 正上方 (0, +1)，90° = 正左側 (-1, 0)，180° = 正下方 (0, -1)。
-      // 徑向單位向量 e_n（球心指向感應器法蘭基準面）：
-      //   nx = -sin(θ_s), ny = cos(θ_s)
-      // 切向單位向量 e_u（沿法蘭基準面，θ_s = 180° 時指向右側 +X，θ_s = 0° 時指向左側 -X）：
-      //   ux = -cos(θ_s), uy = -sin(θ_s)
       const nx = -Math.sin(thetaRad);
       const ny =  Math.cos(thetaRad);
       const ux = -Math.cos(thetaRad);
       const uy = -Math.sin(thetaRad);
 
-      // Pin 1 方向翻轉（-1 = Pin 1 在 -U 側；+1 = Pin 1 翻轉至 +U 側）
       const pinSign = state.pin1Side === 'right' ? 1 : -1;
 
       const lensStackH = lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4);
       const totalStackOut = R + ds + lensStackH + pcbT + sensor.pcbToTopH + 4;
       const g5 = computeStep5Geometry();
-      const baseExtent = Math.abs(g5.baseY) + 8;
+      const baseExtent = Math.max(Math.abs(g5.baseY), Math.abs(g5.mainPcbTopY), Math.abs(g5.moduleMaxY)) + 8;
       const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, Math.max(state.sensorPcbL, lens.length) + 16, baseExtent * 1.5);
 
       const baseScale = Math.min((h - 60) / maxExtent, (w - 140) / maxExtent, 9.5);
@@ -2607,8 +2602,6 @@
       const ballCx = w * 0.54 + state.sidePanX;
       const ballCy = h * 0.50 + state.sidePanY;
 
-      // 將局部 (u, n) 座標映射至畫布像素座標 (px, py)
-      // u: 沿法蘭基準面切向（+u 為右手側方向），n: 沿光軸自球心向外（n = R + ds 為法蘭基準面）
       const toScreen = (u, n) => ({
         x: ballCx + (u * ux + n * nx) * scale,
         y: ballCy - (u * uy + n * ny) * scale
@@ -2659,7 +2652,6 @@
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      // 球心十字與垂直參考軸
       ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
       ctx.lineWidth = 0.9;
       ctx.setLineDash([3, 3]);
@@ -2700,7 +2692,7 @@
         '#22d3ee'
       );
 
-      // 4) 繪製透鏡模組（位於 n ∈ [orbitN, orbitN + lens.height]，稜鏡凸出朝向球體 n ∈ [orbitN - pl, orbitN]）
+      // 4) 繪製透鏡模組
       if (lens.style !== 'no_lens') {
         const lensOptShift = pinSign * lens.optOffsetX;
         const lU1 = -lens.length / 2 - lensOptShift;
@@ -2731,7 +2723,7 @@
         }
       }
 
-      // 5) 繪製感應器 PCB（依 pinSign 決定 -X 與 +X 方向，厚度 pcbT）
+      // 5) 繪製感應器 PCB
       const pcbN1 = orbitN + lensStackH;
       const pcbN2 = pcbN1 + pcbT;
       const pcbU1 = pinSign < 0 ? -state.pcbMinusX : -state.pcbPlusX;
@@ -2749,7 +2741,7 @@
         1.5
       );
 
-      // 6) 繪製感應器 IC 本體與 Pin 1 方向標記（隨 pin1Side 左右交替切換）
+      // 6) 繪製感應器 IC 本體與 Pin 1 方向標記
       const icCenterU = pinSign * sensor.optOffsetX;
       const icU1 = icCenterU - sensor.bodyL / 2;
       const icU2 = icCenterU + sensor.bodyL / 2;
@@ -2768,7 +2760,6 @@
         1.5
       );
 
-      // Pin 1 端面高亮標記與方向箭頭
       const pin1EndU = pinSign < 0 ? icU1 : icU2;
       const pPin1Dot = toScreen(pin1EndU - pinSign * 0.6, (icN1 + icN2) / 2);
       const pPin1Tag = toScreen(pin1EndU + pinSign * 4.5, icN2 + 2.8);
@@ -2808,7 +2799,6 @@
       ctx.lineTo(pIcTop.x, pIcTop.y);
       ctx.stroke();
 
-      // 距離 ds 高亮線段（球面 -> 法蘭基準面）
       ctx.setLineDash([]);
       ctx.strokeStyle = '#22d3ee';
       ctx.lineWidth = 2.6;
@@ -2818,19 +2808,16 @@
       ctx.stroke();
       ctx.restore();
 
-      // 方位角圓弧標記（從正上方 0° 逆時針畫至 θ_s）
       if (state.sensorAngleDeg > 2) {
         const arcR = Math.min(24, rPx * 0.42);
         ctx.save();
         ctx.beginPath();
-        // Canvas 角度：正上方為 -PI/2，逆時針轉 thetaRad 為 -PI/2 - thetaRad
         ctx.arc(ballCx, ballCy, arcR, -Math.PI / 2, -Math.PI / 2 - thetaRad, true);
         ctx.strokeStyle = '#a78bfa';
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
       }
-
 
       // 8) Step 5：底面（水平線＋斜線陰影）與主 PCB
       {
@@ -2916,10 +2903,6 @@
         '#a78bfa'
       );
     }
-
-    // =========================================================================
-    // UI 建構與同步邏輯
-    // =========================================================================
 
     // =========================================================================
     // UI 建構與同步邏輯
@@ -3168,10 +3151,9 @@
         b.classList.toggle('active', b.dataset.pin1 === state.pin1Side);
       });
 
-      // 6) 更新 Step 5 底面 d、主 PCB 與聯動 UI
+      // 6) 更新 Step 5 底面 d、主 PCB 與三種統一模式 UI（0° 與 180° 邏輯 100% 一致）
       {
         let g5 = computeStep5Geometry();
-        // 角度離開 0°/180° 時自動關閉聯動與完美貼合
         let linkAutoOff = false;
         let fitAutoOff = false;
         if (state.linkMainPcb && !g5.linkAngleAllowed) {
@@ -3181,17 +3163,18 @@
         if (state.perfectFitPcb && !g5.linkAngleAllowed) {
           state.perfectFitPcb = false;
           fitAutoOff = true;
+        }
+        if (linkAutoOff || fitAutoOff) {
           g5 = computeStep5Geometry();
         }
-        if (state.perfectFitPcb) {
-          // 以 Step 3 感應器 PCB 為基準：厚度同步；位置綁定僅 180°，0° 時 dw 以底面為準獨立計算
+        if (g5.fitActive) {
           state.linkMainPcb = false;
           state.mainPcbT = state.sensorPcbT;
-          if (g5.fitBindActive) state.mainPcbH = Math.round(g5.dw * 1000) / 1000;
-        } else if (g5.linkBindActive) {
-          // 同步綁定中的 dw 至 mainPcbH，轉到 0° 時以此值為獨立基準、不跳變
-          state.mainPcbH = Math.round(g5.mainPcbH * 1000) / 1000;
+          state.mainPcbH = Math.round(g5.dw * 1000) / 1000;
+        } else if (g5.linkActive) {
+          state.mainPcbH = Math.round(g5.dw * 1000) / 1000;
         }
+
         const R5 = state.ballDia / 2;
         el.lblBaseStepBadge.textContent = `d=${state.ballBaseD.toFixed(2)} mm`;
         el.lblCenterH.textContent = (R5 + state.ballBaseD).toFixed(2);
@@ -3208,42 +3191,48 @@
 
         el.lblLinkState.textContent = linkAutoOff
           ? t('聯動已自動關閉（角度非 0° / 180°）')
-          : (state.linkMainPcb && g5.isZeroAngle
-            ? t('0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效')
-            : (state.linkMainPcb ? t('聯動開啟') : t('聯動關閉')));
+          : (g5.linkActive ? t('聯動開啟') : t('聯動關閉'));
         document.querySelectorAll('.link-main-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.link === 'on') === state.linkMainPcb);
           b.disabled = !g5.linkAngleAllowed || state.perfectFitPcb;
         });
+
         el.lblDwVal.textContent = g5.dw.toFixed(2);
         el.lblDuVal.textContent = g5.du.toFixed(2);
         el.lblFitState.textContent = fitAutoOff
           ? t('貼合已自動關閉（角度非 0° / 180°）')
-          : (state.perfectFitPcb && g5.isZeroAngle
-            ? t('0° 時主 PCB 以底面為準獨立計算，聯動/貼合位置綁定不生效')
-            : (state.perfectFitPcb ? t('貼合開啟（以 Step 3 為基準）') : t('貼合關閉')));
+          : (g5.fitActive ? t('貼合開啟（以 Step 3 為基準）') : t('貼合關閉'));
         document.querySelectorAll('.fit-pcb-btn').forEach(b => {
           b.classList.toggle('active', (b.dataset.fit === 'on') === state.perfectFitPcb);
           b.disabled = !g5.linkAngleAllowed;
         });
-        el.sliderMainPcbT.disabled = state.perfectFitPcb;
-        el.inputMainPcbT.disabled = state.perfectFitPcb;
-        document.querySelectorAll('.main-pcb-t-btn').forEach(b => { b.disabled = state.perfectFitPcb; });
-        el.sliderLinkDist.disabled = !g5.linkBindActive;
-        el.inputLinkDist.disabled = !g5.linkBindActive;
+
+        el.sliderMainPcbT.disabled = g5.fitActive;
+        el.inputMainPcbT.disabled = g5.fitActive;
+        document.querySelectorAll('.main-pcb-t-btn').forEach(b => { b.disabled = g5.fitActive; });
+
+        el.sliderLinkDist.disabled = !g5.linkActive;
+        el.inputLinkDist.disabled = !g5.linkActive;
         if (document.activeElement !== el.inputLinkDist) el.inputLinkDist.value = state.linkDist.toFixed(3);
         el.sliderLinkDist.value = Math.min(20, Math.max(-20, state.linkDist));
 
+        // 動態放寬 dw 滑桿與輸入框上限，避免 0° 頂部安裝（高度 > 40mm）時截斷卡頓
+        const dynamicDwMax = Math.max(40, Math.ceil(g5.du + 15));
+        const dynamicInputMax = Math.max(150, dynamicDwMax + 20);
+        el.sliderMainPcbH.max = String(dynamicDwMax);
+        el.inputMainPcbH.max = String(dynamicInputMax);
+
         el.sliderMainPcbH.disabled = false;
         el.inputMainPcbH.disabled = false;
-        el.lblMainPcbHVal.textContent = `${state.mainPcbH.toFixed(2)} mm`;
-        if (document.activeElement !== el.inputMainPcbH) el.inputMainPcbH.value = state.mainPcbH.toFixed(3);
-        el.sliderMainPcbH.value = Math.min(40, Math.max(-10, state.mainPcbH));
+        el.lblMainPcbHVal.textContent = `${g5.dw.toFixed(2)} mm`;
+        if (document.activeElement !== el.inputMainPcbH) el.inputMainPcbH.value = g5.dw.toFixed(3);
+        el.sliderMainPcbH.value = Math.min(dynamicDwMax, Math.max(-10, g5.dw));
 
         const warns = [];
         if (g5.ballBelowBase) warns.push(t('⚠ 球底低於底面 {a} mm，需沉孔', { a: Math.abs(state.ballBaseD).toFixed(2) }));
         if (g5.sensorBodyTouchesBase) warns.push(t('⚠ 干涉：光學感應器本體接觸／低於底面'));
         else if (g5.moduleBelowBase) warns.push(t('⚠ 感應器模組最低點低於底面 {a} mm', { a: g5.moduleBelowBy.toFixed(2) }));
+        if (g5.dwBelowBase) warns.push(t('⚠ 主 PCB 下緣低於底面 {a} mm', { a: g5.dwBelowBy.toFixed(2) }));
         if (g5.mainPcbHitsBall) warns.push(t('⚠ 主 PCB 與球體干涉，需開孔避讓'));
         if (g5.dwLowWarn) warns.push(t('⚠ Warning：dw < 2mm，PCB 底部元件可能與底面干涉'));
         if (warns.length) {
@@ -3427,7 +3416,7 @@
         if (state.perfectFitPcb) state.mainPcbT = v;
       };
       const setMainPcbT = (v) => {
-        if (state.perfectFitPcb) return; // 貼合期間由 Step 3 驅動
+        if (state.perfectFitPcb) return;
         state.mainPcbT = v;
       };
 
@@ -3523,7 +3512,6 @@
         });
       });
 
-
       // Step 5：底面距離 d（允許負值）
       el.sliderBaseD.addEventListener('input', () => {
         state.ballBaseD = parseFloat(el.sliderBaseD.value);
@@ -3574,7 +3562,7 @@
         });
       });
 
-      // Step 5：感應器 PCB 完美貼合主 PCB 開關（以 Step 3 為基準；僅 0°/180° 可開啟，開啟時停用聯動）
+      // Step 5：感應器 PCB 完美貼合主 PCB 開關（0° 或 180° 統一邏輯，開啟時停用距離聯動）
       document.querySelectorAll('.fit-pcb-btn').forEach(b => {
         b.addEventListener('click', () => {
           const allowed = Math.abs(state.sensorAngleDeg) <= 0.01 || Math.abs(state.sensorAngleDeg - 180) <= 0.01;
@@ -3588,7 +3576,7 @@
         });
       });
 
-      // Step 5：聯動開關（僅角度 0°/180° 可開啟）、聯動距離、dw 高度
+      // Step 5：距離聯動開關（0° 或 180° 統一邏輯）、聯動距離、dw 高度
       document.querySelectorAll('.link-main-btn').forEach(b => {
         b.addEventListener('click', () => {
           const allowed = Math.abs(state.sensorAngleDeg) <= 0.01 || Math.abs(state.sensorAngleDeg - 180) <= 0.01;
@@ -3615,24 +3603,20 @@
         el.inputLinkDist.value = state.linkDist.toFixed(3);
         updateAll();
       });
-      // dw 不管聯動與否都可調整：聯動開啟時反推聯動距離；完美貼合時反推 d，整體移動保持重疊
+
+      // dw 在 0° 與 180° 採用完全統一的反推邏輯：
+      // - 完美貼合模式：反推更新 d = d + (dw_target - fitDw)，整體剛體同步升降
+      // - 距離聯動模式：反推更新 Δ_link = (baseY + dw_target) - sensorPcbCenterY
+      // - 獨立計算模式：直接更新 state.mainPcbH
       function setDw(v) {
-        if (Math.abs(state.sensorAngleDeg) <= 0.01) {
-          // 0°：dw 以底面為準獨立計算，不反推 linkDist、不反推 d
-          state.mainPcbH = v;
-          updateAll();
-          return;
-        }
-        if (state.perfectFitPcb) {
-          // fitDw 隨 d 等量平移：dw 目標與目前 fitDw 的差值即 d 的調整量
-          const g = computeStep5Geometry();
+        const g = computeStep5Geometry();
+        if (g.fitActive) {
           state.ballBaseD = Math.min(30.0, Math.max(-10.0, state.ballBaseD + (v - g.fitDw)));
           updateAll();
           return;
         }
         state.mainPcbH = v;
-        if (state.linkMainPcb) {
-          const g = computeStep5Geometry();
+        if (g.linkActive) {
           state.linkDist = (g.baseY + v) - g.sensorPcbCenterY;
         }
         updateAll();
@@ -3644,13 +3628,16 @@
       });
       el.inputMainPcbH.addEventListener('input', () => {
         const v = parseFloat(el.inputMainPcbH.value);
-        if (!isNaN(v) && v >= -10.0 && v <= 60.0) setDw(v);
+        const maxVal = parseFloat(el.inputMainPcbH.max) || 150.0;
+        if (!isNaN(v) && v >= -10.0 && v <= maxVal) setDw(v);
       });
       el.inputMainPcbH.addEventListener('blur', () => {
         const v = parseFloat(el.inputMainPcbH.value);
-        const clamped = isNaN(v) ? 3.5 : Math.min(60.0, Math.max(-10.0, v));
+        const maxVal = parseFloat(el.inputMainPcbH.max) || 150.0;
+        const clamped = isNaN(v) ? 3.5 : Math.min(maxVal, Math.max(-10.0, v));
         setDw(clamped);
-        el.inputMainPcbH.value = state.mainPcbH.toFixed(3);
+        const gAfter = computeStep5Geometry();
+        el.inputMainPcbH.value = gAfter.dw.toFixed(3);
       });
 
       // 側視圖縮放、滾輪縮放、拖曳平移與重設視角
@@ -3699,7 +3686,6 @@
         el.lblSideZoomVal.textContent = `${state.sideZoom}%`;
         renderAssemblySidePreview();
       }, { passive: false });
-
 
       // RWD 自適應重繪三個模擬視窗
       const ro = new ResizeObserver(() => {
