@@ -1077,7 +1077,7 @@
             <button type="button" class="seg-btn fit-pcb-btn active" data-fit="off">貼合關閉<small>主 PCB 獨立自定義</small></button>
           </div>
           <div class="ref-note" data-i18n="fitPcbNote">
-            提醒：開啟後以 Step 3 感應器 PCB 為基準貼合——主 PCB 厚度等於 Step 3 感應器 PCB 厚度，dw/du 對齊感應器 PCB 下緣/上緣，兩個 PCB 完美重疊。貼合期間 Step 5 主 PCB 厚度與 dw 欄位鎖定，修正請至 Step 3；僅方位角 0° / 180°（感應器 PCB 水平）可開啟，角度離開時自動關閉；開啟時聯動功能停用。關閉後恢復獨立，保留當下數值。
+            提醒：開啟後以 Step 3 感應器 PCB 為基準貼合——主 PCB 厚度等於 Step 3 感應器 PCB 厚度，dw/du 對齊感應器 PCB 下緣/上緣，兩個 PCB 完美重疊。貼合期間 Step 5 主 PCB 厚度欄位鎖定（修正請至 Step 3）；dw 仍可調整，調整 dw 會連動 d（球體與感應器模組整體相對底面上下移動，兩 PCB 維持完美重疊，d 超出 -10~30mm 範圍時以實際值為準）；僅方位角 0° / 180°（感應器 PCB 水平）可開啟，角度離開時自動關閉；開啟時聯動功能停用。關閉後恢復獨立，保留當下數值。
           </div>
         </div>
 
@@ -3223,8 +3223,8 @@
         if (document.activeElement !== el.inputLinkDist) el.inputLinkDist.value = state.linkDist.toFixed(1);
         el.sliderLinkDist.value = Math.min(20, Math.max(-20, state.linkDist));
 
-        el.sliderMainPcbH.disabled = state.perfectFitPcb;
-        el.inputMainPcbH.disabled = state.perfectFitPcb;
+        el.sliderMainPcbH.disabled = false;
+        el.inputMainPcbH.disabled = false;
         el.lblMainPcbHVal.textContent = `${state.mainPcbH.toFixed(2)} mm`;
         if (document.activeElement !== el.inputMainPcbH) el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
         el.sliderMainPcbH.value = Math.min(40, Math.max(-10, state.mainPcbH));
@@ -3604,9 +3604,15 @@
         el.inputLinkDist.value = state.linkDist.toFixed(1);
         updateAll();
       });
-      // dw 不管聯動與否都可調整：聯動開啟時反推聯動距離保持聯動關係；完美貼合時鎖定
+      // dw 不管聯動與否都可調整：聯動開啟時反推聯動距離；完美貼合時反推 d，整體移動保持重疊
       function setDw(v) {
-        if (state.perfectFitPcb) return;
+        if (state.perfectFitPcb) {
+          // fitDw 隨 d 等量平移：dw 目標與目前 fitDw 的差值即 d 的調整量
+          const g = computeStep5Geometry();
+          state.ballBaseD = Math.min(30.0, Math.max(-10.0, state.ballBaseD + (v - g.fitDw)));
+          updateAll();
+          return;
+        }
         state.mainPcbH = v;
         if (state.linkMainPcb) {
           const g = computeStep5Geometry();
@@ -3626,8 +3632,8 @@
       el.inputMainPcbH.addEventListener('blur', () => {
         const v = parseFloat(el.inputMainPcbH.value);
         const clamped = isNaN(v) ? 3.5 : Math.min(60.0, Math.max(-10.0, v));
-        el.inputMainPcbH.value = clamped.toFixed(1);
         setDw(clamped);
+        el.inputMainPcbH.value = state.mainPcbH.toFixed(1);
       });
 
       // 側視圖縮放、滾輪縮放、拖曳平移與重設視角
