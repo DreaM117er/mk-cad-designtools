@@ -5,7 +5,7 @@ English | [繁體中文](README.zh-TW.md) | [日本語](README.jp.md)
 |![](assets/001.png)|![](assets/002.png)|
 |--|--|
 |![](assets/003.png)|![](assets/004.png)|
-|<!-- Trackball calculator preview, screenshot pending -->|<!-- -->|
+|![](assets/005.png)|![](assets/006.png)|
 
 ## Overview
 
