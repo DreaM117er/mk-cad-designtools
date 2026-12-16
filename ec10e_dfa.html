@@ -736,6 +736,79 @@
       color: var(--text-dim);
       font-family: var(--font-mono);
     }
+
+    /* ===== i18n layout hardening (en/ja long strings) =====
+       Generic guards only take effect when content would overflow, so the
+       zh layout is unchanged; en/ja-only size tweaks are scoped with
+       html[lang="en"] / html[lang="ja"] (setLang sets documentElement.lang). */
+    .brand, .brand > div { min-width: 0; }
+    .brand h1 { overflow-wrap: break-word; }
+    .brand p { overflow-wrap: anywhere; }
+    .view-toolbar { min-width: 0; max-width: 100%; }
+    .view-toolbar label { overflow-wrap: break-word; }
+    .view-toolbar input[type="range"] { min-width: 0; }
+    .lang-switcher { flex-wrap: wrap; max-width: 100%; }
+    .lang-switcher button { white-space: normal; overflow-wrap: break-word; }
+    .sidebar, .panel { min-width: 0; }
+    .panel-header { flex-wrap: wrap; gap: 4px 8px; }
+    .panel-title { min-width: 0; overflow-wrap: break-word; }
+    .dot { flex-shrink: 0; }
+    .hint-text { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+    .preset-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .preset-btn { min-width: 0; height: auto; white-space: normal; overflow-wrap: break-word; }
+    .preset-btn strong, .preset-btn span { overflow-wrap: anywhere; }
+    .ctrl-head { flex-wrap: wrap; }
+    .ctrl-head > .hint-text, .ctrl-head > .ctrl-val, .ctrl-head > .locked-badge { margin-left: auto; }
+    .ctrl-label { min-width: 0; overflow-wrap: break-word; }
+    .ctrl-val { min-width: 0; overflow-wrap: anywhere; text-align: right; }
+    .seg-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .seg-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .seg-btn { min-width: 0; height: auto; white-space: normal; overflow-wrap: break-word; }
+    .seg-btn small { overflow-wrap: break-word; }
+    .slider-row { min-width: 0; }
+    .slider-row input[type="range"] { min-width: 0; }
+    .stepper-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mini-btn { min-width: 0; height: auto; white-space: normal; overflow-wrap: break-word; }
+    .action-btn { min-width: 0; height: auto; flex-wrap: wrap; text-align: center; white-space: normal; overflow-wrap: anywhere; }
+    .locked-box { flex-wrap: wrap; gap: 4px 8px; }
+    .locked-box > span { min-width: 0; overflow-wrap: anywhere; }
+    .locked-box > .hint-text { margin-left: auto; }
+    .locked-badge { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+    .amber-notice, .status-notice { overflow-wrap: break-word; }
+    .toggle-label { min-width: 0; overflow-wrap: anywhere; }
+    .toggle-label input[type="checkbox"] { flex-shrink: 0; }
+    .metric-card { min-width: 0; }
+    .card-top { flex-wrap: wrap; }
+    .card-title { min-width: 0; overflow-wrap: break-word; }
+    .badge { min-width: 0; white-space: normal; overflow-wrap: break-word; text-align: center; margin-left: auto; }
+    .metric-big { flex-wrap: wrap; min-width: 0; }
+    .metric-big .num, .metric-big .unit { min-width: 0; overflow-wrap: anywhere; }
+    .metric-lines > div { min-width: 0; overflow-wrap: break-word; }
+    .metric-lines .mono { overflow-wrap: anywhere; }
+    .canvas-grid { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .viewport-card { min-width: 0; }
+    .viewport-header h3 { min-width: 0; overflow-wrap: break-word; }
+    .viewport-header > span { min-width: 0; overflow-wrap: anywhere; }
+    .legend-item { min-width: 0; max-width: 100%; overflow-wrap: break-word; }
+    .swatch { flex-shrink: 0; }
+    @media (max-width: 1120px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 1280px) { .canvas-grid { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 680px) { .dashboard { grid-template-columns: minmax(0, 1fr); } }
+    html[lang="en"] .brand h1 { font-size: 0.94rem; }
+    html[lang="en"] .brand p { font-size: 0.68rem; }
+    html[lang="en"] .panel-title { font-size: 0.74rem; letter-spacing: 0.02em; }
+    html[lang="en"] .ctrl-label { font-size: 0.74rem; }
+    html[lang="en"] .card-title { font-size: 0.71rem; }
+    html[lang="en"] .badge { font-size: 0.62rem; }
+    html[lang="en"] .preset-btn strong { font-size: 0.74rem; }
+    html[lang="en"] .preset-btn span { font-size: 0.62rem; }
+    html[lang="en"] .action-btn { font-size: 0.74rem; }
+    html[lang="en"] .viewport-header h3 { font-size: 0.76rem; }
+    html[lang="en"] .toggle-label { font-size: 0.68rem; }
+    html[lang="en"] .hint-text { font-size: 0.66rem; }
+    html[lang="ja"] .brand h1 { font-size: 0.95rem; }
+    html[lang="ja"] .panel-title { font-size: 0.76rem; }
+    html[lang="ja"] .toggle-label { font-size: 0.68rem; }
   </style>
 </head>
 <body>
@@ -1001,7 +1074,7 @@
           <div class="slider-row">
             <input id="sliderExtract" class="amber-slider" type="range" min="0.00" max="4.20" step="0.05" value="0.00" />
           </div>
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+          <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;">
             <button id="extract0Btn" type="button" class="mini-btn">0.00mm (安裝定位)</button>
             <button id="extract42Btn" type="button" class="mini-btn">4.20mm (完全脫離)</button>
           </div>
@@ -2084,15 +2157,66 @@
     }
 
     // 繪製圓角文字標籤
+    // i18n 防護：量測文字寬度，超出畫布可用寬度時先縮字級（下限 8px）、
+    // 仍超出則依詞換行（無空格的 ja 長詞逐字斷），最後把標籤 clamp 在
+    // 畫布內，避免長英文標籤（如 "Center 3.0 | Green: ideal zone"）被截斷。
+    // 單行且在界內時（zh 常態）尺寸與位置與原版完全相同。
     function drawTag(ctx, cx, cy, text, color, bg = 'rgba(11,17,26,0.92)', border = null) {
       ctx.save();
-      ctx.font = '600 10.5px "JetBrains Mono", monospace';
       const padX = 6;
-      const tw = ctx.measureText(text).width;
+      let fontPx = 10.5;
+      const setFont = () => { ctx.font = `600 ${fontPx}px "JetBrains Mono", monospace`; };
+      setFont();
+
+      // 邏輯（CSS px）畫布尺寸 = backing store / 目前 transform 縮放（dpr）
+      let viewW = 0, viewH = 0;
+      try {
+        const tr = ctx.getTransform();
+        const sx = tr && tr.a ? Math.abs(tr.a) : 1;
+        const sy = tr && tr.d ? Math.abs(tr.d) : 1;
+        viewW = ctx.canvas.width / sx;
+        viewH = ctx.canvas.height / sy;
+      } catch (e) { /* 無法取得尺寸時不 clamp，維持原行為 */ }
+      const maxTextW = viewW > 0 ? Math.max(40, viewW - 16 - padX * 2) : Infinity;
+
+      let lines = [String(text)];
+      const fullW = ctx.measureText(lines[0]).width;
+      if (fullW > maxTextW) {
+        fontPx = Math.max(8, Math.floor(10.5 * maxTextW / fullW * 2) / 2);
+        setFont();
+      }
+      if (ctx.measureText(lines[0]).width > maxTextW) {
+        lines = [];
+        let line = '';
+        const pushLine = () => { if (line) { lines.push(line); line = ''; } };
+        for (const word of String(text).split(/\s+/)) {
+          const cand = line ? line + ' ' + word : word;
+          if (ctx.measureText(cand).width <= maxTextW) { line = cand; continue; }
+          pushLine();
+          if (ctx.measureText(word).width <= maxTextW) { line = word; continue; }
+          let chunk = '';
+          for (const ch of word) {
+            if (chunk && ctx.measureText(chunk + ch).width > maxTextW) {
+              lines.push(chunk);
+              chunk = ch;
+            } else {
+              chunk += ch;
+            }
+          }
+          line = chunk;
+        }
+        pushLine();
+        if (!lines.length) lines = [String(text)];
+      }
+
+      const tw = Math.max(...lines.map(l => ctx.measureText(l).width));
       const bw = tw + padX * 2;
-      const bh = 17;
-      const x = cx - bw / 2;
-      const y = cy - bh / 2;
+      const lineH = fontPx + 2.5;
+      const bh = lines.length === 1 ? 17 : lines.length * lineH + 5;
+      let x = cx - bw / 2;
+      let y = cy - bh / 2;
+      if (viewW > 0) x = Math.min(Math.max(x, 2), Math.max(2, viewW - bw - 2));
+      if (viewH > 0) y = Math.min(Math.max(y, 2), Math.max(2, viewH - bh - 2));
 
       ctx.fillStyle = bg;
       roundRect(ctx, x, y, bw, bh, 4);
@@ -2107,7 +2231,9 @@
       ctx.fillStyle = color;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(text, cx, cy + 0.5);
+      lines.forEach((l, i) => {
+        ctx.fillText(l, x + bw / 2, y + bh / 2 + (i - (lines.length - 1) / 2) * lineH + 0.5);
+      });
       ctx.restore();
     }
 

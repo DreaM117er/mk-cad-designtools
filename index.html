@@ -93,6 +93,61 @@
       width: 18px;
       height: 18px;
     }
+
+    /* ============================================================
+       英文/日文長字串防破圖 (比照 trackball_calculator.html):
+       按鈕換行、grid minmax(0,1fr)、flex 子項 min-width:0、
+       html[lang=en] 字級縮小。防護僅在溢出時啟動,中文版面不變。
+       ============================================================ */
+    body { overflow-wrap: break-word; }
+    main > *, aside > *, .grid > * { min-width: 0; }
+    .flex > *, .inline-flex > * { min-width: 0; }
+    button { min-width: 0; height: auto; white-space: normal; overflow-wrap: break-word; }
+    header > div > div { min-width: 0; }
+    header h1, header p { overflow-wrap: break-word; }
+    .lang-switcher { flex-shrink: 0; }
+    .lang-switcher button { white-space: nowrap; }
+    .accordion-btn { gap: 0.5rem; }
+    .accordion-btn > div:first-child { flex: 1 1 auto; min-width: 0; }
+    .accordion-chevron { flex-shrink: 0; }
+    [id^="badge-"] { overflow-wrap: anywhere; }
+    #diag-banner > div:first-child { flex: 1 1 auto; min-width: 0; }
+    #diag-icon { flex-shrink: 0; }
+    #diag-badges { flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
+    #diag-badges > span { overflow-wrap: anywhere; }
+    #diag-list .flex > span:first-child { flex-shrink: 0; }
+    html[lang="en"] .hud-pill, html[lang="ja"] .hud-pill { max-width: calc(100% - 1.25rem); }
+    #hud-line { overflow-wrap: anywhere; }
+    [role="dialog"] { min-width: 0; }
+    #glp-modal-dialog button .flex { gap: 0.5rem; }
+    /* Tailwind grid-cols-N 本即 repeat(N,minmax(0,1fr));此處明示防護,
+       並以相同斷點覆寫,確保長英文不撐破欄寬 (數值與 Tailwind 相同) */
+    body .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+    body .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    body .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 640px) {
+      body .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body .sm\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1024px) {
+      body .lg\:grid-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+    }
+    @media (min-width: 1280px) {
+      body .xl\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    /* 英文標籤較長:縮小字級 (日文以換行防護為主,標題微縮) */
+    html[lang="en"] button { line-height: 1.25; }
+    html[lang="en"] .grid > button { font-size: 11px; }
+    html[lang="en"] .sw-prof-btn > span:first-child { font-size: 10.5px; }
+    html[lang="en"] aside label { font-size: 11.5px; }
+    html[lang="en"] .accordion-btn > div:first-child > span:last-child { font-size: 12px; }
+    html[lang="ja"] .accordion-btn > div:first-child > span:last-child { font-size: 12.5px; }
+    html[lang="en"] .kpi-grid > div > span:first-child { font-size: 10.5px; line-height: 1.3; }
+    html[lang="en"] .kpi-grid > div > span:last-child { font-size: 9.5px; line-height: 1.3; }
+    @media (min-width: 640px) {
+      html[lang="en"] header h1 { font-size: 15px; }
+      html[lang="en"] header [id^="btn-preset-"] { font-size: 11px; }
+    }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-sky-500/30">
@@ -786,7 +841,7 @@
           </svg>
 
           <!-- Compact HUD Pill -->
-          <div class="pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700/80 text-[10px] sm:text-[11px] font-mono text-slate-300 backdrop-blur">
+          <div class="hud-pill pointer-events-none absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-slate-950/85 border border-slate-700/80 text-[10px] sm:text-[11px] font-mono text-slate-300 backdrop-blur">
             <span id="hud-line">載入中...</span>
           </div>
 
@@ -806,7 +861,7 @@
       </div>
 
       <!-- 6-Card KPI Strip (Strictly 2 decimals) -->
-      <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
+      <div class="kpi-grid grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5">
         <div class="rounded-xl bg-slate-900 border border-slate-800 p-2.5 sm:p-3 flex flex-col justify-between">
           <span class="text-[11px] text-slate-400">外殼前高 (Front)</span>
           <div class="mt-1 flex items-baseline gap-1">
@@ -2780,6 +2835,50 @@
     }
 
     /**
+     * SVG 標籤防溢出 (en/ja 較長):量測寬度 (真瀏覽器 getComputedTextLength,
+     * 無法量測時以字元寬估算),超出可用寬度先縮字級 (下限 60%),
+     * 仍超出再以 textLength 鉗制;clampSvgTextX 將中錨標籤夾回 viewBox 內。
+     * 未溢出時不動任何屬性,中文版面與修改前一致。
+     */
+    function estSvgTextW(el) {
+      const fs = parseFloat(el.getAttribute('font-size')) || 10;
+      try {
+        if (typeof el.getComputedTextLength === 'function') {
+          const w = el.getComputedTextLength();
+          if (w > 0) return w;
+        }
+      } catch (e) { /* 量測不可用 (如 jsdom):改用估算 */ }
+      let w = 0;
+      for (const ch of (el.textContent || '')) {
+        w += fs * (ch === ' ' ? 0.35 : (ch.codePointAt(0) > 0x2e7f ? 1.0 : 0.6));
+      }
+      return w;
+    }
+    function fitSvgText(el, maxW) {
+      if (!(maxW > 0)) return el;
+      const fs = parseFloat(el.getAttribute('font-size')) || 10;
+      const w = estSvgTextW(el);
+      if (w > maxW) {
+        const shrunk = fs * (maxW / w);
+        if (shrunk >= fs * 0.6) {
+          el.setAttribute('font-size', shrunk.toFixed(3));
+        } else {
+          el.setAttribute('font-size', (fs * 0.6).toFixed(3));
+          el.setAttribute('textLength', maxW.toFixed(2));
+          el.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+        }
+      }
+      return el;
+    }
+    function clampSvgTextX(el, minX, maxX) {
+      const half = estSvgTextW(el) / 2;
+      const x = parseFloat(el.getAttribute('x')) || 0;
+      const cx = Math.min(Math.max(x, minX + half + 0.5), maxX - half - 0.5);
+      if (cx !== x) el.setAttribute('x', cx.toFixed(2));
+      return el;
+    }
+
+    /**
      * Render CAD Side-View SVG (Strictly 2 decimals on all labels, generous viewBox padding)
      */
     function renderSVG(s, g) {
@@ -2829,14 +2928,18 @@
         'font-size': fSize * 0.72, 'font-family': 'JetBrains Mono, monospace'
       }, 'DESK Y=0.00'));
 
-      gDesk.appendChild(svgEl('text', {
+      const hdrRear = svgEl('text', {
         x: 0, y: -(topPeak + 8.5), fill: '#38bdf8', 'font-size': fSize * 0.78,
         'font-family': 'Inter, sans-serif', 'font-weight': '600'
-      }, t('◀ 後緣 Rear (北)')));
-      gDesk.appendChild(svgEl('text', {
+      }, t('◀ 後緣 Rear (北)'));
+      gDesk.appendChild(hdrRear);
+      fitSvgText(hdrRear, vbW / 2 - 2);
+      const hdrFront = svgEl('text', {
         x: g.p_front_top.x, y: -(topPeak + 8.5), fill: '#38bdf8', 'font-size': fSize * 0.78,
         'font-family': 'Inter, sans-serif', 'font-weight': '600', 'text-anchor': 'end'
-      }, t('前緣 Front (南) ▶')));
+      }, t('前緣 Front (南) ▶'));
+      gDesk.appendChild(hdrFront);
+      fitSvgText(hdrFront, vbW / 2 - 2);
 
       // 3. Bottom Cavity Clearance Zone
       const gZones = document.getElementById('layer-zones');
@@ -3284,19 +3387,23 @@
           const yTopCall = -(topPeak + 3.8);
           const xRearWallIn = g.pt(g.u_pcb_rear, g.v_upper_top).x;
           const xFirstCap   = g.pt(g.rows[0].uCapRear, g.v_cap_top).x;
-          gDims.appendChild(svgEl('text', {
+          const callRear = svgEl('text', {
             x: (xRearWallIn + xFirstCap) / 2, y: yTopCall,
             fill: '#94a3b8', 'font-size': fSize * 0.65,
             'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
-          }, t('後距 {a}', {a: fmt2(g.actualRearDist)})));
+          }, t('後距 {a}', {a: fmt2(g.actualRearDist)}));
+          gDims.appendChild(callRear);
+          clampSvgTextX(callRear, minX, maxX);
 
           const xLastCap     = g.pt(g.rows[g.rows.length - 1].uCapFront, g.v_cap_top).x;
           const xFrontWallIn = g.pt(g.u_pcb_front, g.v_upper_top).x;
-          gDims.appendChild(svgEl('text', {
+          const callFront = svgEl('text', {
             x: (xLastCap + xFrontWallIn) / 2, y: yTopCall,
             fill: '#94a3b8', 'font-size': fSize * 0.65,
             'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
-          }, t('前距 {a}', {a: fmt2(g.actualFrontDist)})));
+          }, t('前距 {a}', {a: fmt2(g.actualFrontDist)}));
+          gDims.appendChild(callFront);
+          clampSvgTextX(callFront, minX, maxX);
         }
 
         // Tilt Angle Arc
@@ -3331,11 +3438,14 @@
           stroke: '#94a3b8', 'stroke-width': 0.35,
           'marker-start': 'url(#arr-gray-s)', 'marker-end': 'url(#arr-gray-e)'
         }));
-        gDims.appendChild(svgEl('text', {
+        const footTxt = svgEl('text', {
           x: (pRearSplit.x + pFrontSplit.x) / 2, y: yBotDim - 1.2,
           fill: '#94a3b8', 'font-size': fSize * 0.72,
           'font-family': 'JetBrains Mono, monospace', 'text-anchor': 'middle'
-        }, t('總長={a} (後壁{b}+PCB {c}+前壁{d})  軸距={e}  空隙={f}', {a: fmt2(g.L_total), b: fmt2(s.t_wall_rear), c: fmt2(s.L_pcb), d: fmt2(s.t_wall_front), e: pitchFoot, f: gapFoot})));
+        }, t('總長={a} (後壁{b}+PCB {c}+前壁{d})  軸距={e}  空隙={f}', {a: fmt2(g.L_total), b: fmt2(s.t_wall_rear), c: fmt2(s.L_pcb), d: fmt2(s.t_wall_front), e: pitchFoot, f: gapFoot}));
+        gDims.appendChild(footTxt);
+        fitSvgText(footTxt, vbW - 4);
+        clampSvgTextX(footTxt, minX, maxX);
       }
     }
 
