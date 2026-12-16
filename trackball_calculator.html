@@ -27,6 +27,7 @@
       --orange: #fb923c;
       --rose: #fb7185;
       --violet: #a78bfa;
+      --fuchsia: #e879f9;
 
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
@@ -195,6 +196,118 @@
       font-size: 0.68rem;
       font-family: var(--font-mono);
       font-weight: 700;
+    }
+
+    /* Step 1–7 開收合面板（比照 index / ec10e 的 chevron 與全部展開／收合） */
+    .collapse-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .panel {
+      transition: border-color 0.2s ease, opacity 0.2s ease, gap 0.28s ease;
+    }
+
+    .panel.is-collapsed {
+      gap: 0;
+    }
+
+    .panel-header {
+      transition: border-color 0.2s ease, padding-bottom 0.28s ease;
+    }
+
+    .panel.is-collapsed .panel-header {
+      border-bottom-color: transparent;
+      padding-bottom: 0;
+    }
+
+    .panel-header-collapsible {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .panel-header-collapsible .panel-title {
+      min-width: 0;
+    }
+
+    .panel-header-collapsible .hint-text {
+      margin-left: auto;
+      min-width: 0;
+      text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .panel-body {
+      display: grid;
+      grid-template-rows: 1fr;
+      opacity: 1;
+      visibility: visible;
+      transition:
+        grid-template-rows 0.28s ease,
+        opacity 0.2s ease,
+        visibility 0s linear 0s;
+    }
+
+    .panel-body.is-collapsed {
+      grid-template-rows: 0fr;
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        grid-template-rows 0.28s ease,
+        opacity 0.2s ease,
+        visibility 0s linear 0.28s;
+    }
+
+    .panel-body-inner {
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-toggle {
+      background: none;
+      border: none;
+      border-radius: 6px;
+      color: var(--text-muted);
+      cursor: pointer;
+      line-height: 1;
+      padding: 3px 5px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      transition: color 0.15s ease, transform 0.28s ease;
+    }
+
+    .panel-toggle svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .panel-toggle:hover {
+      color: var(--text-main);
+    }
+
+    .panel-toggle:focus-visible {
+      outline: 2px solid var(--sky);
+      outline-offset: 2px;
+    }
+
+    .panel-toggle[aria-expanded="false"] {
+      transform: rotate(-90deg);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .panel,
+      .panel-header,
+      .panel-body,
+      .panel-toggle {
+        transition: none;
+      }
     }
 
     /* 感應器與透鏡卡片選擇器 */
@@ -460,6 +573,12 @@
       color: #ffedd5;
     }
 
+    .seg-btn.active-fuchsia {
+      background: rgba(232, 121, 249, 0.2);
+      border-color: var(--fuchsia);
+      color: #fae8ff;
+    }
+
     .slider-row {
       display: flex;
       align-items: center;
@@ -496,6 +615,11 @@
     input[type="range"].orange-slider::-webkit-slider-thumb {
       background: var(--orange);
       box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.25);
+    }
+
+    input[type="range"].fuchsia-slider::-webkit-slider-thumb {
+      background: var(--fuchsia);
+      box-shadow: 0 0 0 2px rgba(232, 121, 249, 0.25);
     }
 
     .num-wrap {
@@ -827,15 +951,20 @@
   <!-- 主工作區 -->
   <main class="workspace">
 
-    <!-- 左側六階段參數控制面板 -->
+    <!-- 左側七階段參數控制面板 -->
     <aside class="sidebar">
+
+      <div class="collapse-bar" aria-label="步驟面板收合控制">
+        <button id="btn-expand-all" type="button" class="mini-btn">全部展開</button>
+        <button id="btn-collapse-all" type="button" class="mini-btn">全部收合</button>
+      </div>
 
       <!-- 步驟 1：選擇光學感應器型號 -->
       <section class="panel">
         <div class="panel-header">
           <div class="panel-title">
             <span class="step-badge" style="background: rgba(56,189,248,0.2); color: var(--sky);">STEP 1</span>
-            <span data-i18n="step1Title">選擇光學感應器類型</span>
+            <span data-i18n="選擇光學感應器">選擇光學感應器</span>
           </div>
           <span id="lblSensorPkgBadge" class="hint-text">16-DIP</span>
         </div>
@@ -857,7 +986,7 @@
         <div class="panel-header">
           <div class="panel-title">
             <span class="step-badge" style="background: rgba(251,191,36,0.2); color: var(--amber);">STEP 2</span>
-            <span data-i18n="step2Title">匹配光學感應器透鏡型號</span>
+            <span data-i18n="選擇透鏡">選擇透鏡</span>
           </div>
           <span id="lblLensDimBadge" class="hint-text">21.15×18.85</span>
         </div>
@@ -877,7 +1006,7 @@
         <div class="panel-header">
           <div class="panel-title">
             <span class="step-badge" style="background: rgba(52,211,153,0.2); color: var(--emerald);">STEP 3</span>
-            <span data-i18n="step3Title">自定義機構與規格書限制參數</span>
+            <span data-i18n="自定義機構參數">自定義機構參數</span>
           </div>
           <span id="lblConfirmBadge" class="hint-text" style="color: var(--emerald);">已套用規格限制</span>
         </div>
@@ -1037,7 +1166,7 @@
         <div class="panel-header">
           <div class="panel-title">
             <span class="step-badge" style="background: rgba(167,139,250,0.22); color: var(--violet);">STEP 4</span>
-            <span data-i18n="step4Title">軌跡球大小與感應器位置配置</span>
+            <span data-i18n="軌跡球及感應器設定">軌跡球及感應器設定</span>
           </div>
           <span id="lblBallStepBadge" class="hint-text">Ø34.0 / 180°</span>
         </div>
@@ -1109,7 +1238,7 @@
         <div class="panel-header">
           <div class="panel-title">
             <span class="step-badge" style="background: rgba(163,230,53,0.2); color: var(--lime);">STEP 5</span>
-            <span data-i18n="step5Title">底面基準與主 PCB 配置</span>
+            <span data-i18n="主PCB設定">主PCB設定</span>
           </div>
           <span id="lblBaseStepBadge" class="hint-text">d=12.0 mm</span>
         </div>
@@ -1212,12 +1341,12 @@
         </div>
       </section>
 
-      <!-- 步驟 6：軌跡球支撐配置（滾珠 / 微型軸承，球心原點 ±X / ±Y 座標系統 + 基準面往左側旋轉傾角 β） -->
+      <!-- 步驟 6：軌跡球支撐配置（滾珠 / 微型軸承，球心原點 ±X / ±Y 座標系統 + 基準面旋轉傾角 β） -->
       <section class="panel" id="panelStep6">
         <div class="panel-header">
           <div class="panel-title">
             <span class="step-badge" style="background: rgba(251,146,60,0.22); color: var(--orange);">STEP 6</span>
-            <span data-i18n="step6Title">軌跡球支撐配置（滾珠 / 軸承）</span>
+            <span data-i18n="軌跡球支撐設置">軌跡球支撐設置</span>
           </div>
           <span id="lblSupportStepBadge" class="hint-text">已關閉</span>
         </div>
@@ -1236,7 +1365,7 @@
 
         <!-- 未開啟時的提示 -->
         <div id="step6DisabledHint" class="ref-note">
-          開啟後以「軌跡球球心為絕對原點 (0, 0, 0)」建立 ±X（右+ / 左-）、±Y（上+ / 下-）、Z 垂直高度座標系統，支援基準面往左側（-X）旋轉傾角 β 與真 3D 物件碰撞檢核。
+          開啟後以「軌跡球球心為絕對原點 (0, 0, 0)」建立 ±X（右+ / 左-）、±Y（上+ / 下-）、Z 垂直高度座標系統，支援基準面旋轉傾角 β 與真 3D 物件碰撞檢核。
         </div>
 
         <!-- 開啟後的自定義參數區 -->
@@ -1448,6 +1577,207 @@
         </div>
       </section>
 
+      <!-- 步驟 7：CAP 蓋板與球形包覆配置（普通設定：水平面開口 CAPA / CAPB；進階設定：球形開口與光學感應器 PCB 最小包覆值） -->
+      <section class="panel" id="panelStep7">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="step-badge" style="background: rgba(232,121,249,0.22); color: var(--fuchsia);">STEP 7</span>
+            <span data-i18n="開口與球形包覆配置">開口與球形包覆配置</span>
+          </div>
+          <span id="lblCapStepBadge" class="hint-text">已關閉</span>
+        </div>
+
+        <!-- 開關切換 -->
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span class="ctrl-label">CAP / 外殼蓋板模擬開關</span>
+            <span id="lblCapState" class="ctrl-val" style="color: var(--fuchsia);">模擬關閉</span>
+          </div>
+          <div class="offset-grid-2">
+            <button type="button" class="seg-btn cap-enable-btn" data-cap-en="on">開啟模擬<small>顯示蓋板開口與包覆</small></button>
+            <button type="button" class="seg-btn cap-enable-btn active-fuchsia" data-cap-en="off">關閉模擬<small>隱藏蓋板層</small></button>
+          </div>
+        </div>
+
+        <!-- 未開啟提示 -->
+        <div id="step7DisabledHint" class="ref-note">
+          開啟後可選擇「普通設定（以底面為基準計算 CAPA / CAPB 水平面開口、長度與厚度）」或「進階設定（以球心為基準計算單一對稱球形開口方向與大小，並計算旋轉後光學感應器 PCB 最小包覆值）」。
+        </div>
+
+        <!-- 開啟後自定義參數區 -->
+        <div id="step7CustomFields" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+
+          <!-- 普通設定 vs 進階設定切換 -->
+          <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+            <div class="ctrl-head">
+              <span class="ctrl-label">蓋板配置模式</span>
+              <span id="lblCapModeBadge" class="ctrl-val" style="color: var(--fuchsia);">普通設定（水平開口）</span>
+            </div>
+            <div class="offset-grid-2">
+              <button type="button" class="seg-btn cap-mode-btn active-fuchsia" data-cap-mode="normal">普通設定<small>CAPA / CAPB 水平面開口</small></button>
+              <button type="button" class="seg-btn cap-mode-btn" data-cap-mode="advanced">進階設定<small>球形開口 ＋ 最小包覆值</small></button>
+            </div>
+          </div>
+
+          <!-- 模式 A：普通設定（水平面開口 CAPA / CAPB，依底面距離計算） -->
+          <div id="capNormalFields" class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle); gap: 10px;">
+            <div class="ctrl-head">
+              <label for="inputCapHeightFromBase" class="ctrl-label">水平蓋板下緣離底面高度 H_cap</label>
+              <button type="button" id="btnAlignCapEquator" class="mini-btn">對齊球心赤道</button>
+            </div>
+            <div class="slider-row">
+              <input id="sliderCapHeightFromBase" class="fuchsia-slider" type="range" min="0.0" max="80.0" step="0.5" value="31.0" />
+              <div class="num-wrap">
+                <input id="inputCapHeightFromBase" type="number" min="-10.0" max="150.0" step="0.001" value="31.0" />
+                <span>mm</span>
+              </div>
+            </div>
+
+            <div class="ctrl-head">
+              <label for="inputCapOpenDist" class="ctrl-label">CAPA ↔ CAPB 水平開口距離 W_open</label>
+              <span id="lblCapOpenRatio" class="ctrl-val" style="color: var(--fuchsia);">Ø30.00 mm</span>
+            </div>
+            <div class="slider-row">
+              <input id="sliderCapOpenDist" class="fuchsia-slider" type="range" min="4.0" max="75.0" step="0.5" value="30.0" />
+              <div class="num-wrap">
+                <input id="inputCapOpenDist" type="number" min="1.0" max="120.0" step="0.001" value="30.0" />
+                <span>mm</span>
+              </div>
+            </div>
+
+            <div class="offset-grid-2">
+              <!-- CAPA (左側蓋板) 長度與厚度 -->
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <span class="ctrl-label" style="color: var(--fuchsia);">CAPA（左側蓋板）</span>
+                </div>
+                <div class="ctrl-head">
+                  <label for="inputCapALen" class="hint-text">長度 L_A</label>
+                  <div class="num-wrap" style="width: 86px;">
+                    <input id="inputCapALen" type="number" min="1.0" max="80.0" step="0.001" value="14.0" />
+                    <span>mm</span>
+                  </div>
+                </div>
+                <div class="ctrl-head">
+                  <label for="inputCapAThk" class="hint-text">厚度 T_A</label>
+                  <div class="num-wrap" style="width: 86px;">
+                    <input id="inputCapAThk" type="number" min="0.4" max="15.0" step="0.001" value="2.0" />
+                    <span>mm</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CAPB (右側蓋板) 長度與厚度 -->
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <span class="ctrl-label" style="color: var(--fuchsia);">CAPB（右側蓋板）</span>
+                </div>
+                <div class="ctrl-head">
+                  <label for="inputCapBLen" class="hint-text">長度 L_B</label>
+                  <div class="num-wrap" style="width: 86px;">
+                    <input id="inputCapBLen" type="number" min="1.0" max="80.0" step="0.001" value="14.0" />
+                    <span>mm</span>
+                  </div>
+                </div>
+                <div class="ctrl-head">
+                  <label for="inputCapBThk" class="hint-text">厚度 T_B</label>
+                  <div class="num-wrap" style="width: 86px;">
+                    <input id="inputCapBThk" type="number" min="0.4" max="15.0" step="0.001" value="2.0" />
+                    <span>mm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-note">
+              基準定義：CAPA（左）與 CAPB（右）下緣共水平線，高度由底面起算 H_cap，厚度向上延伸（頂面高 = H_cap + T），對稱分布於球心垂直軸兩側（各距中心軸 W_open / 2）。
+            </div>
+          </div>
+
+          <!-- 模式 B：進階設定（球形開口方向與大小 ＋ 旋轉光學感應器 PCB 最小包覆值） -->
+          <div id="capAdvancedFields" class="ctrl-group hidden" style="padding-top: 8px; border-top: 1px solid var(--border-subtle); gap: 10px;">
+            <div class="ctrl-head">
+              <label for="inputSphOpenDir" class="ctrl-label">球形開口方向角 ψ_dir（球心基準）</label>
+              <span id="lblSphOpenDirVal" class="ctrl-val" style="color: var(--fuchsia);">0.00° (正上方)</span>
+            </div>
+            <div class="slider-row">
+              <input id="sliderSphOpenDir" class="fuchsia-slider" type="range" min="-90" max="90" step="1" value="0" />
+              <div class="num-wrap">
+                <input id="inputSphOpenDir" type="number" min="-180" max="180" step="0.001" value="0" />
+                <span>°</span>
+              </div>
+            </div>
+            <div class="seg-grid-4">
+              <button type="button" class="seg-btn sph-dir-btn" data-sdir="-45">-45°<small>左上開口</small></button>
+              <button type="button" class="seg-btn sph-dir-btn" data-sdir="-20">-20°<small>微左偏</small></button>
+              <button type="button" class="seg-btn sph-dir-btn active-fuchsia" data-sdir="0">0°<small>正上方</small></button>
+              <button type="button" class="seg-btn sph-dir-btn" data-sdir="30">+30°<small>右上開口</small></button>
+            </div>
+
+            <div class="ctrl-head">
+              <label for="inputSphOpenSpan" class="ctrl-label">對稱球形開口全角 ψ_open（大小）</label>
+              <span id="lblSphOpenChordVal" class="ctrl-val" style="color: var(--fuchsia);">Ø27.71 mm</span>
+            </div>
+            <div class="slider-row">
+              <input id="sliderSphOpenSpan" class="fuchsia-slider" type="range" min="20" max="170" step="1" value="105" />
+              <div class="num-wrap">
+                <input id="inputSphOpenSpan" type="number" min="10" max="180" step="0.001" value="105" />
+                <span>°</span>
+              </div>
+            </div>
+            <div class="seg-grid-4">
+              <button type="button" class="seg-btn sph-span-btn" data-sspan="80">80°<small>緊包覆</small></button>
+              <button type="button" class="seg-btn sph-span-btn active-fuchsia" data-sspan="105">105°<small>標準操作</small></button>
+              <button type="button" class="seg-btn sph-span-btn" data-sspan="125">125°<small>大露出</small></button>
+              <button type="button" class="seg-btn sph-span-btn" data-sspan="150">150°<small>淺球杯</small></button>
+            </div>
+
+            <div class="support-coord-grid">
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <label for="inputSphGap" class="ctrl-label" style="color: var(--fuchsia);">球面間隙 δ</label>
+                </div>
+                <div class="num-wrap">
+                  <input id="inputSphGap" type="number" min="0.0" max="10.0" step="0.001" value="0.60" />
+                  <span>mm</span>
+                </div>
+              </div>
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <label for="inputSphWall" class="ctrl-label" style="color: var(--fuchsia);">球殼壁厚 T</label>
+                </div>
+                <div class="num-wrap">
+                  <input id="inputSphWall" type="number" min="0.5" max="10.0" step="0.001" value="1.80" />
+                  <span>mm</span>
+                </div>
+              </div>
+              <div class="offset-card">
+                <div class="ctrl-head">
+                  <label for="inputSensorWrapMargin" class="ctrl-label" style="color: var(--cyan);">包覆壁厚餘隙</label>
+                </div>
+                <div class="num-wrap">
+                  <input id="inputSensorWrapMargin" type="number" min="0.0" max="15.0" step="0.001" value="1.50" />
+                  <span>mm</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ref-note">
+              進階計算定義：以球心為原點，依開口方向角 ψ_dir 與全角 ψ_open 計算對稱球形開口弦長直徑；並即時讀取 Step 3 & Step 4 旋轉後感應器模組最大外廓半徑，自動算出包覆感應器 PCB 所需的「最小包覆半徑 / 直徑」。
+            </div>
+          </div>
+
+          <!-- CAP / 球形包覆即時數值摘要 -->
+          <div id="capSummaryBox" class="spec-summary-box">
+            球頂露出高度 = 13.00 mm ｜ 具備球體防脫出扣合
+          </div>
+
+          <!-- Step 7 警告框 -->
+          <div id="step7WarnBox" class="warn-pill is-ok">✓ 蓋板配置無干涉</div>
+
+        </div>
+      </section>
+
     </aside>
 
     <!-- 右側多視窗模擬舞台 -->
@@ -1497,12 +1827,12 @@
 
       </div>
 
-      <!-- 中排：側視組裝基準預覽主視圖（聯動 Step 6 支撐件 3D 位置與基準面傾角 β 投影） -->
+      <!-- 中排：側視組裝基準預覽主視圖（聯動 Step 6 支撐件與 Step 7 CAP 蓋板／球形包覆） -->
       <div class="viewport-card">
         <div class="viewport-header">
           <h3>
             <span class="dot" style="background: var(--emerald);"></span>
-            <span data-i18n="win3Title">側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 支撐件 3D 位置聯動）</span>
+            <span data-i18n="win3Title">側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · 支撐件 3D 聯動 · CAP 蓋板與球形包覆）</span>
           </h3>
           <div class="side-toolbar">
             <label for="sliderSideZoom" style="font-size: 0.72rem; color: var(--text-muted);" data-i18n="sideZoomLabel">縮放</label>
@@ -1523,6 +1853,7 @@
           <div class="legend-item"><span class="swatch" style="background: #a3e635;"></span><span data-i18n="legBasePlane">底面（底殼內側平面）</span></div>
           <div class="legend-item"><span class="swatch" style="background: rgba(163,230,53,0.25); border: 1px solid #a3e635;"></span><span data-i18n="legMainPcb">主 PCB</span></div>
           <div class="legend-item"><span class="swatch" style="background: rgba(251,146,60,0.28); border: 1.5px solid #fb923c;"></span><span id="legSupportText">支撐件（Step 6 關閉）</span></div>
+          <div class="legend-item"><span class="swatch" style="background: rgba(232,121,249,0.25); border: 1.5px solid #e879f9;"></span><span id="legCapText">CAP 蓋板（Step 7 關閉）</span></div>
         </div>
       </div>
 
@@ -1587,13 +1918,16 @@
       'zh-Hant': {
         '軌跡球光學感測器、透鏡三視圖與機構模擬器': '軌跡球光學感測器、透鏡三視圖與機構模擬器',
         '選擇光學感應器類型': '選擇光學感應器類型',
+        '選擇光學感應器': '選擇光學感應器',
         '16-DIP 內建光源家族（共用 17.26×8.60 PCB 開孔）': '16-DIP 內建光源家族（共用 17.26×8.60 PCB 開孔）',
         '16-COB 雷射 / 8-DIP 外掛 LED 家族': '16-COB 雷射 / 8-DIP 外掛 LED 家族',
         '超小型 SMD / 無透鏡 LGA 家族': '超小型 SMD / 無透鏡 LGA 家族',
         '匹配光學感應器透鏡型號': '匹配光學感應器透鏡型號',
+        '選擇透鏡': '選擇透鏡',
         '✓ 確認感應器與透鏡型號（套用規格書限制）': '✓ 確認感應器與透鏡型號（套用規格書限制）',
         '✓ 已確認型號（點擊可重新載入規格書初始值）': '✓ 已確認型號（點擊可重新載入規格書初始值）',
         '自定義機構與規格書限制參數': '自定義機構與規格書限制參數',
+        '自定義機構參數': '自定義機構參數',
         '您已變更感應器或透鏡型號，請點擊上方「✓ 確認感應器與透鏡型號」按鈕，系統將依據該規格書自動設定最小初始距離與最大安全上限。': '您已變更感應器或透鏡型號，請點擊上方「✓ 確認感應器與透鏡型號」按鈕，系統將依據該規格書自動設定最小初始距離與最大安全上限。',
         '感應器到球面距離 ds (法蘭底面→球面)': '感應器到球面距離 ds (法蘭底面→球面)',
         '光學感應器 PCB 邊距 (以射出光中心為原點)': '光學感應器 PCB 邊距 (以射出光中心為原點)',
@@ -1610,10 +1944,11 @@
         '透鏡法蘭與導光稜鏡': '透鏡法蘭與導光稜鏡',
         '法蘭基準面 (Z 量測起點)': '法蘭基準面 (Z 量測起點)',
         '光學中心軸線': '光學中心軸線',
-        '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 支撐件 3D 位置聯動）': '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · Pin 1 方向 · 支撐件 3D 位置聯動）',
+        '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · 支撐件 3D 聯動 · CAP 蓋板與球形包覆）': '側視組裝基準預覽（支援縮放拖曳 · 法蘭基準面 · 支撐件 3D 聯動 · CAP 蓋板與球形包覆）',
         '縮放': '縮放',
         '重設視角': '重設視角',
         '軌跡球大小與感應器位置配置': '軌跡球大小與感應器位置配置',
+        '軌跡球及感應器設定': '軌跡球及感應器設定',
         '軌跡球直徑 ØB': '軌跡球直徑 ØB',
         '感應器左半邊方位角 θ_s (0°~180°)': '感應器左半邊方位角 θ_s (0°~180°)',
         '定義基準：以球心為原點，沿左半圓弧從 0° (正上方) → 90° (正左側水平) → 180° (正下方) 自由旋轉，法蘭基準面始終維持距離 ds。': '定義基準：以球心為原點，沿左半圓弧從 0° (正上方) → 90° (正左側水平) → 180° (正下方) 自由旋轉，法蘭基準面始終維持距離 ds。',
@@ -1643,6 +1978,7 @@
         'Pin 1 朝左 (-U)': 'Pin 1 朝左 (-U)',
         'Pin 1 朝右 (+U)': 'Pin 1 朝右 (+U)',
         '底面基準與主 PCB 配置': '底面基準與主 PCB 配置',
+        '主PCB設定': '主PCB設定',
         '球底到底面距離 d': '球底到底面距離 d',
         '主 PCB 厚度': '主 PCB 厚度',
         '主 PCB 與感應器 PCB 聯動': '主 PCB 與感應器 PCB 聯動',
@@ -1669,6 +2005,8 @@
         '⚠ 干涉：光學感應器本體接觸／低於底面': '⚠ 干涉：光學感應器本體接觸／低於底面',
         '⚠ Warning：dw < 2mm，PCB 底部元件可能與底面干涉': '⚠ Warning：dw < 2mm，PCB 底部元件可能與底面干涉',
         '軌跡球支撐配置（滾珠 / 軸承）': '軌跡球支撐配置（滾珠 / 軸承）',
+        '軌跡球支撐設置': '軌跡球支撐設置',
+        '開口與球形包覆配置': '開口與球形包覆配置',
         '滾珠 / 軸承模擬開關': '滾珠 / 軸承模擬開關',
         '支撐元件類型': '支撐元件類型',
         '✓ 支撐配置無干涉': '✓ 支撐配置無干涉'
@@ -2218,7 +2556,22 @@
       supportCount: 3,                  // 支撐件數量（預設 3 顆，可調 2~5 顆）
       supportLocked: true,              // 俯視圓周位置鎖定（true = 等分陣列，false = 解鎖單顆調整）
       supportPhis: [60, 180, 300],      // 各顆支撐件的俯視圓周方位角 φ_i（以 -X 正左側為 0°，順時針經 +Y 90°、+X 180°、-Y 270°）
-      selectedSupportIdx: -1            // 滑鼠懸停／選取高亮的支撐件索引
+      selectedSupportIdx: -1,           // 滑鼠懸停／選取高亮的支撐件索引
+
+      // Step 7：CAP 蓋板與球形包覆配置
+      capEnabled: false,                // CAP / 外殼蓋板模擬開關
+      capMode: 'normal',                // 'normal' (普通設定：水平面開口 CAPA / CAPB) | 'advanced' (進階設定：球形開口 + 感應器 PCB 最小包覆值)
+      capHeightFromBase: 31.0,          // 普通設定：水平蓋板下緣離底面高度 H_cap (mm)
+      capOpenDist: 30.0,                // 普通設定：CAPA 與 CAPB 之間的水平開口距離 W_open (mm)
+      capALen: 14.0,                    // 普通設定：左側 CAPA 水平長度 (mm)
+      capAThk: 2.0,                     // 普通設定：左側 CAPA 厚度 (mm)
+      capBLen: 14.0,                    // 普通設定：右側 CAPB 水平長度 (mm)
+      capBThk: 2.0,                     // 普通設定：右側 CAPB 厚度 (mm)
+      sphOpenDirDeg: 0.0,               // 進階設定：球形開口中心方向角 ψ_dir (0°=正上方, 負值往左 -X, 正值往右 +X)
+      sphOpenSpanDeg: 105.0,            // 進階設定：對稱球形開口全角 ψ_open (度)
+      sphShellGap: 0.60,                // 進階設定：球殼內壁與球面間隙 δ_shell (mm)
+      sphShellWall: 1.80,               // 進階設定：球殼壁厚 T_shell (mm)
+      sensorWrapMargin: 1.50            // 進階設定：光學感應器 PCB 最小包覆保護壁厚餘隙 (mm)
     };
 
     const el = {
@@ -2327,12 +2680,43 @@
       supportCoordList: document.getElementById('supportCoordList'),
       step6WarnBox: document.getElementById('step6WarnBox'),
 
+      // Step 7 元素
+      lblCapStepBadge: document.getElementById('lblCapStepBadge'),
+      lblCapState: document.getElementById('lblCapState'),
+      step7DisabledHint: document.getElementById('step7DisabledHint'),
+      step7CustomFields: document.getElementById('step7CustomFields'),
+      lblCapModeBadge: document.getElementById('lblCapModeBadge'),
+      capNormalFields: document.getElementById('capNormalFields'),
+      capAdvancedFields: document.getElementById('capAdvancedFields'),
+      btnAlignCapEquator: document.getElementById('btnAlignCapEquator'),
+      sliderCapHeightFromBase: document.getElementById('sliderCapHeightFromBase'),
+      inputCapHeightFromBase: document.getElementById('inputCapHeightFromBase'),
+      lblCapOpenRatio: document.getElementById('lblCapOpenRatio'),
+      sliderCapOpenDist: document.getElementById('sliderCapOpenDist'),
+      inputCapOpenDist: document.getElementById('inputCapOpenDist'),
+      inputCapALen: document.getElementById('inputCapALen'),
+      inputCapAThk: document.getElementById('inputCapAThk'),
+      inputCapBLen: document.getElementById('inputCapBLen'),
+      inputCapBThk: document.getElementById('inputCapBThk'),
+      lblSphOpenDirVal: document.getElementById('lblSphOpenDirVal'),
+      sliderSphOpenDir: document.getElementById('sliderSphOpenDir'),
+      inputSphOpenDir: document.getElementById('inputSphOpenDir'),
+      lblSphOpenChordVal: document.getElementById('lblSphOpenChordVal'),
+      sliderSphOpenSpan: document.getElementById('sliderSphOpenSpan'),
+      inputSphOpenSpan: document.getElementById('inputSphOpenSpan'),
+      inputSphGap: document.getElementById('inputSphGap'),
+      inputSphWall: document.getElementById('inputSphWall'),
+      inputSensorWrapMargin: document.getElementById('inputSensorWrapMargin'),
+      capSummaryBox: document.getElementById('capSummaryBox'),
+      step7WarnBox: document.getElementById('step7WarnBox'),
+
       // 側視圖縮放工具列
       sliderSideZoom: document.getElementById('sliderSideZoom'),
       lblSideZoomVal: document.getElementById('lblSideZoomVal'),
       btnResetSideView: document.getElementById('btnResetSideView'),
       legBallText: document.getElementById('legBallText'),
       legSupportText: document.getElementById('legSupportText'),
+      legCapText: document.getElementById('legCapText'),
 
       win1Sub: document.getElementById('win1Sub'),
       win2Sub: document.getElementById('win2Sub'),
@@ -3013,10 +3397,6 @@
 
     // =========================================================================
     // Step 6 幾何計算：球心為絕對原點 (0, 0, 0) 之 ±X / ±Y / Z 座標與 3D 干涉判定
-    // 支援支撐基準面旋轉傾角 β (-180°~+180°，正值順時鐘)：
-    //   X_i = X0_i * cos(β) - Z0 * sin(β)
-    //   Y_i = Y0_i
-    //   Z_i = X0_i * sin(β) + Z0 * cos(β)
     // =========================================================================
     function computeStep6Geometry(g5) {
       const R = g5.R;
@@ -3033,11 +3413,10 @@
       const sinBeta  = Math.sin(betaRad);
 
       const Lc = R + rs + state.supportGap;
-      const rPcd = Lc * Math.cos(alphaRad);        // 基準面未傾斜時的節圓半徑
+      const rPcd = Lc * Math.cos(alphaRad);
       const pcd = 2 * rPcd;
-      const z0 = -Lc * Math.sin(alphaRad);         // 基準面未傾斜時的垂直 Z 座標
+      const z0 = -Lc * Math.sin(alphaRad);
 
-      // 基準面平面中心點（未傾斜為 (0, 0, z0)，往左側旋轉 β 後為 (-z0*sinβ, 0, z0*cosβ)）
       const planeCenterX = -z0 * sinBeta;
       const planeCenterZ =  z0 * cosBeta;
 
@@ -3046,32 +3425,24 @@
         ? getDefaultSupportAngles(count)
         : Array.from({ length: count }, (_, idx) => normalizeAngle360(state.supportPhis[idx] ?? getDefaultSupportAngles(count)[idx]));
 
-      // 建立每顆支撐件的 3D (X_i, Y_i, Z_i) 座標、各自離底面高度 H_s 與真 3D 物件碰撞判定
       const items = phis.map((phiDeg, idx) => {
         const phiRad = (phiDeg * Math.PI) / 180;
         const x0 = -rPcd * Math.cos(phiRad);
         const y0 =  rPcd * Math.sin(phiRad);
 
-        // 繞 Y 軸往左側 (-X 側) 抬升旋轉傾角 β
         const x = x0 * cosBeta - z0 * sinBeta;
         const y = y0;
         const z = x0 * sinBeta + z0 * cosBeta;
 
-        // 單顆徑向單位向量（球心指向該支撐件）
         const rLen = Math.max(1e-6, Math.hypot(x, y, z));
         const rx = x / rLen, ry = y / rLen, rz = z / rLen;
 
-        // 該支撐件在垂直 Z 軸與 Y 軸的實體包絡半高（考慮軸承圓盤在 3D 空間中的真實傾斜）
-        // 軸承圓盤：外徑半徑 rs 垂直於軸承旋轉軸；滾珠：各向同性半徑 rs
         let halfZExtent = rs;
         let halfYExtent = rs;
         if (isBearing) {
-          // 軸承旋轉軸垂直於徑向且平行於支撐基準面（繞 Y 軸轉 β 的切向）：
-          // 基準面切向單位向量 t_phi = (sinφ·cosβ, cosφ, sinφ·sinβ)
           const ax = Math.sin(phiRad) * cosBeta;
           const ay = Math.cos(phiRad);
           const az = Math.sin(phiRad) * sinBeta;
-          // 圓柱體在任意軸向 e 上的投影半寬 = rs * sqrt(1 - (a·e)^2) + (thk/2) * |a·e|
           const sinZ = Math.sqrt(Math.max(0, 1 - az * az));
           halfZExtent = rs * sinZ + (thk * 0.5) * Math.abs(az);
           const sinY = Math.sqrt(Math.max(0, 1 - ay * ay));
@@ -3083,11 +3454,8 @@
         const hitsBase = bottomClearance < -1e-5;
         const hitsMainPcb = (z + halfZExtent > g5.mainPcbBottomY + 1e-5) && (z - halfZExtent < g5.mainPcbTopY - 1e-5);
 
-        // 真 3D 空間感應器模組干涉檢核：
-        // 感應器模組只繞 Y 軸旋轉 θ_s，因此世界 Y 軸與感應器局部 Y 軸完全重合，(X, Z) 投影進 (u, n)
         const su = x * g5.ux + z * g5.uy;
         const sn = x * g5.nx + z * g5.ny;
-        // 在感應器局部 (u, n) 平面上的有效包絡半徑
         let effRadiusUN = rs;
         if (isBearing) {
           const ax = Math.sin(phiRad) * cosBeta;
@@ -3135,7 +3503,6 @@
         };
       });
 
-      // 相鄰支撐件 3D 實體中心距碰撞檢核（同時比對 X, Y, Z 三軸空間距離）
       const minCenterDist = isBearing ? Math.max(dia, (dia + thk) / 2) : dia;
       const neighborPairs = [];
       for (let i = 0; i < items.length; i++) {
@@ -3149,7 +3516,6 @@
         }
       }
 
-      // 數量非 3 顆警告
       let countWarn = null;
       if (count === 2) {
         countWarn = '⚠ 支撐數量為 2 顆：兩點支撐無法獨立限定球心，需搭配球杯側壁限位防傾倒';
@@ -3167,7 +3533,6 @@
       const angleTooHigh = state.supportAngleDeg < 15.0 - 1e-5;
       const angleTooLow = state.supportAngleDeg > 55.0 + 1e-5;
 
-      // 支撐多邊形穩定檢查：相鄰 φ 最大間隔 ≥ 180° 時球心投影落在支撐多邊形外，可能傾倒
       let maxPhiGap = 0;
       if (count >= 3) {
         const sortedPhis = [...phis].sort((a, b) => a - b);
@@ -3178,10 +3543,8 @@
         }
       }
       const unstablePolygon = count >= 3 && maxPhiGap >= 180 - 1e-6;
-      // |β|>90°：基準面翻轉，支撐點位於上半球（±90° 側立不觸發）
       const supportFlipped = Math.abs(state.supportTiltDeg) > 90 + 1e-6;
 
-      // 逐顆彙整碰撞清單
       const baseHitItems = items.filter(it => it.hitsBase);
       const mainPcbHitItems = items.filter(it => it.hitsMainPcb).map(it => `#${it.index}`);
       const sensorHitItems = items.filter(it => it.hitsSensor).map(it => `#${it.index}`);
@@ -3209,7 +3572,164 @@
     }
 
     // =========================================================================
-    // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面、Pin 1、Step 5 底面與主 PCB、Step 6 支撐件 3D 聯動）
+    // Step 7 幾何計算：CAP 蓋板與球形包覆配置
+    // - 普通設定：水平面開口 CAPA (左) / CAPB (右)，高度由底面起算 H_cap
+    // - 進階設定：以球心為原點之單一對稱球形開口 (方向 ψ_dir, 全角 ψ_open)
+    //             並計算 Step 3 & Step 4 旋轉後光學感應器 PCB 最小包覆值
+    // =========================================================================
+    function computeStep7Geometry(g5) {
+      const sensor = SENSORS_DB[state.sensorId];
+      const lens   = LENSES_DB[state.lensId];
+      const R = g5.R;
+      const baseY = g5.baseY;
+      const ballTopFromBase = 2 * R + state.ballBaseD;
+
+      // 1) 普通設定：水平面開口 CAPA / CAPB（以底面為基準往上計算）
+      const hCap = state.capHeightFromBase;
+      const zBot = baseY + hCap;                 // 相對球心之蓋板下緣 Z 座標（0 = 赤道）
+      const tA = Math.max(0.2, state.capAThk);
+      const tB = Math.max(0.2, state.capBThk);
+      const zTopA = zBot + tA;
+      const zTopB = zBot + tB;
+      const wOpen = Math.max(0.5, state.capOpenDist);
+      const halfOpen = wOpen / 2;
+      const lenA = Math.max(1.0, state.capALen);
+      const lenB = Math.max(1.0, state.capBLen);
+
+      // CAPA (左側 X ∈ [-halfOpen - lenA, -halfOpen], Z ∈ [zBot, zTopA])
+      // CAPB (右側 X ∈ [+halfOpen, +halfOpen + lenB], Z ∈ [zBot, zTopB])
+      const rectHitsBall = (x1, x2, z1, z2) => {
+        const cx = Math.max(x1, Math.min(x2, 0));
+        const cz = Math.max(z1, Math.min(z2, 0));
+        return Math.hypot(cx, cz) < R - 1e-4;
+      };
+      const capAHitsBall = rectHitsBall(-halfOpen - lenA, -halfOpen, zBot, zTopA);
+      const capBHitsBall = rectHitsBall(halfOpen, halfOpen + lenB, zBot, zTopB);
+      const normalHitsBall = capAHitsBall || capBHitsBall;
+
+      // 該高度下避讓球體所需的最小開口直徑
+      const zClosestInBand = Math.max(zBot, Math.min(Math.max(zTopA, zTopB), 0));
+      const minClearOpenDia = Math.abs(zClosestInBand) < R
+        ? 2 * Math.sqrt(Math.max(0, R * R - zClosestInBand * zClosestInBand))
+        : 0;
+
+      // 球頂露出高度（取左右蓋板較高頂面為基準）
+      const capTopMaxFromBase = hCap + Math.max(tA, tB);
+      const normalProtrusion = ballTopFromBase - capTopMaxFromBase;
+      const normalHasRetention = (zBot > 0.05) && (wOpen < 2 * R - 0.05) && !normalHitsBall;
+
+      // 檢測水平蓋板是否與旋轉後的光學感應器模組在 3D 空間碰撞
+      const checkBoxOverlapSensor = (x1, x2, z1, z2, yHalfSpan) => {
+        // 抽樣蓋板邊界盒頂點轉入感應器局部座標 (u, n, Y)
+        const xs = [x1, (x1 + x2) / 2, x2];
+        const zs = [z1, (z1 + z2) / 2, z2];
+        for (const px of xs) {
+          for (const pz of zs) {
+            const su = px * g5.ux + pz * g5.uy;
+            const sn = px * g5.nx + pz * g5.ny;
+            for (const box of g5.sensorBoxes3D) {
+              if (su >= box.u1 - 1e-3 && su <= box.u2 + 1e-3 &&
+                  sn >= box.n1 - 1e-3 && sn <= box.n2 + 1e-3 &&
+                  yHalfSpan >= Math.min(Math.abs(box.y1), Math.abs(box.y2))) {
+                return true;
+              }
+            }
+          }
+        }
+        return false;
+      };
+      const normalHitsSensor =
+        checkBoxOverlapSensor(-halfOpen - lenA, -halfOpen, zBot, zTopA, Math.max(state.pcbPlusY, state.pcbMinusY)) ||
+        checkBoxOverlapSensor(halfOpen, halfOpen + lenB, zBot, zTopB, Math.max(state.pcbPlusY, state.pcbMinusY));
+
+      // 2) 進階設定：單一對稱球形開口（球心原點）＋ 旋轉光學感應器 PCB 最小包覆值
+      const dirDeg = state.sphOpenDirDeg;
+      const spanDeg = Math.min(180, Math.max(10, state.sphOpenSpanDeg));
+      const halfSpanDeg = spanDeg / 2;
+      const dirRad = (dirDeg * Math.PI) / 180;
+      const halfSpanRad = (halfSpanDeg * Math.PI) / 180;
+
+      const shellGap = Math.max(0, state.sphShellGap);
+      const shellWall = Math.max(0.5, state.sphShellWall);
+      const rInner = R + shellGap;
+      const rOuter = rInner + shellWall;
+
+      // 開口邊緣弦長直徑（內壁）與球體沿開口軸向露出量
+      const sphOpenChordDia = 2 * rInner * Math.sin(halfSpanRad);
+      const sphProtrusion = R - rOuter * Math.cos(halfSpanRad);
+      const sphHasRetention = (spanDeg < 180 - 0.1) && (sphOpenChordDia < 2 * R - 0.05);
+
+      // 計算旋轉後光學感應器 PCB（及整體感應器模組）相對於球心 (0, 0, 0) 的最大徑向半徑（3D 空間包絡）
+      const ds = state.sensorDist;
+      const lensStackH = lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4);
+      const orbitN = R + ds;
+      const pcbN1 = orbitN + lensStackH;
+      const pcbN2 = pcbN1 + state.sensorPcbT;
+      const pinSign = state.pin1Side === 'right' ? 1 : -1;
+      const pcbU1 = pinSign < 0 ? -state.pcbMinusX : -state.pcbPlusX;
+      const pcbU2 = pinSign < 0 ?  state.pcbPlusX  :  state.pcbMinusX;
+      const pcbY1 = -state.pcbMinusY;
+      const pcbY2 =  state.pcbPlusY;
+
+      // 計算感應器 PCB 8 個 3D 頂點到球心的最大半徑，以及整個感應器模組（含 IC/透鏡）的最大半徑
+      let maxSensorPcbRad3D = 0;
+      let maxSensorPcbRad2D = 0;
+      for (const u of [pcbU1, pcbU2]) {
+        for (const n of [pcbN1, pcbN2]) {
+          const r2d = Math.hypot(u, n);
+          if (r2d > maxSensorPcbRad2D) maxSensorPcbRad2D = r2d;
+          for (const y of [pcbY1, pcbY2]) {
+            const r3d = Math.hypot(u, n, y);
+            if (r3d > maxSensorPcbRad3D) maxSensorPcbRad3D = r3d;
+          }
+        }
+      }
+
+      let maxSensorModRad3D = maxSensorPcbRad3D;
+      const modAngList = [];
+      for (const box of g5.sensorBoxes3D) {
+        for (const u of [box.u1, box.u2]) {
+          for (const n of [box.n1, box.n2]) {
+            const wx = u * g5.ux + n * g5.nx;
+            const wz = u * g5.uy + n * g5.ny;
+            // 相對球頂正上方 (0, +1) 的順時針方位角（-180°~+180°，左側為負、右側為正）
+            const angFromTopDeg = (Math.atan2(wx, wz) * 180) / Math.PI;
+            modAngList.push(angFromTopDeg);
+            for (const y of [box.y1, box.y2]) {
+              const r3d = Math.hypot(u, n, y);
+              if (r3d > maxSensorModRad3D) maxSensorModRad3D = r3d;
+            }
+          }
+        }
+      }
+
+      const wrapMargin = Math.max(0, state.sensorWrapMargin);
+      const minWrapPcbRadius = maxSensorPcbRad3D + wrapMargin;
+      const minWrapModRadius = maxSensorModRad3D + wrapMargin;
+
+      // 檢查感應器模組是否落入球形開口扇區內（若落入開口區代表會從操作開口露出來）
+      const angleDiffDeg = (a, b) => {
+        let d = ((a - b + 540) % 360) - 180;
+        return Math.abs(d);
+      };
+      const sensorInOpenSector = modAngList.some(a => angleDiffDeg(a, dirDeg) < halfSpanDeg - 0.5);
+
+      return {
+        hCap, zBot, tA, tB, zTopA, zTopB,
+        wOpen, halfOpen, lenA, lenB,
+        capAHitsBall, capBHitsBall, normalHitsBall,
+        minClearOpenDia, normalProtrusion, normalHasRetention, normalHitsSensor,
+        dirDeg, spanDeg, halfSpanDeg, dirRad, halfSpanRad,
+        shellGap, shellWall, rInner, rOuter,
+        sphOpenChordDia, sphProtrusion, sphHasRetention,
+        maxSensorPcbRad2D, maxSensorPcbRad3D, maxSensorModRad3D,
+        wrapMargin, minWrapPcbRadius, minWrapModRadius,
+        sensorInOpenSector
+      };
+    }
+
+    // =========================================================================
+    // 模擬窗口 3：側視組裝基準預覽（支援縮放平移、法蘭基準面、Step 5、Step 6、Step 7 CAP 蓋板／球形包覆）
     // =========================================================================
     function renderAssemblySidePreview() {
       const { ctx, w, h } = setupCanvas(el.assemblySideCanvas, el.assemblySideWrap);
@@ -3235,11 +3755,17 @@
       const totalStackOut = R + ds + lensStackH + pcbT + sensor.pcbToTopH + 4;
       const g5 = computeStep5Geometry();
       const g6 = computeStep6Geometry(g5);
+      const g7 = computeStep7Geometry(g5);
 
       const supExtent = state.supportEnabled
         ? Math.max(...g6.items.map(it => Math.max(Math.abs(it.x) + g6.rs + 10, Math.abs(it.z) + g6.rs + 10)))
         : 0;
-      const baseExtent = Math.max(Math.abs(g5.baseY), Math.abs(g5.mainPcbTopY), Math.abs(g5.moduleMaxY), supExtent) + 8;
+      const capExtent = state.capEnabled
+        ? (state.capMode === 'normal'
+          ? Math.max(g7.halfOpen + Math.max(g7.lenA, g7.lenB) + 8, Math.abs(g7.zTopA) + 8, Math.abs(g7.zTopB) + 8)
+          : Math.max(g7.rOuter + 10, g7.minWrapModRadius + 8))
+        : 0;
+      const baseExtent = Math.max(Math.abs(g5.baseY), Math.abs(g5.mainPcbTopY), Math.abs(g5.moduleMaxY), supExtent, capExtent) + 8;
       const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, Math.max(state.sensorPcbL, lens.length) + 16, baseExtent * 1.5);
 
       const baseScale = Math.min((h - 60) / maxExtent, (w - 140) / maxExtent, 9.5);
@@ -3540,7 +4066,6 @@
         const sortedItems = [...g6.items].sort((a, b) => b.y - a.y);
         const rsPx = Math.max(3.0, g6.rs * scale);
 
-        // 傾斜後的支撐基準平面截線（沿 (-cosβ, sinβ) 方向穿過基準平面中心點）
         const pLineL = {
           x: ballCx + (g6.planeCenterX - (g6.rPcd + g6.rs + 3) * g6.cosBeta) * scale,
           y: ballCy - (g6.planeCenterZ - (g6.rPcd + g6.rs + 3) * g6.sinBeta) * scale
@@ -3571,7 +4096,6 @@
             ? 'rgba(251, 113, 133, 0.28)'
             : (isBackHalf ? 'rgba(251, 146, 60, 0.14)' : 'rgba(251, 146, 60, 0.30)');
 
-          // 球心至該支撐件的空間投影連線
           ctx.save();
           ctx.strokeStyle = itemDanger ? 'rgba(251, 113, 133, 0.45)' : 'rgba(251, 146, 60, 0.42)';
           ctx.lineWidth = isSelected ? 1.5 : 1.0;
@@ -3589,25 +4113,21 @@
           ctx.lineWidth = isSelected ? 2.2 : 1.6;
 
           if (g6.isBearing) {
-            // 軸承依俯視圓周角 φ_i 與基準面傾角 β 呈現真實 3D 透視投影
-            // 軸承旋轉軸向量 a = (sinφ·cosβ, cosφ, sinφ·sinβ)，其在 X-Z 側視平面上的方向角：
             const ax = Math.sin(it.phiRad) * g6.cosBeta;
             const ay = Math.cos(it.phiRad);
             const az = Math.sin(it.phiRad) * g6.sinBeta;
-            const axisAngleScreen = Math.atan2(-az, ax); // 螢幕座標 y 向下，故取 -az
-            const axisViewComp = Math.abs(ay);           // 軸線朝觀察者 (Y) 方向分量：=1 看見圓盤正面（圓），=0 看見側面（矩形）
+            const axisAngleScreen = Math.atan2(-az, ax);
+            const axisViewComp = Math.abs(ay);
             const thkPx = Math.max(2.5, g6.thk * scale);
 
             ctx.translate(spSx, spSy);
             ctx.rotate(axisAngleScreen);
 
             if (axisViewComp < 0.22) {
-              // 軸線幾乎落在 X-Z 平面內（12 點／6 點鐘）：呈現側面矩形厚度 B × OD
               roundRect(ctx, -thkPx / 2, -rsPx, thkPx, rsPx * 2, 2);
               ctx.fill();
               ctx.stroke();
             } else {
-              // 外橢圓短半軸 = rsPx·|ay|（軸線越朝觀察者越接近正圓），長半軸維持 rsPx（垂直於軸線）
               const rxEllipse = Math.max(thkPx * 0.5, rsPx * axisViewComp);
               ctx.beginPath();
               ctx.ellipse(0, 0, rxEllipse, rsPx, 0, 0, Math.PI * 2);
@@ -3624,7 +4144,6 @@
               }
             }
           } else {
-            // 滾珠：實心圓截面＋高光
             ctx.beginPath();
             ctx.arc(spSx, spSy, rsPx, 0, Math.PI * 2);
             ctx.fill();
@@ -3638,7 +4157,6 @@
           }
           ctx.restore();
 
-          // 精簡編號徽章 (#1 ~ #N)：X-Z 投影重疊的支撐件依 Y 深度排序後水平展開，避免標籤擠在一起
           const overlapGroup = g6.items
             .filter(o => Math.hypot(o.x - it.x, o.z - it.z) < 2.0)
             .sort((a, b) => b.y - a.y);
@@ -3652,6 +4170,150 @@
           ctx.fillText(`#${it.index}`, spSx + labelShiftX, spSy - rsPx - 8);
           ctx.restore();
         });
+      }
+
+      // 10) Step 7：CAP 蓋板（普通設定：水平面開口 CAPA / CAPB；進階設定：球形開口 ＋ 感應器 PCB 最小包覆值）
+      if (state.capEnabled) {
+        if (state.capMode === 'normal') {
+          const zBotPy = ballCy - g7.zBot * scale;
+          const zTopAPy = ballCy - g7.zTopA * scale;
+          const zTopBPy = ballCy - g7.zTopB * scale;
+          const halfOpenPx = g7.halfOpen * scale;
+          const lenAPx = g7.lenA * scale;
+          const lenBPx = g7.lenB * scale;
+
+          // 左側 CAPA
+          const capAX1 = ballCx - halfOpenPx - lenAPx;
+          const capAW  = lenAPx;
+          const capAH  = Math.max(2, zBotPy - zTopAPy);
+          ctx.save();
+          ctx.fillStyle = g7.capAHitsBall ? 'rgba(251, 113, 133, 0.32)' : 'rgba(232, 121, 249, 0.22)';
+          ctx.strokeStyle = g7.capAHitsBall ? '#fb7185' : '#e879f9';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.rect(capAX1, zTopAPy, capAW, capAH);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // 右側 CAPB
+          const capBX1 = ballCx + halfOpenPx;
+          const capBW  = lenBPx;
+          const capBH  = Math.max(2, zBotPy - zTopBPy);
+          ctx.save();
+          ctx.fillStyle = g7.capBHitsBall ? 'rgba(251, 113, 133, 0.32)' : 'rgba(232, 121, 249, 0.22)';
+          ctx.strokeStyle = g7.capBHitsBall ? '#fb7185' : '#e879f9';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          ctx.rect(capBX1, zTopBPy, capBW, capBH);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+
+          // 開口跨距虛線與標註
+          ctx.save();
+          ctx.strokeStyle = '#e879f9';
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(ballCx - halfOpenPx, zBotPy);
+          ctx.lineTo(ballCx + halfOpenPx, zBotPy);
+          ctx.stroke();
+          ctx.restore();
+
+          drawTag(
+            ctx,
+            capAX1 + capAW / 2,
+            zTopAPy - 12,
+            `CAPA (${g7.lenA.toFixed(1)}×${g7.tA.toFixed(1)})`,
+            g7.capAHitsBall ? '#fda4af' : '#f5d0fe',
+            'rgba(11,17,26,0.92)',
+            g7.capAHitsBall ? '#fb7185' : '#e879f9'
+          );
+          drawTag(
+            ctx,
+            capBX1 + capBW / 2,
+            zTopBPy - 12,
+            `CAPB (${g7.lenB.toFixed(1)}×${g7.tB.toFixed(1)})`,
+            g7.capBHitsBall ? '#fda4af' : '#f5d0fe',
+            'rgba(11,17,26,0.92)',
+            g7.capBHitsBall ? '#fb7185' : '#e879f9'
+          );
+          drawTag(
+            ctx,
+            ballCx,
+            zBotPy + 13,
+            `W_open=${g7.wOpen.toFixed(2)} / H=${g7.hCap.toFixed(2)}`,
+            '#f5d0fe',
+            'rgba(11,17,26,0.92)',
+            '#e879f9'
+          );
+        } else {
+          // 進階設定：繪製對稱球形包覆殼層（留出開口扇區 ψ_dir ± ψ_open/2）＋ 光學感應器 PCB 最小包覆圓弧
+          const rInPx = g7.rInner * scale;
+          const rOutPx = g7.rOuter * scale;
+          // Canvas 角度：正上方 0° 為 -PI/2，順時針 dirRad，開口兩端為 openStart ~ openEnd
+          const centerCanvasAng = -Math.PI / 2 + g7.dirRad;
+          const openStart = centerCanvasAng - g7.halfSpanRad;
+          const openEnd   = centerCanvasAng + g7.halfSpanRad;
+
+          ctx.save();
+          ctx.beginPath();
+          // 外殼弧從 openEnd 順時針繞到 openStart + 2*PI
+          ctx.arc(ballCx, ballCy, rOutPx, openEnd, openStart + Math.PI * 2, false);
+          // 內殼弧從 openStart + 2*PI 逆時針繞回 openEnd
+          ctx.arc(ballCx, ballCy, rInPx, openStart + Math.PI * 2, openEnd, true);
+          ctx.closePath();
+          ctx.fillStyle = 'rgba(232, 121, 249, 0.20)';
+          ctx.fill();
+          ctx.strokeStyle = '#e879f9';
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+
+          // 開口方向中心軸虛線
+          const dirEndX = ballCx + Math.sin(g7.dirRad) * (rOutPx + 18);
+          const dirEndY = ballCy - Math.cos(g7.dirRad) * (rOutPx + 18);
+          ctx.strokeStyle = 'rgba(232, 121, 249, 0.65)';
+          ctx.lineWidth = 1.1;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(ballCx, ballCy);
+          ctx.lineTo(dirEndX, dirEndY);
+          ctx.stroke();
+          ctx.restore();
+
+          drawTag(
+            ctx,
+            dirEndX,
+            dirEndY - 10,
+            `開口 ${g7.spanDeg.toFixed(1)}° (Ø${g7.sphOpenChordDia.toFixed(2)})`,
+            '#f5d0fe',
+            'rgba(11,17,26,0.92)',
+            '#e879f9'
+          );
+
+          // 光學感應器 PCB 最小包覆半徑圓弧（在左側感應器所在半球畫包覆參考弧）
+          const rWrapPx = g7.minWrapModRadius * scale;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(ballCx, ballCy, rWrapPx, Math.PI * 0.45, Math.PI * 1.55, false);
+          ctx.strokeStyle = '#22d3ee';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([6, 3]);
+          ctx.stroke();
+          ctx.restore();
+
+          const wrapTagAng = Math.PI * 1.18;
+          drawTag(
+            ctx,
+            ballCx + Math.cos(wrapTagAng) * rWrapPx - 28,
+            ballCy + Math.sin(wrapTagAng) * rWrapPx,
+            `PCB最小包覆 R=${g7.minWrapModRadius.toFixed(2)} (Ø${(g7.minWrapModRadius * 2).toFixed(2)})`,
+            '#67e8f9',
+            'rgba(11,17,26,0.94)',
+            '#22d3ee'
+          );
+        }
       }
 
       const midAngRad = thetaRad / 2;
@@ -3833,8 +4495,6 @@
 
     // =========================================================================
     // 模擬窗口 5：支撐數量與球心原點 ±X / ±Y 俯視位置模擬圖
-    // 基準面傾斜 β 後，PCD 圓周在俯視圖投影為中心在 (planeCenterX, 0)、
-    // X 半軸 R_PCD·cosβ、Y 半軸 R_PCD 的橢圓軌道
     // =========================================================================
     function renderSupportTopView() {
       const { ctx, w, h } = setupCanvas(el.supportTopCanvas, el.supportTopWrap);
@@ -3907,7 +4567,7 @@
       ctx.stroke();
       ctx.restore();
 
-      // 3) 支撐 PCD 傾斜投影橢圓軌道（基準面傾斜 β 時 X 半軸為 R_PCD·cosβ、中心偏移 planeCenterX）
+      // 3) 支撐 PCD 傾斜投影橢圓軌道
       {
         const pOrbitCenter = toPx(g6.planeCenterX, 0);
         const rxOrbitPx = Math.max(1.5, rPcdPx * g6.cosBeta);
@@ -3966,7 +4626,6 @@
         ctx.save();
         ctx.translate(sp.x, sp.y);
         if (g6.isBearing) {
-          // 俯視下軸承矩形沿 3D 徑向投影方向 (it.x, it.y) 對齊，長度隨徑向水平分量縮放
           const radialHorizLen = Math.hypot(it.rx, it.ry);
           const projODHalfPx = Math.max(2.5, rsPx * radialHorizLen);
           ctx.rotate(Math.atan2(-it.y, it.x));
@@ -4098,7 +4757,7 @@
       state.confirmed = true;
     }
 
-    // 建構 Step 6 支撐件 ±X / ±Y / Z / H_s / φ 座標清單（支持鎖定唯讀與解鎖後雙向輸入）
+    // 建構 Step 6 支撐件 ±X / ±Y / Z / H_s / φ 座標清單
     function renderSupportCoordRows(g6) {
       el.supportCoordList.innerHTML = '';
       const locked = state.supportLocked;
@@ -4167,7 +4826,6 @@
             }
           });
 
-          // 直接修改 X_i：先還原基準面 x0 = (X_i + z0 * sinβ) / cosβ，再反推 φ_i 與對應 Y_i
           inpX.addEventListener('change', () => {
             const newX = parseFloat(inpX.value);
             if (!isNaN(newX) && rPcd > 1e-4) {
@@ -4181,7 +4839,6 @@
             }
           });
 
-          // 直接修改 Y_i：Y_i = Y0_i 不受 β 影響，直接反推 φ_i 與對應 X_i
           inpY.addEventListener('change', () => {
             const newY = parseFloat(inpY.value);
             if (!isNaN(newY) && rPcd > 1e-4) {
@@ -4521,7 +5178,6 @@
             b.classList.toggle('active-orange', Math.abs(parseFloat(b.dataset.sang) - state.supportAngleDeg) < 0.1);
           });
 
-          // 基準面傾角 β UI（正值順時鐘旋轉：左側 -X 抬升；負值逆時鐘旋轉）
           let tiltHint = ' (平行底面)';
           if (Math.abs(Math.abs(state.supportTiltDeg) - 180) < 0.1) tiltHint = ' (翻轉至球上方)';
           else if (Math.abs(state.supportTiltDeg - 90) < 0.1) tiltHint = ' (順時鐘 90° 側立)';
@@ -4540,7 +5196,6 @@
           el.sliderSupportGap.value = Math.min(2, Math.max(-1, state.supportGap));
           if (document.activeElement !== el.inputSupportGap) el.inputSupportGap.value = state.supportGap.toFixed(3);
 
-          // 數量與鎖定按鈕更新
           el.lblSupportCountVal.textContent = g6.count === 3 ? '3 顆（靜定三點）' : `${g6.count} 顆（非標準三點）`;
           el.lblSupportCountVal.style.color = g6.count === 3 ? 'var(--orange)' : 'var(--rose)';
           document.querySelectorAll('.sup-cnt-btn').forEach(b => {
@@ -4562,7 +5217,6 @@
             <div class="mono">基準節圓 PCD = ${g6.pcd.toFixed(2)} mm (R_PCD = ${g6.rPcd.toFixed(2)} mm) ｜ 最低點距底面 = ${g6.minBottomClearance.toFixed(2)} mm</div>
           `;
 
-          // 繪製各顆支撐點 ±X / ±Y / Z / H_s / φ 座標清單
           renderSupportCoordRows(g6);
 
           const sWarns = [];
@@ -4593,6 +5247,137 @@
         }
       }
 
+      // 8) 更新 Step 7 CAP 蓋板與球形包覆配置 UI
+      {
+        const g7 = computeStep7Geometry(g5);
+        document.querySelectorAll('.cap-enable-btn').forEach(b => {
+          b.classList.toggle('active-fuchsia', (b.dataset.capEn === 'on') === state.capEnabled);
+        });
+
+        if (!state.capEnabled) {
+          el.lblCapStepBadge.textContent = '已關閉';
+          el.lblCapState.textContent = '模擬關閉';
+          el.step7DisabledHint.classList.remove('hidden');
+          el.step7CustomFields.classList.add('hidden');
+          el.legCapText.textContent = 'CAP 蓋板（Step 7 關閉）';
+        } else {
+          el.step7DisabledHint.classList.add('hidden');
+          el.step7CustomFields.classList.remove('hidden');
+          el.lblCapState.textContent = '模擬開啟';
+
+          document.querySelectorAll('.cap-mode-btn').forEach(b => {
+            b.classList.toggle('active-fuchsia', b.dataset.capMode === state.capMode);
+          });
+
+          const cWarns = [];
+
+          if (state.capMode === 'normal') {
+            el.lblCapModeBadge.textContent = '普通設定（水平開口）';
+            el.lblCapStepBadge.textContent = `W_open=${g7.wOpen.toFixed(1)} / H=${g7.hCap.toFixed(1)} mm`;
+            el.capNormalFields.classList.remove('hidden');
+            el.capAdvancedFields.classList.add('hidden');
+
+            const dynCapHMax = Math.max(80, Math.ceil(2 * g5.R + state.ballBaseD + 15));
+            el.sliderCapHeightFromBase.max = String(dynCapHMax);
+            el.sliderCapHeightFromBase.value = Math.min(dynCapHMax, Math.max(0, state.capHeightFromBase));
+            if (document.activeElement !== el.inputCapHeightFromBase) {
+              el.inputCapHeightFromBase.value = state.capHeightFromBase.toFixed(3);
+            }
+
+            el.lblCapOpenRatio.textContent = `W_open = ${g7.wOpen.toFixed(2)} mm`;
+            el.sliderCapOpenDist.value = Math.min(75, Math.max(4, state.capOpenDist));
+            if (document.activeElement !== el.inputCapOpenDist) {
+              el.inputCapOpenDist.value = state.capOpenDist.toFixed(3);
+            }
+
+            if (document.activeElement !== el.inputCapALen) el.inputCapALen.value = state.capALen.toFixed(3);
+            if (document.activeElement !== el.inputCapAThk) el.inputCapAThk.value = state.capAThk.toFixed(3);
+            if (document.activeElement !== el.inputCapBLen) el.inputCapBLen.value = state.capBLen.toFixed(3);
+            if (document.activeElement !== el.inputCapBThk) el.inputCapBThk.value = state.capBThk.toFixed(3);
+
+            el.legCapText.textContent = `CAPA/CAPB 水平開口 W=${g7.wOpen.toFixed(1)} mm @ H=${g7.hCap.toFixed(1)} mm`;
+
+            const retTag = g7.normalHasRetention
+              ? '<strong style="color: var(--emerald);">✓ 具備防脫出扣合</strong>'
+              : '<span style="color: var(--amber);">無防脫出扣合</span>';
+            el.capSummaryBox.innerHTML = `
+              <div>球頂露出蓋板高 = <strong style="color: var(--fuchsia);">${g7.normalProtrusion.toFixed(2)}</strong> mm ｜ ${retTag}</div>
+              <div class="mono">該高度最小避讓開口直徑 = ${g7.minClearOpenDia.toFixed(2)} mm（球直徑 Ø${state.ballDia.toFixed(2)} mm）</div>
+            `;
+
+            if (g7.normalHitsBall) {
+              cWarns.push(`⚠ CAPA / CAPB 蓋板侵入球體（該高度開口至少需 > ${g7.minClearOpenDia.toFixed(2)} mm）`);
+            }
+            if (g7.normalProtrusion < 0) {
+              cWarns.push(`⚠ 球頂低於蓋板頂面 ${Math.abs(g7.normalProtrusion).toFixed(2)} mm（球體被蓋板埋沒，無法撥球）`);
+            } else if (g7.normalProtrusion < 4.0) {
+              cWarns.push(`⚠ 球頂露出偏少（${g7.normalProtrusion.toFixed(2)} mm < 4.0 mm），撥球易誤觸蓋板`);
+            }
+            if (!g7.normalHasRetention && !g7.normalHitsBall) {
+              cWarns.push('⚠ 開口大於球徑或低於球心赤道，水平蓋板無法限制球體向上脫出');
+            }
+            if (g7.normalHitsSensor) {
+              cWarns.push('⚠ 水平蓋板與光學感應器模組空間重疊，需調整方位角或開孔閃避');
+            }
+          } else {
+            el.lblCapModeBadge.textContent = '進階設定（球形開口）';
+            el.lblCapStepBadge.textContent = `開口 ${g7.spanDeg.toFixed(0)}° @ ${g7.dirDeg.toFixed(0)}° ｜ 包覆R=${g7.minWrapModRadius.toFixed(1)}`;
+            el.capNormalFields.classList.add('hidden');
+            el.capAdvancedFields.classList.remove('hidden');
+
+            let dirHint = ' (正上方)';
+            if (state.sphOpenDirDeg < -0.1) dirHint = ' (偏左側 -X)';
+            else if (state.sphOpenDirDeg > 0.1) dirHint = ' (偏右側 +X)';
+            el.lblSphOpenDirVal.textContent = `${state.sphOpenDirDeg.toFixed(2)}°${dirHint}`;
+            el.sliderSphOpenDir.value = Math.min(90, Math.max(-90, state.sphOpenDirDeg));
+            if (document.activeElement !== el.inputSphOpenDir) {
+              el.inputSphOpenDir.value = state.sphOpenDirDeg.toFixed(3);
+            }
+
+            el.lblSphOpenChordVal.textContent = `${g7.spanDeg.toFixed(1)}° (弦長 Ø${g7.sphOpenChordDia.toFixed(2)} mm)`;
+            el.sliderSphOpenSpan.value = Math.min(170, Math.max(20, state.sphOpenSpanDeg));
+            if (document.activeElement !== el.inputSphOpenSpan) {
+              el.inputSphOpenSpan.value = state.sphOpenSpanDeg.toFixed(3);
+            }
+
+            if (document.activeElement !== el.inputSphGap) el.inputSphGap.value = state.sphShellGap.toFixed(3);
+            if (document.activeElement !== el.inputSphWall) el.inputSphWall.value = state.sphShellWall.toFixed(3);
+            if (document.activeElement !== el.inputSensorWrapMargin) {
+              el.inputSensorWrapMargin.value = state.sensorWrapMargin.toFixed(3);
+            }
+
+            el.legCapText.textContent = `球形包覆開口 ${g7.spanDeg.toFixed(0)}° @ ${g7.dirDeg.toFixed(0)}° (最小包覆 R=${g7.minWrapModRadius.toFixed(1)})`;
+
+            const retTag = g7.sphHasRetention
+              ? '<strong style="color: var(--emerald);">✓ 具備球體防脫出扣合</strong>'
+              : '<span style="color: var(--amber);">開口 ≥ 180°（無防脫出扣合）</span>';
+            el.capSummaryBox.innerHTML = `
+              <div>開口弦長直徑 = <strong style="color: var(--fuchsia);">Ø${g7.sphOpenChordDia.toFixed(2)}</strong> mm ｜ 露出高 = <strong>${g7.sphProtrusion.toFixed(2)}</strong> mm</div>
+              <div class="mono" style="color: var(--cyan);">光學感應器 PCB 最小包覆半徑 = ${g7.minWrapPcbRadius.toFixed(2)} mm（含模組整體包覆 R = ${g7.minWrapModRadius.toFixed(2)} mm / Ø${(g7.minWrapModRadius * 2).toFixed(2)} mm）</div>
+              <div>${retTag}</div>
+            `;
+
+            if (!g7.sphHasRetention) {
+              cWarns.push('⚠ 球形開口全角 ≥ 180°（或弦長大於球徑），球杯無防脫出限位功能');
+            }
+            if (g7.sphProtrusion < 3.0) {
+              cWarns.push(`⚠ 球體沿開口軸向露出僅 ${g7.sphProtrusion.toFixed(2)} mm，操作面積較小`);
+            }
+            if (g7.sensorInOpenSector) {
+              cWarns.push('⚠ 旋轉後的光學感應器模組部分進入球形開口扇區，會從操作窗口外露');
+            }
+          }
+
+          if (cWarns.length) {
+            el.step7WarnBox.className = 'warn-pill';
+            el.step7WarnBox.innerHTML = cWarns.map(x => `<div>${x}</div>`).join('');
+          } else {
+            el.step7WarnBox.className = 'warn-pill is-ok';
+            el.step7WarnBox.textContent = '✓ 蓋板配置無干涉';
+          }
+        }
+      }
+
       el.sliderSideZoom.value = state.sideZoom;
       el.lblSideZoomVal.textContent = `${state.sideZoom}%`;
       el.legBallText.textContent = t('軌跡球 Ø{a} mm (左半 0°~180° 軌跡)', { a: state.ballDia.toFixed(2) });
@@ -4615,6 +5400,93 @@
     // 初始化與事件綁定
     // =========================================================================
     function init() {
+      // Step 1–7 開收合面板：比照 index / ec10e，標題列點擊或 chevron 按鈕切換，
+      // 收合時保留 STEP badge、標題與右側摘要；預設全部收合，狀態存 localStorage。
+      const collapsiblePanels = [];
+      const savePanelCollapseState = () => {
+        try {
+          const stateByStep = {};
+          collapsiblePanels.forEach(({ key, btn }) => {
+            stateByStep[key] = btn.getAttribute('aria-expanded') === 'true';
+          });
+          localStorage.setItem('mkcad-trackball-collapse', JSON.stringify(stateByStep));
+        } catch (e) { /* localStorage unavailable */ }
+      };
+      const setPanelExpanded = (entry, expanded) => {
+        entry.btn.setAttribute('aria-expanded', String(expanded));
+        entry.btn.setAttribute('aria-label', `${expanded ? '收合' : '展開'} STEP ${entry.step} 面板`);
+        entry.body.classList.toggle('is-collapsed', !expanded);
+        entry.panel.classList.toggle('is-collapsed', !expanded);
+        entry.body.setAttribute('aria-hidden', String(!expanded));
+        entry.body.inert = !expanded;
+      };
+
+      document.querySelectorAll('.sidebar > .panel').forEach((panel, index) => {
+        const step = index + 1;
+        const header = panel.querySelector(':scope > .panel-header');
+        if (!header || step > 7) return;
+        if (!panel.id) panel.id = `panelStep${step}`;
+
+        const body = document.createElement('div');
+        body.className = 'panel-body';
+        body.id = `panelStep${step}Body`;
+        const bodyInner = document.createElement('div');
+        bodyInner.className = 'panel-body-inner';
+        while (header.nextSibling) bodyInner.appendChild(header.nextSibling);
+        body.appendChild(bodyInner);
+        panel.appendChild(body);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'panel-toggle';
+        btn.innerHTML = '<svg fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" /></svg>';
+        btn.setAttribute('aria-expanded', 'false');
+        btn.setAttribute('aria-controls', body.id);
+        btn.setAttribute('aria-label', `展開 STEP ${step} 面板`);
+        header.classList.add('panel-header-collapsible');
+        header.appendChild(btn);
+
+        const entry = { key: `step${step}`, step, panel, header, body, btn };
+        collapsiblePanels.push(entry);
+        // 預設全部收合；下方若 localStorage 有紀錄，再依紀錄還原。
+        setPanelExpanded(entry, false);
+        const togglePanel = () => {
+          setPanelExpanded(entry, btn.getAttribute('aria-expanded') !== 'true');
+          savePanelCollapseState();
+        };
+        btn.addEventListener('click', (event) => {
+          event.stopPropagation();
+          togglePanel();
+        });
+        header.addEventListener('click', (event) => {
+          if (event.target.closest('input, label, a, select, textarea')) return;
+          if (event.target.closest('button') && event.target.closest('button') !== btn) return;
+          togglePanel();
+        });
+      });
+
+      try {
+        const savedRaw = localStorage.getItem('mkcad-trackball-collapse');
+        if (savedRaw !== null) {
+          const savedPanels = JSON.parse(savedRaw || '{}');
+          collapsiblePanels.forEach((entry) => {
+            if (typeof savedPanels[entry.key] === 'boolean') {
+              setPanelExpanded(entry, savedPanels[entry.key]);
+            }
+          });
+        }
+        // 無紀錄時維持預設：7 個面板全部收合（badge 摘要仍可見）。
+      } catch (e) { /* ignore corrupt state, keep default collapsed */ }
+
+      document.getElementById('btn-expand-all')?.addEventListener('click', () => {
+        collapsiblePanels.forEach((entry) => setPanelExpanded(entry, true));
+        savePanelCollapseState();
+      });
+      document.getElementById('btn-collapse-all')?.addEventListener('click', () => {
+        collapsiblePanels.forEach((entry) => setPanelExpanded(entry, false));
+        savePanelCollapseState();
+      });
+
       buildSensorButtons();
       applyConfirmedSpecBounds();
 
@@ -4980,7 +5852,7 @@
       });
 
       // =====================================================================
-      // Step 6 事件綁定：滾珠 / 微型軸承支撐模擬（2~5 顆、鎖定/解鎖、±X/±Y 座標、左傾角 β）
+      // Step 6 事件綁定：滾珠 / 微型軸承支撐模擬
       // =====================================================================
       document.querySelectorAll('.support-enable-btn').forEach(b => {
         b.addEventListener('click', () => {
@@ -4996,7 +5868,6 @@
         });
       });
 
-      // 滾珠直徑與半徑雙向連動
       el.sliderBeadDia.addEventListener('input', () => {
         state.beadDia = parseFloat(el.sliderBeadDia.value);
         el.inputBeadDia.value = state.beadDia.toFixed(3);
@@ -5041,7 +5912,6 @@
         });
       });
 
-      // 軸承內徑 ID、外徑 OD 與厚度 B（M2~M5 基準套用）
       document.querySelectorAll('.bearing-m-btn').forEach(b => {
         b.addEventListener('click', () => {
           state.bearingID = parseFloat(b.dataset.id);
@@ -5100,7 +5970,6 @@
         updateAll();
       });
 
-      // 支撐緯度角 α (0°~90°，以球心赤道線往左為 0°，向下至 90°)
       el.sliderSupportAngle.addEventListener('input', () => {
         state.supportAngleDeg = parseFloat(el.sliderSupportAngle.value);
         el.inputSupportAngle.value = state.supportAngleDeg.toFixed(3);
@@ -5126,7 +5995,6 @@
         });
       });
 
-      // 支撐基準面旋轉傾角 β (-180°~+180°)
       el.sliderSupportTilt.addEventListener('input', () => {
         state.supportTiltDeg = parseFloat(el.sliderSupportTilt.value);
         el.inputSupportTilt.value = state.supportTiltDeg.toFixed(3);
@@ -5152,7 +6020,6 @@
         });
       });
 
-      // 球面徑向公差 / 干涉量 δ_gap
       el.sliderSupportGap.addEventListener('input', () => {
         state.supportGap = parseFloat(el.sliderSupportGap.value);
         el.inputSupportGap.value = state.supportGap.toFixed(3);
@@ -5178,7 +6045,6 @@
         updateAll();
       });
 
-      // 支撐件數量 (2~5 顆，預設 3 顆)
       document.querySelectorAll('.sup-cnt-btn').forEach(b => {
         b.addEventListener('click', () => {
           const n = parseInt(b.dataset.scnt, 10);
@@ -5188,7 +6054,6 @@
         });
       });
 
-      // 俯視圓周位置鎖定 / 解鎖
       document.querySelectorAll('.sup-lock-btn').forEach(b => {
         b.addEventListener('click', () => {
           const nextLocked = b.dataset.slock === 'locked';
@@ -5201,6 +6066,144 @@
           updateAll();
         });
       });
+
+      // =====================================================================
+      // Step 7 事件綁定：CAP 蓋板與球形包覆配置
+      // =====================================================================
+      document.querySelectorAll('.cap-enable-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.capEnabled = b.dataset.capEn === 'on';
+          updateAll();
+        });
+      });
+
+      document.querySelectorAll('.cap-mode-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.capMode = b.dataset.capMode;
+          updateAll();
+        });
+      });
+
+      // 普通設定：水平面開口 CAPA / CAPB（以底面為基準高度）
+      el.btnAlignCapEquator.addEventListener('click', () => {
+        const R = state.ballDia / 2;
+        state.capHeightFromBase = Math.round((R + state.ballBaseD) * 1000) / 1000;
+        updateAll();
+      });
+
+      el.sliderCapHeightFromBase.addEventListener('input', () => {
+        state.capHeightFromBase = parseFloat(el.sliderCapHeightFromBase.value);
+        el.inputCapHeightFromBase.value = state.capHeightFromBase.toFixed(3);
+        updateAll();
+      });
+      el.inputCapHeightFromBase.addEventListener('input', () => {
+        const v = parseFloat(el.inputCapHeightFromBase.value);
+        if (!isNaN(v) && v >= -10.0 && v <= 150.0) {
+          state.capHeightFromBase = v;
+          updateAll();
+        }
+      });
+      el.inputCapHeightFromBase.addEventListener('blur', () => {
+        const v = parseFloat(el.inputCapHeightFromBase.value);
+        state.capHeightFromBase = isNaN(v) ? 31.0 : Math.min(150.0, Math.max(-10.0, v));
+        el.inputCapHeightFromBase.value = state.capHeightFromBase.toFixed(3);
+        updateAll();
+      });
+
+      el.sliderCapOpenDist.addEventListener('input', () => {
+        state.capOpenDist = parseFloat(el.sliderCapOpenDist.value);
+        el.inputCapOpenDist.value = state.capOpenDist.toFixed(3);
+        updateAll();
+      });
+      el.inputCapOpenDist.addEventListener('input', () => {
+        const v = parseFloat(el.inputCapOpenDist.value);
+        if (!isNaN(v) && v >= 1.0 && v <= 120.0) {
+          state.capOpenDist = v;
+          updateAll();
+        }
+      });
+      el.inputCapOpenDist.addEventListener('blur', () => {
+        const v = parseFloat(el.inputCapOpenDist.value);
+        state.capOpenDist = isNaN(v) ? 30.0 : Math.min(120.0, Math.max(1.0, v));
+        el.inputCapOpenDist.value = state.capOpenDist.toFixed(3);
+        updateAll();
+      });
+
+      const bindCapNum = (input, key, minV, maxV, fallback) => {
+        input.addEventListener('input', () => {
+          const v = parseFloat(input.value);
+          if (!isNaN(v) && v >= minV && v <= maxV) {
+            state[key] = v;
+            updateAll();
+          }
+        });
+        input.addEventListener('blur', () => {
+          const v = parseFloat(input.value);
+          state[key] = isNaN(v) ? fallback : Math.min(maxV, Math.max(minV, v));
+          input.value = state[key].toFixed(3);
+          updateAll();
+        });
+      };
+
+      bindCapNum(el.inputCapALen, 'capALen', 1.0, 80.0, 14.0);
+      bindCapNum(el.inputCapAThk, 'capAThk', 0.4, 15.0, 2.0);
+      bindCapNum(el.inputCapBLen, 'capBLen', 1.0, 80.0, 14.0);
+      bindCapNum(el.inputCapBThk, 'capBThk', 0.4, 15.0, 2.0);
+
+      // 進階設定：單一對稱球形開口方向與大小 ＋ 最小包覆餘隙
+      el.sliderSphOpenDir.addEventListener('input', () => {
+        state.sphOpenDirDeg = parseFloat(el.sliderSphOpenDir.value);
+        el.inputSphOpenDir.value = state.sphOpenDirDeg.toFixed(3);
+        updateAll();
+      });
+      el.inputSphOpenDir.addEventListener('input', () => {
+        const v = parseFloat(el.inputSphOpenDir.value);
+        if (!isNaN(v) && v >= -180 && v <= 180) {
+          state.sphOpenDirDeg = v;
+          updateAll();
+        }
+      });
+      el.inputSphOpenDir.addEventListener('blur', () => {
+        const v = parseFloat(el.inputSphOpenDir.value);
+        state.sphOpenDirDeg = isNaN(v) ? 0.0 : Math.min(180, Math.max(-180, v));
+        el.inputSphOpenDir.value = state.sphOpenDirDeg.toFixed(3);
+        updateAll();
+      });
+      document.querySelectorAll('.sph-dir-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.sphOpenDirDeg = parseFloat(b.dataset.sdir);
+          updateAll();
+        });
+      });
+
+      el.sliderSphOpenSpan.addEventListener('input', () => {
+        state.sphOpenSpanDeg = parseFloat(el.sliderSphOpenSpan.value);
+        el.inputSphOpenSpan.value = state.sphOpenSpanDeg.toFixed(3);
+        updateAll();
+      });
+      el.inputSphOpenSpan.addEventListener('input', () => {
+        const v = parseFloat(el.inputSphOpenSpan.value);
+        if (!isNaN(v) && v >= 10 && v <= 180) {
+          state.sphOpenSpanDeg = v;
+          updateAll();
+        }
+      });
+      el.inputSphOpenSpan.addEventListener('blur', () => {
+        const v = parseFloat(el.inputSphOpenSpan.value);
+        state.sphOpenSpanDeg = isNaN(v) ? 105.0 : Math.min(180, Math.max(10, v));
+        el.inputSphOpenSpan.value = state.sphOpenSpanDeg.toFixed(3);
+        updateAll();
+      });
+      document.querySelectorAll('.sph-span-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.sphOpenSpanDeg = parseFloat(b.dataset.sspan);
+          updateAll();
+        });
+      });
+
+      bindCapNum(el.inputSphGap, 'sphShellGap', 0.0, 10.0, 0.60);
+      bindCapNum(el.inputSphWall, 'sphShellWall', 0.5, 10.0, 1.80);
+      bindCapNum(el.inputSensorWrapMargin, 'sensorWrapMargin', 0.0, 15.0, 1.50);
 
       // 側視圖縮放、滾輪縮放、拖曳平移與重設視角
       el.sliderSideZoom.addEventListener('input', () => {
