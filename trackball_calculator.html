@@ -1367,27 +1367,29 @@
             </div>
           </div>
 
-          <!-- 基準平面旋轉移動傾角 β (-90°~+90°，正值順時鐘旋轉) -->
+          <!-- 基準平面旋轉移動傾角 β (-180°~+180°，正值順時鐘旋轉) -->
           <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
             <div class="ctrl-head">
-              <label for="inputSupportTilt" class="ctrl-label">支撐基準面順時鐘傾角 β（-90°~+90°）</label>
+              <label for="inputSupportTilt" class="ctrl-label">支撐基準面順時鐘傾角 β（-180°~+180°）</label>
               <span id="lblSupportTiltVal" class="ctrl-val" style="color: var(--orange);">0.00° (平行底面)</span>
             </div>
             <div class="slider-row">
-              <input id="sliderSupportTilt" class="orange-slider" type="range" min="-90" max="90" step="1" value="0" />
+              <input id="sliderSupportTilt" class="orange-slider" type="range" min="-180" max="180" step="1" value="0" />
               <div class="num-wrap">
-                <input id="inputSupportTilt" type="number" min="-90" max="90" step="0.001" value="0" />
+                <input id="inputSupportTilt" type="number" min="-180" max="180" step="0.001" value="0" />
                 <span>°</span>
               </div>
             </div>
-            <div class="seg-grid-4">
+            <div class="seg-grid-3">
               <button type="button" class="seg-btn sup-tilt-btn" data-stilt="-30">-30°<small>逆時鐘</small></button>
               <button type="button" class="seg-btn sup-tilt-btn active-orange" data-stilt="0">0°<small>平行底面</small></button>
               <button type="button" class="seg-btn sup-tilt-btn" data-stilt="15">+15°<small>順時鐘</small></button>
               <button type="button" class="seg-btn sup-tilt-btn" data-stilt="30">+30°<small>順時鐘</small></button>
+              <button type="button" class="seg-btn sup-tilt-btn" data-stilt="90">+90°<small>側立</small></button>
+              <button type="button" class="seg-btn sup-tilt-btn" data-stilt="180">+180°<small>翻轉上方</small></button>
             </div>
             <div class="ref-note">
-              基準傾角定義：正角度（0°~+90°）為順時鐘旋轉（左側 -X 抬升、右側 +X 下沉），負角度（-90°~0°）為逆時鐘旋轉，0° 平行底面；支撐點始終緊貼球面軌道且各顆離底面高度 H_s 獨立更新。
+              基準傾角定義：正角度為順時鐘旋轉（左側 -X 抬升、右側 +X 下沉），負角度為逆時鐘旋轉，0° 平行底面，±90° 基準面側立，±180° 基準面翻至球上方（支撐位於上半球）；支撐點始終緊貼球面軌道且各顆離底面高度 H_s 獨立更新。
             </div>
           </div>
 
@@ -2211,7 +2213,7 @@
       bearingOD: 6.00,                  // 軸承外徑 OD (mm)
       bearingThk: 2.50,                 // 軸承厚度（寬度）B (mm)
       supportAngleDeg: 25.0,            // 支撐緯度角 α (0°~90°)：球心赤道橫向往左為 0°，向下至球底為 90°
-      supportTiltDeg: 0.0,              // 支撐基準面往左側 (-X) 旋轉傾角 β (0°~90°)，0° 平行底面
+      supportTiltDeg: 0.0,              // 支撐基準面旋轉傾角 β (-180°~+180°)，0° 平行底面，±180° 翻至球上方
       supportGap: 0.00,                 // 球面徑向公差 / 干涉量 δ_gap (mm)，0 = 剛好相切球面
       supportCount: 3,                  // 支撐件數量（預設 3 顆，可調 2~5 顆）
       supportLocked: true,              // 俯視圓周位置鎖定（true = 等分陣列，false = 解鎖單顆調整）
@@ -3011,7 +3013,7 @@
 
     // =========================================================================
     // Step 6 幾何計算：球心為絕對原點 (0, 0, 0) 之 ±X / ±Y / Z 座標與 3D 干涉判定
-    // 支援支撐基準面往左側 (-X) 旋轉傾角 β (0°~90°)：
+    // 支援支撐基準面旋轉傾角 β (-180°~+180°，正值順時鐘)：
     //   X_i = X0_i * cos(β) - Z0 * sin(β)
     //   Y_i = Y0_i
     //   Z_i = X0_i * sin(β) + Z0 * cos(β)
@@ -3176,6 +3178,8 @@
         }
       }
       const unstablePolygon = count >= 3 && maxPhiGap >= 180 - 1e-6;
+      // |β|>90°：基準面翻轉，支撐點位於上半球（±90° 側立不觸發）
+      const supportFlipped = Math.abs(state.supportTiltDeg) > 90 + 1e-6;
 
       // 逐顆彙整碰撞清單
       const baseHitItems = items.filter(it => it.hitsBase);
@@ -3199,7 +3203,7 @@
         ballInterference, ballInterferenceBy, ballGapTooLoose,
         bearingInvalidRing, bearingThinWall,
         angleTooHigh, angleTooLow,
-        maxPhiGap, unstablePolygon,
+        maxPhiGap, unstablePolygon, supportFlipped,
         hasCollision
       };
     }
@@ -4519,8 +4523,11 @@
 
           // 基準面傾角 β UI（正值順時鐘旋轉：左側 -X 抬升；負值逆時鐘旋轉）
           let tiltHint = ' (平行底面)';
-          if (Math.abs(state.supportTiltDeg - 90) < 0.1) tiltHint = ' (順時鐘 90° 側立)';
+          if (Math.abs(Math.abs(state.supportTiltDeg) - 180) < 0.1) tiltHint = ' (翻轉至球上方)';
+          else if (Math.abs(state.supportTiltDeg - 90) < 0.1) tiltHint = ' (順時鐘 90° 側立)';
           else if (Math.abs(state.supportTiltDeg + 90) < 0.1) tiltHint = ' (逆時鐘 90° 側立)';
+          else if (state.supportTiltDeg > 90) tiltHint = ' (順時鐘翻轉 · 支撐位於上半球)';
+          else if (state.supportTiltDeg < -90) tiltHint = ' (逆時鐘翻轉 · 支撐位於上半球)';
           else if (state.supportTiltDeg > 0.1) tiltHint = ' (順時鐘 · 左側抬升)';
           else if (state.supportTiltDeg < -0.1) tiltHint = ' (逆時鐘 · 右側抬升)';
           el.lblSupportTiltVal.textContent = `${state.supportTiltDeg.toFixed(2)}°${tiltHint}`;
@@ -4574,6 +4581,7 @@
           if (g6.mainPcbHitItems.length) sWarns.push(`⚠ 支撐件 ${g6.mainPcbHitItems.join('、')} 與主 PCB 高度重疊，需開孔避讓`);
           if (g6.sensorHitItems.length) sWarns.push(`⚠ 支撐件 ${g6.sensorHitItems.join('、')} 與光學感應器模組 3D 空間干涉`);
           if (g6.unstablePolygon) sWarns.push(`⚠ 支撐點集中於同一側（最大間隔 ${g6.maxPhiGap.toFixed(2)}° ≥ 180°），球體可能傾倒`);
+          if (g6.supportFlipped) sWarns.push('⚠ 支撐基準面已翻轉，支撐點位於上半球，重力下球體無法自行定位，需上蓋預壓或限位結構');
 
           if (sWarns.length) {
             el.step6WarnBox.className = 'warn-pill';
@@ -5118,7 +5126,7 @@
         });
       });
 
-      // 支撐基準面旋轉傾角 β (-90°~+90°)
+      // 支撐基準面旋轉傾角 β (-180°~+180°)
       el.sliderSupportTilt.addEventListener('input', () => {
         state.supportTiltDeg = parseFloat(el.sliderSupportTilt.value);
         el.inputSupportTilt.value = state.supportTiltDeg.toFixed(3);
@@ -5126,14 +5134,14 @@
       });
       el.inputSupportTilt.addEventListener('input', () => {
         const v = parseFloat(el.inputSupportTilt.value);
-        if (!isNaN(v) && v >= -90 && v <= 90) {
+        if (!isNaN(v) && v >= -180 && v <= 180) {
           state.supportTiltDeg = v;
           updateAll();
         }
       });
       el.inputSupportTilt.addEventListener('blur', () => {
         const v = parseFloat(el.inputSupportTilt.value);
-        state.supportTiltDeg = isNaN(v) ? 0.0 : Math.min(90, Math.max(-90, v));
+        state.supportTiltDeg = isNaN(v) ? 0.0 : Math.min(180, Math.max(-180, v));
         el.inputSupportTilt.value = state.supportTiltDeg.toFixed(3);
         updateAll();
       });
