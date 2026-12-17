@@ -23,7 +23,7 @@ The tool has several core features as well as areas still being refined. Main ca
     - `ec10e_dfa.html`
     - Based on standard `ALPS EC10E` specifications, with selectable `H` heights from `7` to `14 mm`.
     - Calculates top-case cutout clearance for the upper protrusion of the scroll wheel.
-3. Trackball Optical Sensor, Lens Three-View & Mechanism Simulator: *(under development)*
+3. Trackball Optical Sensor, Lens Three-View & Mechanism Simulator:
     - `trackball_calculator.html`
     - Optical sensors (15 datasheets archived in `datasheets/sensors/`) and matched lenses modeled from official datasheets; simulates the optical center, lens three-view drawings, custom sensor PCB dimensions and the datasheet-limited working distance `ds`.
     - Custom ball diameter, sensor azimuth `0°–180°` (top → left → bottom) and Pin 1 direction toggle.
@@ -32,7 +32,6 @@ The tool has several core features as well as areas still being refined. Main ca
     - CAP cover and spherical enclosure: standard mode with CAPA/CAPB horizontal openings (opening distance `W_open`, left/right cover length and thickness, cover height `H_cap`); advanced mode with spherical opening direction `ψ_dir` / full angle `ψ_open`, opening chord length and a reference minimum spherical enclosure radius (including the sensor module outline).
     - Full interference checks: bottoming out, main PCB collision, sensor module collision, support-to-support collision and stability warnings.
     - Seven collapsible step panels: Select Optical Sensor, Select Lens, Custom Mechanism Parameters, Trackball & Sensor Settings, Main PCB Settings, Trackball Support Settings, Opening & Spherical Enclosure Configuration.
-    - In development: Step 8 linked interference warnings and auto-correction between the supports and the CAP / spherical enclosure.
     - Reference: [skubmdi's trackball simulation diagram](https://x.com/skubmdi/status/2131396857880588332).
 4. USB `Type-C` Receptacle Support:
     - Standard surface-mount (`SMT`).
@@ -51,7 +50,7 @@ The tool has several core features as well as areas still being refined. Main ca
 Launch directly in your browser:
 - [Custom Mechanical Keyboard Side-View ME Simulator](https://dream117er.github.io/mk-cad-designtools/?lang=en)
 - [EC10E Scroll Wheel Z-Stack & DFA Extraction Simulator](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html?lang=en)
-- [Trackball Optical Sensor, Lens Three-View & Mechanism Simulator](https://dream117er.github.io/mk-cad-designtools/trackball_calculator.html?lang=en) *(under development)*
+- [Trackball Optical Sensor, Lens Three-View & Mechanism Simulator](https://dream117er.github.io/mk-cad-designtools/trackball_calculator.html?lang=en)
 
 
 ## Notes
