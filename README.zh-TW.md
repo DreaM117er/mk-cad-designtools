@@ -23,7 +23,7 @@
     - `ec10e_dfa.html`
     - 以常規`ALPS EC10E`爲標準規格，`H`值`7-14mm`之間自由選擇。
     - 可計算主輪上半部突出表面開口的計算。
-3. 軌跡球光學感測器、透鏡三視圖與機構模擬器：（開發中）
+3. 軌跡球光學感測器、透鏡三視圖與機構模擬器：
     - `trackball_calculator.html`
     - 依官方規格書建檔光學感測器（15 份規格書收錄於 `datasheets/sensors/`）與匹配透鏡，模擬光學中心、透鏡三視圖、感應器 PCB 自定義尺寸與規格書限制距離 `ds`。
     - 軌跡球直徑自定義、感應器方位角 `0°~180°`（正上方→正左側→正下方）、Pin 1 方向切換。
@@ -32,7 +32,6 @@
     - CAP 蓋板與球形包覆：普通設定為 CAPA／CAPB 水平面開口（開口距離 `W_open`、左右蓋板長度與厚度、蓋板高度 `H_cap`）；進階設定為球形開口方向 `ψ_dir`／全角 `ψ_open`、開口弦長與最小球形包覆半徑參考值（含感應器模組外廓）。
     - 全面干涉檢查：觸底、撞主 PCB、感應器模組碰撞、支撐互撞與穩定警告。
     - 七個步驟面板可開收合：選擇光學感應器、選擇透鏡、自定義機構參數、軌跡球及感應器設定、主PCB設定、軌跡球支撐設置、開口與球形包覆配置。
-    - 開發中：Step 8 支撐與 CAP／球形包覆的聯動干涉警告與自動修正。
     - 參考來源：[skubmdi 的軌跡球模擬示意圖](https://x.com/skubmdi/status/2131396857880588332)。
 4. 針對`Type-C`母座的處理：
     - 貼板焊接。
@@ -51,7 +50,7 @@
 點後方連結即可線上開始使用：
 - [客製化鍵盤側視圖機構模擬計算器](https://dream117er.github.io/mk-cad-designtools/?lang=zh)
 - [EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器](https://dream117er.github.io/mk-cad-designtools/ec10e_dfa.html?lang=zh)
-- [軌跡球光學感測器、透鏡三視圖與機構模擬器](https://dream117er.github.io/mk-cad-designtools/trackball_calculator.html?lang=zh)（開發中）
+- [軌跡球光學感測器、透鏡三視圖與機構模擬器](https://dream117er.github.io/mk-cad-designtools/trackball_calculator.html?lang=zh)
 
 
 ## 提醒
