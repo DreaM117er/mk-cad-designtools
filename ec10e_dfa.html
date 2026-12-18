@@ -466,6 +466,10 @@
       opacity: 0.45;
       cursor: not-allowed;
     }
+    .ctrl-group.is-disabled { opacity: 0.45; }
+    .ctrl-group.is-disabled input, .ctrl-group.is-disabled button { cursor: not-allowed; }
+    input[type="range"]:disabled, input[type="number"]:disabled { cursor: not-allowed; }
+    .mini-btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .action-btn:disabled:hover {
       background: rgba(56, 189, 248, 0.16);
       color: #bae6fd;
@@ -881,13 +885,113 @@
         <div class="ctrl-group">
           <div class="ctrl-head">
             <span class="ctrl-label">按鈕規格 (A 選項)</span>
-            <span id="lblBtnH" class="ctrl-val">4.30 mm</span>
+            <span id="lblBtnSpec" class="ctrl-val">6.00×6.00×4.30 mm</span>
           </div>
-          <div class="seg-grid-3" id="btnGroup">
+          <div class="seg-grid-4" id="btnGroup">
             <button type="button" class="seg-btn" data-btn="0">無按鈕<small>0 mm</small></button>
-            <button type="button" class="seg-btn" data-btn="4.3">6×6×4.3<small>4.30 mm</small></button>
-            <button type="button" class="seg-btn" data-btn="7.3">6×6×7.3<small>7.30 mm</small></button>
+            <button type="button" class="seg-btn" data-btn="3.4">快捷高度<small>3.40 mm</small></button>
+            <button type="button" class="seg-btn" data-btn="4.3">快捷高度<small>4.30 mm</small></button>
+            <button type="button" class="seg-btn" data-btn="7.3">快捷高度<small>7.30 mm</small></button>
           </div>
+        </div>
+
+        <div class="ctrl-group" id="btnHeightGroup">
+          <div class="ctrl-head">
+            <label for="inputBtnH" class="ctrl-label">自定義按鈕高度</label>
+            <span id="lblBtnSplit" class="hint-text">本體 2.50 ｜ 鍵程 1.80 mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderBtnH" type="range" min="1.00" max="17.00" step="0.01" value="4.30" />
+            <div class="num-wrap">
+              <input id="inputBtnH" type="number" min="1.000" max="17.000" step="0.001" value="4.300" />
+              <span>mm</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 進階設定開關（雙 seg-btn + 狀態標籤） -->
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span class="ctrl-label">進階設定</span>
+            <span id="lblBtnAdvState" class="ctrl-val">進階關閉</span>
+          </div>
+          <div class="seg-grid-2">
+            <button type="button" class="seg-btn" data-btn-adv="off">關閉進階<small>標準 6×6，只調高度</small></button>
+            <button type="button" class="seg-btn" data-btn-adv="on">開啟進階<small>自定義本體與按鈕寬高</small></button>
+          </div>
+        </div>
+
+        <div id="btnAdvancedGroup" style="display: none;">
+        <div class="ctrl-group" id="switchWGroup">
+          <div class="ctrl-head">
+            <label for="inputSwitchW" class="ctrl-label">開關寬度</label>
+            <span class="hint-text">3.00 ~ 12.00 mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderSwitchW" type="range" min="3.00" max="12.00" step="0.01" value="6.00" />
+            <div class="num-wrap">
+              <input id="inputSwitchW" type="number" min="3.000" max="12.000" step="0.001" value="6.000" />
+              <span>mm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group" id="switchCenterGroup">
+          <div class="ctrl-head">
+            <label for="inputSwitchCenter" class="ctrl-label">軸心距開關右緣</label>
+            <button id="switchCenterBtn" type="button" class="mini-btn">軸心置中</button>
+          </div>
+          <div class="slider-row">
+            <input id="sliderSwitchCenter" type="range" min="0.50" max="6.00" step="0.01" value="3.00" />
+            <div class="num-wrap">
+              <input id="inputSwitchCenter" type="number" min="0.500" max="6.000" step="0.001" value="3.000" />
+              <span>mm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group" id="plungerWGroup">
+          <div class="ctrl-head">
+            <label for="inputPlungerW" class="ctrl-label">柱塞直徑</label>
+            <span class="hint-text">1.00 ~ 8.00 mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderPlungerW" type="range" min="1.00" max="8.00" step="0.01" value="3.50" />
+            <div class="num-wrap">
+              <input id="inputPlungerW" type="number" min="1.000" max="8.000" step="0.001" value="3.500" />
+              <span>mm</span>
+            </div>
+          </div>
+          <div id="switchWarnBox" class="status-notice warn" style="display: none;"></div>
+        </div>
+
+        <div class="ctrl-group" id="btnBodyHGroup">
+          <div class="ctrl-head">
+            <label for="inputBtnBodyH" class="ctrl-label">本體高度</label>
+            <span class="hint-text">0.10 ~ 16.50 mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderBtnBodyH" type="range" min="0.10" max="16.50" step="0.01" value="2.50" />
+            <div class="num-wrap">
+              <input id="inputBtnBodyH" type="number" min="0.100" max="16.500" step="0.001" value="2.500" />
+              <span>mm</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ctrl-group" id="btnTravelHGroup">
+          <div class="ctrl-head">
+            <label for="inputBtnTravelH" class="ctrl-label">鍵程高度</label>
+            <span class="hint-text">0.10 ~ 16.50 mm</span>
+          </div>
+          <div class="slider-row">
+            <input id="sliderBtnTravelH" type="range" min="0.10" max="16.50" step="0.01" value="1.80" />
+            <div class="num-wrap">
+              <input id="inputBtnTravelH" type="number" min="0.100" max="16.500" step="0.001" value="1.800" />
+              <span>mm</span>
+            </div>
+          </div>
+        </div>
         </div>
 
         <!-- EC10E 軸心高度 H (B 選項) -->
@@ -1211,10 +1315,10 @@
         <article id="card2" class="metric-card">
           <div class="card-top">
             <span class="card-title">2. Z 軸開關公差 &amp; EC10E 總高</span>
-            <span id="c2Badge" class="badge badge-ok">理想公差</span>
+            <span id="c2Badge" class="badge badge-warn">行程過大</span>
           </div>
           <div class="metric-big">
-            <span id="c2Val" class="num">+0.20</span>
+            <span id="c2Val" class="num">+1.10</span>
             <span id="c2Unit" class="unit">mm</span>
           </div>
           <div class="metric-lines">
@@ -1226,7 +1330,7 @@
         <!-- 卡片 3：D 連桿左端落點（理想區 1.25~4.75，安全延伸至超出開關左緣 2mm 的 8.00） -->
         <article id="card3" class="metric-card">
           <div class="card-top">
-            <span class="card-title">3. D 區下壓範圍 (對齊開關中心 3.0mm)（靜態判定）</span>
+            <span class="card-title" id="c3Title">3. D 區下壓範圍 (對齊開關中心 3.00mm)（靜態判定）</span>
             <span id="c3Badge" class="badge badge-ok">SAFE 安全落點</span>
           </div>
           <div class="metric-big">
@@ -1234,7 +1338,7 @@
             <span class="unit">mm 重疊</span>
           </div>
           <div class="metric-lines">
-            <div id="c3Desc">相對 3.0mm 中心：+1.80 mm</div>
+            <div id="c3Desc">相對開關 3.00mm 中心偏移：+1.80 mm</div>
             <div id="c3Sub" class="mono">理想 D: 5.45~8.95 ｜ 安全: 7.20~12.20mm</div>
           </div>
         </article>
@@ -1305,11 +1409,11 @@
           </div>
           <div class="legend-bar">
             <div class="legend-item"><span class="swatch" style="background: rgba(251,191,36,0.16); border: 1px dashed #fbbf24;"></span>4.20mm 抽出掃掠包絡 (MMC)</div>
-            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.32); border: 1px solid #34d399;"></span>D 左端安全區（軸心左側 3.00~8.00mm）</div>
-            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.12); border: 1px dashed #fbbf24;"></span>D 連桿超出警告界線（8.00mm，超出開關左緣 2mm）</div>
-            <div class="legend-item"><span class="swatch" style="background: rgba(251,191,36,0.28); border: 1px solid #fbbf24;"></span>D 左端稍短警告區（軸心右側 1.25~3.00mm）</div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.32); border: 1px solid #34d399;"></span><span id="legendSafeZone">D 左端安全區（軸心左側 3.00~8.00mm）</span></div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.12); border: 1px dashed #fbbf24;"></span><span id="legendOverhang">D 連桿超出警告界線（8.00mm，超出開關左緣 2mm）</span></div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(251,191,36,0.28); border: 1px solid #fbbf24;"></span><span id="legendShortZone">D 左端稍短警告區（軸心右側 1.25~3.00mm）</span></div>
             <div class="legend-item"><span class="swatch" style="background: transparent; border: none; border-left: 2px solid #a3e635; width: 6px;"></span>D 左端指示線</div>
-            <div class="legend-item"><span class="swatch" style="background: rgba(56,189,248,0.25); border: 1px dashed #38bdf8;"></span>開關 3.0mm 中心線</div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(56,189,248,0.25); border: 1px dashed #38bdf8;"></span><span id="legendCenterLine">開關 3.00mm 中心線</span></div>
             <div class="legend-item"><span class="swatch" style="background: rgba(30,58,138,0.7); border: 1px solid #60a5fa;"></span>上蓋剖面 (Upper Case)</div>
             <div class="legend-item"><span class="swatch" style="background: rgba(244,63,94,0.48); border: 1px solid #fb7185;"></span>碰撞 / 干涉高亮</div>
           </div>
@@ -1350,6 +1454,35 @@
 "ØD 5.00 | 總長 21.20mm": ["ØD 5.00 | Length 21.20mm", "ØD 5.00 | 全長 21.20mm"],
 "1. Z 軸堆疊基本參數": ["1. Z Stack-Up Basics", "1. Z軸スタックアップ基本パラメータ"],
 "按鈕規格 (A 選項)": ["Button spec (Option A)", "ボタン規格 (Aオプション)"],
+"快捷高度": ["Quick height", "クイック高さ"],
+"自定義按鈕高度": ["Custom button height", "カスタムボタン高さ"],
+"本體 {a} ｜ 鍵程 {b} mm": ["Body {a} | Travel {b} mm", "本体 {a} ｜ ストローク {b} mm"],
+"開關寬度": ["Switch width", "スイッチ幅"],
+"軸心距開關右緣": ["Axis from switch right edge", "軸心のスイッチ右縁からの距離"],
+"軸心置中": ["Center axis", "軸心を中央へ"],
+"柱塞直徑": ["Plunger diameter", "プランジャ径"],
+"進階設定": ["Advanced settings", "詳細設定"],
+"進階關閉": ["Advanced off", "詳細オフ"],
+"進階開啟": ["Advanced on", "詳細オン"],
+"關閉進階": ["Advanced off", "詳細をオフ"],
+"開啟進階": ["Advanced on", "詳細をオン"],
+"標準 6×6，只調高度": ["Standard 6×6, height only", "標準6×6、高さのみ"],
+"自定義本體與按鈕寬高": ["Custom body & button size", "本体とボタン寸法をカスタム"],
+"本體高度": ["Body height", "本体高さ"],
+"鍵程高度": ["Travel height", "ストローク高さ"],
+"規格參數不合理：{a}": ["Unreasonable switch parameters: {a}", "スイッチパラメータが不合理です：{a}"],
+"柱塞直徑大於開關寬度": ["plunger diameter exceeds switch width", "プランジャ径がスイッチ幅を超えています"],
+"軸心不在開關寬度內": ["axis is outside switch width", "軸心がスイッチ幅の外にあります"],
+"理想區超出開關本體": ["ideal zone extends beyond switch body", "理想区がスイッチ本体を超えています"],
+"安全區間為空": ["safe interval is empty", "安全区間が空です"],
+"D 左端安全區（軸心左側 {a}~{b}mm）": ["D tip safe zone (left of axis {a}~{b}mm)", "D左端安全区（軸心左側 {a}~{b}mm）"],
+"D 連桿超出警告界線（{a}mm，超出開關左緣 2mm）": ["D linkage overhang warning boundary ({a}mm, 2mm beyond switch left edge)", "Dリンク超過警告境界（{a}mm、スイッチ左縁から2mm超過）"],
+"D 左端稍短警告區（軸心右側 {a}~{b}mm）": ["D tip slightly-short warning zone (right of axis {a}~{b}mm)", "D左端やや短い警告区（軸心右側 {a}~{b}mm）"],
+"開關 {a}mm 中心線": ["Switch {a}mm centerline", "スイッチ{a}mm中心線"],
+"3. D 區下壓範圍 (對齊開關中心 {a}mm)（靜態判定）": ["3. Zone D press range (switch center {a}mm) (static)", "3. D区押下範囲 (スイッチ中心{a}mm)（静的判定）"],
+"相對開關 {a}mm 中心偏移：{b}{c} mm": ["Offset vs switch {a}mm center: {b}{c} mm", "スイッチ{a}mm中心比オフセット：{b}{c} mm"],
+"開關": ["switch", "スイッチ"],
+"警告界線 {a}": ["Warning boundary {a}", "警告境界 {a}"],
 "無按鈕": ["No button", "ボタンなし"],
 "EC10E 軸心高度 H (B 選項)": ["EC10E shaft height H (Option B)", "EC10E軸中心高 H (Bオプション)"],
 "滾輪大軸心直徑 ØC (C 選項)": ["Wheel diameter ØC (Option C)", "ホイール大径 ØC (Cオプション)"],
@@ -1586,17 +1719,39 @@
 
     const HEX_A_LOCKED = 3.80;      // A 區六角軸芯插入深度（固定不可更動）
     const EXTRACT_SAFE = 4.20;      // 安全水平抽出距離（3.80 + 0.40 安全裕度）
-    const SWITCH_W = 6.00;          // 6×6 微動開關寬度
-    const SWITCH_CENTER = 3.00;     // 開關按鍵中心距右緣距離
-    const PLUNGER_W = 3.50;         // 開關柱塞直徑；柱塞範圍距開關右緣 1.25~4.75mm = D 左端理想區，軸心 3.00 分界
-    const OVERHANG_ALLOW = 2.00;    // D 連桿超出 6mm 開關左緣的容許量；超過（overlapD>8.00）警告不報錯
+    const OVERHANG_ALLOW = 2.00;    // D 連桿超出開關左緣的容許量；超過 switchW+2 警告不報錯
+    // 6634 規格：3.4mm = 本體 2.5 + 鍵程 0.9；3.4 以上本體固定 2.5、增高歸鍵程；
+    // 3.4 以下線性插值至 1.0mm 時本體/鍵程各 0.5。寬度不隨高度改變。
+    function getSwitchDrawHeights(btnH) {
+      if (btnH <= 0) return { bodyH: 0, travelH: 0 };
+      if (btnH >= 3.4) return { bodyH: 2.5, travelH: btnH - 2.5 };
+      const k = (btnH - 1.0) / (3.4 - 1.0);
+      const bodyH = 0.5 + (2.5 - 0.5) * k;
+      return { bodyH, travelH: btnH - bodyH };
+    }
+    // 進階開啟時以自定義本體/鍵程拆分繪圖；關閉時以總高推導（6634 分段）
+    function getBtnDrawHeights() {
+      if (state.btnAdvanced && state.btnH > 0) return { bodyH: state.btnBodyH, travelH: state.btnTravelH };
+      return getSwitchDrawHeights(state.btnH > 0 ? state.btnH : state.btnCustomH);
+    }
+    function syncBtnSplitFromTotal() {
+      const d = getSwitchDrawHeights(state.btnCustomH);
+      state.btnBodyH = d.bodyH; state.btnTravelH = d.travelH;
+    }
     const ENC_SIDE_W = 4.40;        // EC10E 側面殼體寬度
     const ENC_FRONT_W = 9.80;       // EC10E 正面殼體寬度
     const ENC_TOP_OFFSET = 3.60;    // EC10E 軸心至頂部距離
 
     // 全域響應式狀態（預設為 Light03 客製矮輪組態）
     const state = {
-      btnH: 4.3,          // 按鈕高度: 0, 4.3, 7.3
+      btnH: 4.3,          // 按鈕總高（預設 6x6x4.3；0=無按鈕，自定義 1~17）
+      btnCustomH: 4.3,    // 無按鈕時保留的自定義高度
+      btnAdvanced: false, // 進階設定：關閉鎖定標準寬度/軸心/柱塞，只調高度
+      btnBodyH: 2.5,      // 進階：本體高度（與鍵程高相加為總高）
+      btnTravelH: 1.8,    // 進階：鍵程高度
+      switchW: 6.0,       // 開關寬度（方形，寬深相同）
+      switchCenter: 3.0,  // 軸心距開關右緣
+      plungerW: 3.5,      // 柱塞直徑
       H: 7.0,             // EC10E 軸心高度: 7 ~ 14
       diaC: 19.05,        // 滾輪外徑 ØC
       diaD: 5.0,          // 接觸軸芯直徑 ØD: 5.0 ~ 7.0
@@ -1635,7 +1790,35 @@
       presetLight03: document.getElementById('presetLight03'),
 
       hGroup: document.getElementById('hGroup'),
-      lblBtnH: document.getElementById('lblBtnH'),
+      lblBtnSpec: document.getElementById('lblBtnSpec'),
+      lblBtnSplit: document.getElementById('lblBtnSplit'),
+      btnHeightGroup: document.getElementById('btnHeightGroup'),
+      switchWGroup: document.getElementById('switchWGroup'),
+      switchCenterGroup: document.getElementById('switchCenterGroup'),
+      plungerWGroup: document.getElementById('plungerWGroup'),
+      lblBtnAdvState: document.getElementById('lblBtnAdvState'),
+      btnAdvancedGroup: document.getElementById('btnAdvancedGroup'),
+      btnBodyHGroup: document.getElementById('btnBodyHGroup'),
+      btnTravelHGroup: document.getElementById('btnTravelHGroup'),
+      sliderBtnBodyH: document.getElementById('sliderBtnBodyH'),
+      inputBtnBodyH: document.getElementById('inputBtnBodyH'),
+      sliderBtnTravelH: document.getElementById('sliderBtnTravelH'),
+      inputBtnTravelH: document.getElementById('inputBtnTravelH'),
+      sliderBtnH: document.getElementById('sliderBtnH'),
+      inputBtnH: document.getElementById('inputBtnH'),
+      sliderSwitchW: document.getElementById('sliderSwitchW'),
+      inputSwitchW: document.getElementById('inputSwitchW'),
+      sliderSwitchCenter: document.getElementById('sliderSwitchCenter'),
+      inputSwitchCenter: document.getElementById('inputSwitchCenter'),
+      switchCenterBtn: document.getElementById('switchCenterBtn'),
+      sliderPlungerW: document.getElementById('sliderPlungerW'),
+      inputPlungerW: document.getElementById('inputPlungerW'),
+      switchWarnBox: document.getElementById('switchWarnBox'),
+      legendSafeZone: document.getElementById('legendSafeZone'),
+      legendOverhang: document.getElementById('legendOverhang'),
+      legendShortZone: document.getElementById('legendShortZone'),
+      legendCenterLine: document.getElementById('legendCenterLine'),
+      c3Title: document.getElementById('c3Title'),
       lblH: document.getElementById('lblH'),
       lblRadC: document.getElementById('lblRadC'),
       lblShaftBot: document.getElementById('lblShaftBot'),
@@ -1731,7 +1914,7 @@
     // =========================================================================
     function computeMetrics() {
       const {
-        btnH, H, diaC, diaD, pcbE, segA, segB, segC, segD, openingX, openingY,
+        btnH, switchW, switchCenter, plungerW, H, diaC, diaD, pcbE, segA, segB, segC, segD, openingX, openingY,
         showTopCase, topN, topCaseT, topTol, topOpenX, topOpenY
       } = state;
       const rC = diaC / 2;
@@ -1759,25 +1942,24 @@
       // D 軸（靜態）與 6×6 開關在 X 方向是否重疊；未重疊時 Z 公差不構成干涉
       const shaftLeftX = -(segB + segC + segD);
       const shaftRightX = -(segB + segC);
-      const switchLeftX = -openingX - SWITCH_W;
+      const switchLeftX = -openingX - switchW;
       const switchRightX = -openingX;
       const shaftOverlapsSwitchX = btnH > 0 && shaftLeftX < switchRightX - 1e-6 && shaftRightX > switchLeftX + 1e-6;
       const switchHitZ = shaftOverlapsSwitchX && switchClearanceZ < -1e-4;
 
       // 3. X 軸分段與 D 連桿左端落點判定（連桿觸發原理）
-      // 理想區 = 柱塞範圍（距開關右緣 1.25~4.75mm，軸心 3.00 ± 柱塞半徑 1.75）；
-      // <1.25 未達柱塞報錯；1.25~<3.00 軸心右側連桿稍短警告；
-      // 3.00~8.00 軸心左側安全（含超出開關左緣 2mm 內）；>8.00 超出警告不報錯。
+      // 理想區 = 柱塞範圍（軸心 ± 柱塞半徑）；未達理想區報錯；軸心右側稍短警告；
+      // 軸心左側至開關左緣外 2mm 安全；超過警告不報錯。
       const gapL = openingX - (segB + segC);
       const overlapD = segD - gapL; // D 左端距開關右緣向左伸入的距離
-      const centerOffset = overlapD - SWITCH_CENTER;
-      const idealOverlapMin = SWITCH_CENTER - PLUNGER_W / 2; // 1.25
-      const idealOverlapMax = SWITCH_CENTER + PLUNGER_W / 2; // 4.75
+      const centerOffset = overlapD - switchCenter;
+      const idealOverlapMin = switchCenter - plungerW / 2
+      const idealOverlapMax = switchCenter + plungerW / 2
 
       const dIdealMin = Math.max(0, gapL + idealOverlapMin);
       const dIdealMax = Math.max(0, gapL + idealOverlapMax);
-      const safeOverlapMax = SWITCH_W + OVERHANG_ALLOW; // 8.00
-      const dSafeMin = Math.max(0, gapL + SWITCH_CENTER);
+      const safeOverlapMax = switchW + OVERHANG_ALLOW
+      const dSafeMin = Math.max(0, gapL + switchCenter);
       const dSafeMax = Math.max(0, gapL + safeOverlapMax);
 
       // 4. DFA 4.20 mm 水平抽出與靜態干涉檢查 (MMC 銳邊包絡)
@@ -1862,13 +2044,13 @@
     // 預設組態（點擊套用與高亮同步共用同一份定義）
     const PRESETS = {
       mr0017: {
-        btnH: 4.3, H: 8.0, diaC: 24.00, diaD: 7.0, pcbE: 1.6,
+        btnH: 4.3, btnCustomH: 4.3, btnAdvanced: false, btnBodyH: 2.5, btnTravelH: 1.8, switchW: 6.0, switchCenter: 3.0, plungerW: 3.5, H: 8.0, diaC: 24.00, diaD: 7.0, pcbE: 1.6,
         segB: 2.50, segC: 8.00, segD: 9.20,
         openingX: 14.7, openingY: 19.0, extractOffset: 0.0, showTopCase: true,
         topN: 0.50, topCaseT: 2.00, topTol: 0.50, topOpenX: 9.0, topOpenY: 24.0,
       },
       light03: {
-        btnH: 4.3, H: 7.0, diaC: 19.05, diaD: 5.0, pcbE: 1.6,
+        btnH: 4.3, btnCustomH: 4.3, btnAdvanced: false, btnBodyH: 2.5, btnTravelH: 1.8, switchW: 6.0, switchCenter: 3.0, plungerW: 3.5, H: 7.0, diaC: 19.05, diaD: 5.0, pcbE: 1.6,
         segB: 0.40, segC: 8.00, segD: 9.00,
         openingX: 12.6, openingY: 15.0, extractOffset: 0.0, showTopCase: true,
         topN: 0.50, topCaseT: 2.00, topTol: 0.50, topOpenX: 9.0, topOpenY: 19.0,
@@ -1879,7 +2061,34 @@
 
     function updateUI(m) {
       // 同步左側數值標籤
-      el.lblBtnH.textContent = state.btnH === 0 ? t('無按鈕 (0 mm)') : `${state.btnH.toFixed(2)} mm`;
+      const btnOff = state.btnH === 0;
+      const drawH = getBtnDrawHeights();
+      el.lblBtnSpec.textContent = btnOff ? t('無按鈕 (0 mm)') : `${state.switchW.toFixed(2)}×${state.switchW.toFixed(2)}×${state.btnH.toFixed(2)} mm`;
+      el.lblBtnSplit.textContent = t('本體 {a} ｜ 鍵程 {b} mm', {a: drawH.bodyH.toFixed(2), b: drawH.travelH.toFixed(2)});
+      el.btnAdvancedGroup.style.display = state.btnAdvanced ? '' : 'none';
+      el.lblBtnAdvState.textContent = t(state.btnAdvanced ? '進階開啟' : '進階關閉');
+      document.querySelectorAll('[data-btn-adv]').forEach(b => {
+        b.classList.toggle('active', (b.dataset.btnAdv === 'on') === state.btnAdvanced);
+        b.setAttribute('aria-pressed', String((b.dataset.btnAdv === 'on') === state.btnAdvanced));
+      });
+      [el.btnHeightGroup, el.switchWGroup, el.switchCenterGroup, el.plungerWGroup, el.btnBodyHGroup, el.btnTravelHGroup].forEach(g => g.classList.toggle('is-disabled', btnOff));
+      [el.sliderBtnH, el.inputBtnH].forEach(inp => { inp.disabled = btnOff; });
+      [el.sliderSwitchW, el.inputSwitchW, el.sliderSwitchCenter, el.inputSwitchCenter, el.switchCenterBtn, el.sliderPlungerW, el.inputPlungerW, el.sliderBtnBodyH, el.inputBtnBodyH, el.sliderBtnTravelH, el.inputBtnTravelH]
+        .forEach(inp => { inp.disabled = btnOff || !state.btnAdvanced; });
+      const switchWarns = [];
+      if (!btnOff) {
+        if (state.plungerW > state.switchW + 1e-6) switchWarns.push(t('柱塞直徑大於開關寬度'));
+        if (state.switchCenter < -1e-6 || state.switchCenter > state.switchW + 1e-6) switchWarns.push(t('軸心不在開關寬度內'));
+        if (m.idealOverlapMin < -1e-6 || m.idealOverlapMax > state.switchW + 1e-6) switchWarns.push(t('理想區超出開關本體'));
+        if (m.safeOverlapMax <= state.switchCenter + 1e-6) switchWarns.push(t('安全區間為空'));
+      }
+      el.switchWarnBox.style.display = switchWarns.length ? '' : 'none';
+      el.switchWarnBox.textContent = switchWarns.length ? t('規格參數不合理：{a}', {a: switchWarns.join(currentLang === 'en' ? '; ' : '；')}) : '';
+      el.legendSafeZone.textContent = t('D 左端安全區（軸心左側 {a}~{b}mm）', {a: state.switchCenter.toFixed(2), b: m.safeOverlapMax.toFixed(2)});
+      el.legendOverhang.textContent = t('D 連桿超出警告界線（{a}mm，超出開關左緣 2mm）', {a: m.safeOverlapMax.toFixed(2)});
+      el.legendShortZone.textContent = t('D 左端稍短警告區（軸心右側 {a}~{b}mm）', {a: m.idealOverlapMin.toFixed(2), b: state.switchCenter.toFixed(2)});
+      el.legendCenterLine.textContent = t('開關 {a}mm 中心線', {a: state.switchCenter.toFixed(2)});
+      el.c3Title.textContent = t('3. D 區下壓範圍 (對齊開關中心 {a}mm)（靜態判定）', {a: state.switchCenter.toFixed(2)});
       el.lblH.textContent = `${state.H.toFixed(2)} mm`;
       el.lblRadC.textContent = m.rC.toFixed(2);
       el.lblShaftBot.textContent = m.shaftBottomZ.toFixed(2);
@@ -1954,6 +2163,17 @@
       });
       document.querySelectorAll('[data-h]').forEach(b => {
         b.classList.toggle('active', Math.abs(parseFloat(b.dataset.h) - state.H) < 1e-4);
+      });
+      document.querySelectorAll('[data-btn-adv]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.btnAdvanced = b.dataset.btnAdv === 'on';
+          if (!state.btnAdvanced) {
+            // 關閉進階：回到標準 6x6（寬6/軸心3/柱塞3.5），拆分回到總高推導
+            state.switchW = 6.0; state.switchCenter = 3.0; state.plungerW = 3.5;
+            syncBtnSplitFromTotal();
+          }
+          updateAll();
+        });
       });
       document.querySelectorAll('[data-pcb]').forEach(b => {
         b.classList.toggle('active', Math.abs(parseFloat(b.dataset.pcb) - state.pcbE) < 1e-4);
@@ -2030,12 +2250,12 @@
       } else {
         el.c3Val.textContent = `${m.overlapD.toFixed(2)}`;
         const sign = m.centerOffset >= 0 ? '+' : '';
-        el.c3Desc.textContent = t('相對開關 3.0mm 中心偏移：{a}{b} mm', {a: sign, b: m.centerOffset.toFixed(2)});
+        el.c3Desc.textContent = t('相對開關 {a}mm 中心偏移：{b}{c} mm', {a: state.switchCenter.toFixed(2), b: sign, c: m.centerOffset.toFixed(2)});
 
         if (m.overlapD < m.idealOverlapMin - 1e-4) {
           setCardState(el.card3, el.c3Badge, 'fail', t('FAIL 不在理想區'));
           el.c3Val.style.color = 'var(--rose)';
-        } else if (m.overlapD < SWITCH_CENTER - 1e-4) {
+        } else if (m.overlapD < state.switchCenter - 1e-4) {
           setCardState(el.card3, el.c3Badge, 'warn', t('WARN 連桿稍短'));
           el.c3Val.style.color = 'var(--amber)';
         } else if (m.overlapD <= m.safeOverlapMax + 1e-4) {
@@ -2070,7 +2290,7 @@
         if (m.extractHitPCB || m.extractHitSwitch) {
           const targets = [];
           if (m.extractHitPCB) targets.push(t('PCB左緣'));
-          if (m.extractHitSwitch) targets.push(t('6×6開關'));
+          if (m.extractHitSwitch) targets.push(t('開關'));
           reasons.push(t('抽出撞{a}', {a: targets.join('/')}));
           worstShortfall = Math.max(worstShortfall, EXTRACT_SAFE - m.gapL);
         }
@@ -2462,7 +2682,7 @@
     function renderFrontCanvas(m) {
       const { ctx, w, h } = setupCanvas(el.frontCanvas, el.frontWrap);
       const {
-        btnH, H, diaC, diaD, pcbE, openingY,
+        btnH, switchW, plungerW, H, diaC, diaD, pcbE, openingY,
         showTopCase, topCaseT, topTol, topOpenY,
         zoom, panFrontX, panFrontY
       } = state;
@@ -2627,23 +2847,19 @@
       ctx.lineWidth = 1.8;
       ctx.stroke();
 
-      // 5) 6×6 微動開關剪影（顯示 Z 軸與 ØD 干涉）
+      // 5) 微動開關剪影（方形開關寬深相同；本體/鍵程依 6634 分段）
       if (btnH > 0) {
-        const bodyH = Math.min(3.1, btnH);
-        const plungH = Math.max(0, btnH - bodyH);
-
+        const { bodyH, travelH: plungH } = getBtnDrawHeights();
         ctx.fillStyle = 'rgba(51, 65, 85, 0.88)';
         ctx.strokeStyle = '#cbd5e1';
         ctx.lineWidth = 1.2;
-        ctx.fillRect(toX(-3.0), toY(bodyH), 6.0 * px, bodyH * px);
-        ctx.strokeRect(toX(-3.0), toY(bodyH), 6.0 * px, bodyH * px);
-
+        ctx.fillRect(toX(-switchW / 2), toY(bodyH), switchW * px, bodyH * px);
+        ctx.strokeRect(toX(-switchW / 2), toY(bodyH), switchW * px, bodyH * px);
         if (plungH > 0) {
           ctx.fillStyle = 'rgba(100, 116, 139, 0.92)';
-          ctx.fillRect(toX(-PLUNGER_W / 2), toY(btnH), PLUNGER_W * px, plungH * px);
-          ctx.strokeRect(toX(-PLUNGER_W / 2), toY(btnH), PLUNGER_W * px, plungH * px);
+          ctx.fillRect(toX(-plungerW / 2), toY(btnH), plungerW * px, plungH * px);
+          ctx.strokeRect(toX(-plungerW / 2), toY(btnH), plungerW * px, plungH * px);
         }
-
         if (m.switchHitZ) {
           ctx.save();
           ctx.beginPath();
@@ -2652,8 +2868,8 @@
           ctx.fillStyle = errPat;
           ctx.strokeStyle = '#fb7185';
           ctx.lineWidth = 1.6;
-          ctx.fillRect(toX(-3.0), toY(bodyH), 6.0 * px, bodyH * px);
-          if (plungH > 0) ctx.fillRect(toX(-PLUNGER_W / 2), toY(btnH), PLUNGER_W * px, plungH * px);
+          ctx.fillRect(toX(-switchW / 2), toY(bodyH), switchW * px, bodyH * px);
+          if (plungH > 0) ctx.fillRect(toX(-plungerW / 2), toY(btnH), plungerW * px, plungH * px);
           ctx.restore();
         }
       }
@@ -2712,7 +2928,7 @@
     function renderSideCanvas(m) {
       const { ctx, w, h } = setupCanvas(el.sideCanvas, el.sideWrap);
       const {
-        btnH, H, diaC, diaD, pcbE, segA, segB, segC, segD, openingX, extractOffset,
+        btnH, switchW, switchCenter, plungerW, H, diaC, diaD, pcbE, segA, segB, segC, segD, openingX, extractOffset,
         showTopCase, topN, topCaseT, topTol, topOpenX,
         zoom, panSideX, panSideY
       } = state;
@@ -2735,8 +2951,8 @@
       // 關鍵 X 座標 (mm)
       const pcbLeftX = -openingX;
       const swRightX = pcbLeftX;
-      const swLeftX = swRightX - SWITCH_W;
-      const swCenterX = swRightX - SWITCH_CENTER;
+      const swLeftX = swRightX - switchW;
+      const swCenterX = swRightX - switchCenter;
 
       // 靜態主輪位置
       const staticWheelR = -segB;
@@ -2818,24 +3034,21 @@
       ctx.strokeRect(toX(sweepL), toY(m.wheelTopZ), EXTRACT_SAFE * px, diaC * px);
       ctx.restore();
 
-      // 4) 繪製左側 6×6 微動開關 (右緣齊平於 X = -openingX)
+      // 4) 繪製左側微動開關 (右緣齊平於 X = -openingX；本體/鍵程依 6634 分段，寬度不變)
       if (btnH > 0) {
-        const bodyH = Math.min(3.1, btnH);
-        const plungH = Math.max(0, btnH - bodyH);
-
+        const { bodyH, travelH: plungH } = getBtnDrawHeights();
         ctx.fillStyle = '#334155';
         ctx.strokeStyle = '#cbd5e1';
         ctx.lineWidth = 1.25;
-        ctx.fillRect(toX(swLeftX), toY(bodyH), SWITCH_W * px, bodyH * px);
-        ctx.strokeRect(toX(swLeftX), toY(bodyH), SWITCH_W * px, bodyH * px);
-
+        ctx.fillRect(toX(swLeftX), toY(bodyH), switchW * px, bodyH * px);
+        ctx.strokeRect(toX(swLeftX), toY(bodyH), switchW * px, bodyH * px);
         if (plungH > 0) {
           ctx.fillStyle = '#64748b';
-          ctx.fillRect(toX(swCenterX - PLUNGER_W / 2), toY(btnH), PLUNGER_W * px, plungH * px);
-          ctx.strokeRect(toX(swCenterX - PLUNGER_W / 2), toY(btnH), PLUNGER_W * px, plungH * px);
+          ctx.fillRect(toX(swCenterX - plungerW / 2), toY(btnH), plungerW * px, plungH * px);
+          ctx.strokeRect(toX(swCenterX - plungerW / 2), toY(btnH), plungerW * px, plungH * px);
         }
 
-        // 開關 3.0mm 中心垂直虛線
+        // 開關中心垂直虛線
         ctx.save();
         ctx.setLineDash([5, 3]);
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.85)';
@@ -2846,24 +3059,22 @@
         ctx.stroke();
         ctx.restore();
 
-        // 在 D 軸上方繪製理想區落點帶（=柱塞範圍 1.25~4.75mm），軸心 3.00 分界：
-        // 右半 1.25~3.00 琥珀（連桿稍短警告），左半 3.00~4.75 綠（安全），
-        // 安全延伸淡綠至 8.00（超出開關左緣 2mm），界線外警告不報錯
+        // 理想區落點帶 = 柱塞範圍，軸心分界：右半琥珀、左半綠，安全延伸至開關左緣外 2mm
         const bandZ = m.shaftTopZ + 1.4;
         ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
-        ctx.fillRect(toX(swCenterX), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
+        ctx.fillRect(toX(swCenterX), toY(bandZ + 1.1), Math.max(0, plungerW / 2) * px, 1.1 * px);
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 1.0;
-        ctx.strokeRect(toX(swCenterX), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
+        ctx.strokeRect(toX(swCenterX), toY(bandZ + 1.1), Math.max(0, plungerW / 2) * px, 1.1 * px);
 
         ctx.fillStyle = 'rgba(52, 211, 153, 0.32)';
-        ctx.fillRect(toX(swRightX - m.idealOverlapMax), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
+        ctx.fillRect(toX(swRightX - m.idealOverlapMax), toY(bandZ + 1.1), Math.max(0, plungerW / 2) * px, 1.1 * px);
         ctx.strokeStyle = '#34d399';
         ctx.lineWidth = 1.2;
-        ctx.strokeRect(toX(swRightX - m.idealOverlapMax), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
+        ctx.strokeRect(toX(swRightX - m.idealOverlapMax), toY(bandZ + 1.1), Math.max(0, plungerW / 2) * px, 1.1 * px);
 
-        // 安全延伸帶：理想區左緣 4.75 至超出開關左緣 2mm 的警告界線 8.00（淡綠）
-        const safeExtW = m.safeOverlapMax - m.idealOverlapMax; // 3.25
+        // 安全延伸帶：理想區左緣至警告界線（淡綠）
+        const safeExtW = Math.max(0, m.safeOverlapMax - m.idealOverlapMax);
         ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
         ctx.fillRect(toX(swRightX - m.safeOverlapMax), toY(bandZ + 1.1), safeExtW * px, 1.1 * px);
         ctx.save();
@@ -2871,7 +3082,7 @@
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
         ctx.lineWidth = 1.0;
         ctx.strokeRect(toX(swRightX - m.safeOverlapMax), toY(bandZ + 1.1), safeExtW * px, 1.1 * px);
-        // 超出警告界線 8.00：琥珀虛線貫穿落點帶
+        // 超出警告界線：琥珀虛線貫穿落點帶
         ctx.strokeStyle = '#fbbf24';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
@@ -2879,9 +3090,9 @@
         ctx.lineTo(toX(swRightX - m.safeOverlapMax), toY(bandZ - 0.45));
         ctx.stroke();
         ctx.restore();
-        drawTag(ctx, toX(swRightX - m.safeOverlapMax), toY(bandZ - 0.95), t('警告界線 8.00'), '#fcd34d', 'rgba(11,17,26,0.9)', 'rgba(251,191,36,0.55)');
+        drawTag(ctx, toX(swRightX - m.safeOverlapMax), toY(bandZ - 0.95), t('警告界線 {a}', {a: m.safeOverlapMax.toFixed(2)}), '#fcd34d', 'rgba(11,17,26,0.9)', 'rgba(251,191,36,0.55)');
 
-        // 標籤置於理想區帶中心（軸心 3.00mm），引線連到帶上緣
+        // 標籤置於理想區帶中心（軸心），引線連到帶上緣
         const idealBandCx = swCenterX;
         ctx.save();
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
@@ -3099,6 +3310,19 @@
     // =========================================================================
     function updateAll(syncInputs = true) {
       if (syncInputs) {
+        if (state.btnH > 0) state.btnCustomH = state.btnH;
+        el.sliderBtnH.value = state.btnCustomH;
+        el.inputBtnH.value = state.btnCustomH.toFixed(3);
+        el.sliderSwitchW.value = state.switchW;
+        el.inputSwitchW.value = state.switchW.toFixed(3);
+        el.sliderSwitchCenter.value = state.switchCenter;
+        el.inputSwitchCenter.value = state.switchCenter.toFixed(3);
+        el.sliderPlungerW.value = state.plungerW;
+        el.inputPlungerW.value = state.plungerW.toFixed(3);
+        el.sliderBtnBodyH.value = state.btnBodyH;
+        el.inputBtnBodyH.value = state.btnBodyH.toFixed(3);
+        el.sliderBtnTravelH.value = state.btnTravelH;
+        el.inputBtnTravelH.value = state.btnTravelH.toFixed(3);
         el.sliderDiaC.value = state.diaC;
         el.inputDiaC.value = state.diaC.toFixed(3);
         el.sliderDiaD.value = state.diaD;
@@ -3134,9 +3358,10 @@
     }
 
     // 雙向綁定滑桿與數值輸入框
-    function bindPair(slider, input, key, min, max, decimals) {
+    function bindPair(slider, input, key, min, max, decimals, onChange) {
       slider.addEventListener('input', () => {
         state[key] = parseFloat(slider.value);
+        if (onChange) onChange();
         input.value = state[key].toFixed(decimals);
         updateAll(false);
       });
@@ -3144,6 +3369,7 @@
         const v = parseFloat(input.value);
         if (!isNaN(v) && v >= min && v <= max) {
           state[key] = v;
+          if (onChange) onChange();
           slider.value = v;
           updateAll(false);
         }
@@ -3151,6 +3377,7 @@
       input.addEventListener('blur', () => {
         const v = parseFloat(input.value);
         state[key] = isNaN(v) ? state[key] : Math.min(max, Math.max(min, v)); // 清空 blur 還原舊值，不跳最小值
+        if (onChange) onChange();
         input.value = state[key].toFixed(decimals);
         slider.value = state[key];
         updateAll(false);
@@ -3278,8 +3505,13 @@
       document.querySelectorAll('[data-btn]').forEach(b => {
         b.addEventListener('click', () => {
           state.btnH = parseFloat(b.dataset.btn);
+          if (state.btnH > 0) { state.btnCustomH = state.btnH; syncBtnSplitFromTotal(); }
           updateAll();
         });
+      });
+      el.switchCenterBtn.addEventListener('click', () => {
+        state.switchCenter = Math.min(6, Math.max(0.5, state.switchW / 2));
+        updateAll();
       });
       document.querySelectorAll('[data-pcb]').forEach(b => {
         b.addEventListener('click', () => {
@@ -3296,6 +3528,16 @@
       });
 
       // 雙向綁定所有滑桿與輸入框
+      bindPair(el.sliderBtnH, el.inputBtnH, 'btnCustomH', 1.00, 17.00, 3, () => { state.btnH = state.btnCustomH; syncBtnSplitFromTotal(); });
+      bindPair(el.sliderSwitchW, el.inputSwitchW, 'switchW', 3.00, 12.00, 3);
+      bindPair(el.sliderSwitchCenter, el.inputSwitchCenter, 'switchCenter', 0.50, 6.00, 3);
+      bindPair(el.sliderPlungerW, el.inputPlungerW, 'plungerW', 1.00, 8.00, 3);
+      const applyBtnSplit = () => {
+        const total = Math.min(17.00, Math.max(1.00, state.btnBodyH + state.btnTravelH));
+        state.btnH = total; state.btnCustomH = total;
+      };
+      bindPair(el.sliderBtnBodyH, el.inputBtnBodyH, 'btnBodyH', 0.10, 16.50, 3, applyBtnSplit);
+      bindPair(el.sliderBtnTravelH, el.inputBtnTravelH, 'btnTravelH', 0.10, 16.50, 3, applyBtnSplit);
       bindPair(el.sliderDiaC, el.inputDiaC, 'diaC', 12.00, 28.00, 3);
       bindPair(el.sliderDiaD, el.inputDiaD, 'diaD', 5.0, 7.0, 3);
       bindPair(el.sliderSegB, el.inputSegB, 'segB', 0.40, 5.00, 3);
