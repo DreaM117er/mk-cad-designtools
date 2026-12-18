@@ -1211,6 +1211,22 @@
             </div>
           </div>
 
+          <!-- 感應器＋PCB 安裝轉向：繞射出光中心四態（0° = Pin 1 朝左 -U） -->
+          <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+            <div class="ctrl-head">
+              <span class="ctrl-label" data-i18n="sensorRotLabel">感應器＋PCB 安裝轉向</span>
+              <span id="lblSensorRotVal" class="ctrl-val">0°</span>
+            </div>
+            <div class="seg-grid-4" id="sensorRotGroup">
+              <button type="button" class="seg-btn sensor-rot-btn active" data-srot="0">0°<small>Pin 1 -U</small></button>
+              <button type="button" class="seg-btn sensor-rot-btn" data-srot="90">90°<small>Pin 1 +V</small></button>
+              <button type="button" class="seg-btn sensor-rot-btn" data-srot="180">180°<small>Pin 1 +U</small></button>
+              <button type="button" class="seg-btn sensor-rot-btn" data-srot="270">270°<small>Pin 1 -V</small></button>
+            </div>
+            <div class="ref-note" data-i18n="sensorRotNote">定義基準：從球面看向感應器，整個感應器＋PCB 繞射出光中心 (0, 0) 順時鐘轉向（0° = Pin 1 朝左 -U）；±X / ±Y 與 L / W 輸入維持未轉向的模組座標，俯視／側視與干涉盒顯示轉向後實際位置。</div>
+            <div class="ref-note" data-i18n="sensorRotFwNote">韌體提示：轉向 ±90°（90° / 270°）後輸出 X/Y 軸互換且一軸反向，韌體需做方向補償，否則游標方向會轉 90°。</div>
+          </div>
+
         </div>
       </section>
 
@@ -1273,15 +1289,15 @@
           </div>
         </div>
 
-        <!-- 功能二附屬：Pin 1 左右交替切換 -->
+        <!-- 功能二附屬：Pin 1 朝向快捷（設定 Step 3 轉向 0° / 180°，與四態同步） -->
         <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
           <div class="ctrl-head">
             <span class="ctrl-label" data-i18n="pin1DirLabel">感應器 Pin 1 朝向切換</span>
             <span id="lblPin1DirVal" class="ctrl-val">Pin 1 朝左 (-U)</span>
           </div>
           <div class="offset-grid-2">
-            <button type="button" class="seg-btn pin1-btn active" data-pin1="left">Pin 1 朝左 (-U)<small>沿左/上側</small></button>
-            <button type="button" class="seg-btn pin1-btn" data-pin1="right">Pin 1 朝右 (+U)<small>翻轉 180°</small></button>
+            <button type="button" class="seg-btn pin1-btn active" data-pin1="0">Pin 1 朝左 (-U)<small>轉向 0°</small></button>
+            <button type="button" class="seg-btn pin1-btn" data-pin1="180">Pin 1 朝右 (+U)<small>轉向 180°</small></button>
           </div>
         </div>
       </section>
@@ -2342,7 +2358,20 @@
       "順時鐘": ["Clockwise", "時計回り"],
       "預設推薦": ["Default recommended", "デフォルト推奨"],
       "預設最佳": ["Default optimum", "デフォルト最適"],
-      "顯示蓋板開口與包覆": ["Show cover-plate opening and enclosure", "カバープレート開口と包覆を表示"]
+      "顯示蓋板開口與包覆": ["Show cover-plate opening and enclosure", "カバープレート開口と包覆を表示"],
+      "感應器＋PCB 安裝轉向": ["Sensor + PCB mounting rotation", "センサー＋PCB 取付回転"],
+      "定義基準：從球面看向感應器，整個感應器＋PCB 繞射出光中心 (0, 0) 順時鐘轉向（0° = Pin 1 朝左 -U）；±X / ±Y 與 L / W 輸入維持未轉向的模組座標，俯視／側視與干涉盒顯示轉向後實際位置。": ["Datum: viewed from the ball toward the sensor, the whole sensor + PCB rotates clockwise about the optical center (0, 0) (0° = Pin 1 facing left, -U); ±X / ±Y and L / W inputs stay in unrotated module coordinates, while top/side views and interference boxes show the rotated position.", "基準定義：ボール側からセンサーを見て、センサー＋PCB 全体を光学中心 (0, 0) を中心に時計回りに回転します（0° = Pin 1 左向き -U）。±X / ±Y と L / W 入力は未回転のモジュール座標のままで、上面図／側面図と干渉ボックスは回転後の実位置を表示します。"],
+      "韌體提示：轉向 ±90°（90° / 270°）後輸出 X/Y 軸互換且一軸反向，韌體需做方向補償，否則游標方向會轉 90°。": ["Firmware note: at ±90° rotation (90° / 270°) the output X/Y axes swap and one axis reverses; firmware direction compensation is required or the cursor direction rotates 90°.", "ファームウェア注意：±90° 回転（90° / 270°）では出力 X/Y 軸が入れ替わり一軸が反転するため、ファームウェアで方向補償が必要です。補償しないとカーソル方向が 90° 回転します。"],
+      "Pin 1 朝 +V 側": ["Pin 1 facing +V side", "Pin 1 +V 側向き"],
+      "Pin 1 朝 -V 側": ["Pin 1 facing -V side", "Pin 1 -V 側向き"],
+      "轉向 0°": ["Rotation 0°", "回転 0°"],
+      "轉向 180°": ["Rotation 180°", "回転 180°"],
+      "轉向 {a}°": ["Rotation {a}°", "回転 {a}°"],
+      "PIN 1 ◀ (-U)": ["PIN 1 ◀ (-U)", "PIN 1 ◀ (-U)"],
+      "PIN 1 ▶ (+U)": ["PIN 1 ▶ (+U)", "PIN 1 ▶ (+U)"],
+      "PIN 1 (+V · 遠端)": ["PIN 1 (+V · far side)", "PIN 1 (+V · 奥側)"],
+      "PIN 1 (-V · 近端)": ["PIN 1 (-V · near side)", "PIN 1 (-V · 手前側)"],
+      "透鏡三視圖未套用轉向 {a}°（未轉向參考）": ["Lens three-view does not apply the {a}° rotation (unrotated reference)", "レンズ三面図には回転 {a}° を適用していません（未回転の参考）"]
     };
 
     const I18N_TITLE_ZH = '軌跡球光學感測器、透鏡三視圖與機構模擬器';
@@ -2919,11 +2948,11 @@
       sensorPcbL: 24.0,         // PCB 總長 L = pcbPlusX + pcbMinusX (mm)
       sensorPcbW: 21.0,         // PCB 總寬 W = pcbPlusY + pcbMinusY (mm)
       sensorPcbT: 1.60,         // 感應器 PCB 厚度 (mm)
+      sensorRotDeg: 0,          // Step 3：感應器＋PCB 繞射出光中心安裝轉向 0/90/180/270（從球面看順時鐘，0° = Pin 1 朝左 -U）
 
-      // Step 4：軌跡球大小與左半邊 0°~180° 方位角 + Pin 1 左右方向 + 側視圖縮放平移
+      // Step 4：軌跡球大小與左半邊 0°~180° 方位角 + 側視圖縮放平移（Pin 1 朝向由 Step 3 sensorRotDeg 唯一決定）
       ballDia: 34.0,            // 軌跡球直徑 (mm)，常用 16/19/25/33/34/40/44/55
       sensorAngleDeg: 180.0,    // 左半邊方位角：0° = 正上方, 90° = 正左側水平, 180° = 正下方
-      pin1Side: 'left',         // 'left' (Pin 1 在 -U 側) | 'right' (Pin 1 翻轉至 +U 側)
       sideZoom: 100,            // 側視組裝預覽縮放百分比 (60 ~ 240)
       sidePanX: 0,
       sidePanY: 0,
@@ -3008,6 +3037,7 @@
       lblPcbTVal: document.getElementById('lblPcbTVal'),
       sliderPcbT: document.getElementById('sliderPcbT'),
       inputPcbT: document.getElementById('inputPcbT'),
+      lblSensorRotVal: document.getElementById('lblSensorRotVal'),
 
       // Step 4 元素
       lblBallStepBadge: document.getElementById('lblBallStepBadge'),
@@ -3320,22 +3350,80 @@
     }
 
     // =========================================================================
+    // Step 3 安裝轉向輔助：繞射出光中心（光心）平面旋轉
+    // 座標：u 沿側視切線（+U 右 / -U 左）、y 沿深度（+V 上 / -V 下，俯視圖 +y 朝上）
+    // 角度從球面看向感應器順時鐘為正：90° 時 -U（Pin 1 基準側）轉至 +V
+    // =========================================================================
+    function normalizeRotDeg(deg) {
+      return ((Math.round(deg || 0) % 360) + 360) % 360;
+    }
+    function rotateUY(u, y, deg) {
+      const r = normalizeRotDeg(deg);
+      if (r === 90)  return { u:  y, y: -u };
+      if (r === 180) return { u: -u, y: -y };
+      if (r === 270) return { u: -y, y:  u };
+      return { u, y };
+    }
+    function rotateBoxUY(u1, u2, y1, y2, deg) {
+      const pts = [
+        rotateUY(u1, y1, deg),
+        rotateUY(u2, y1, deg),
+        rotateUY(u2, y2, deg),
+        rotateUY(u1, y2, deg)
+      ];
+      return {
+        u1: Math.min(pts[0].u, pts[1].u, pts[2].u, pts[3].u),
+        u2: Math.max(pts[0].u, pts[1].u, pts[2].u, pts[3].u),
+        y1: Math.min(pts[0].y, pts[1].y, pts[2].y, pts[3].y),
+        y2: Math.max(pts[0].y, pts[1].y, pts[2].y, pts[3].y)
+      };
+    }
+
+
+    // =========================================================================
+    // 公式統一入口：感應器模組外廓（PCB / IC / 透鏡 / 稜鏡）單一來源
+    // 未轉向模組座標（0° = Pin 1 朝左 -U）→ 繞光心套用 sensorRotDeg
+    // computeStep5Geometry（干涉盒/投影/包覆）與俯視圖共用，避免公式分岔維護
+    // =========================================================================
+    function getModuleExtents(sensor, lens) {
+      const rotDeg = normalizeRotDeg(state.sensorRotDeg);
+      const icCenterU = -sensor.optOffsetX;
+      const lensOptShift = -lens.optOffsetX;
+      const rawPcb  = { u1: -state.pcbMinusX, u2: state.pcbPlusX, y1: -state.pcbMinusY, y2: state.pcbPlusY };
+      const rawIc   = { u1: icCenterU - sensor.bodyL / 2, u2: icCenterU + sensor.bodyL / 2,
+                        y1: -sensor.optOffsetY - sensor.leadSpanW / 2, y2: -sensor.optOffsetY + sensor.leadSpanW / 2 };
+      const rawLens = { u1: -lens.length / 2 - lensOptShift, u2: lens.length / 2 - lensOptShift,
+                        y1: -lens.width / 2, y2: lens.width / 2 };
+      const rawPrism = { u1: -1.4, u2: 1.4, y1: -1.4, y2: 1.4 };
+      const rot = (b) => rotateBoxUY(b.u1, b.u2, b.y1, b.y2, rotDeg);
+      return {
+        rotDeg,
+        rawPcb, rawIc, rawLens, rawPrism,
+        rotPcb: rot(rawPcb), rotIc: rot(rawIc), rotLens: rot(rawLens), rotPrism: rot(rawPrism),
+        lensStackH: lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4)
+      };
+    }
+
+    // =========================================================================
     // 模擬窗口 1：光學感應器俯視圖（標記射出光中心點 Optical Center 為 (0,0) 基準）
+    // PCB 框 / IC / 引腳 / Pin 1 / LED 皆繞光心套用 Step 3 轉向，文字標籤維持正向
     // =========================================================================
     function renderSensorTopView() {
       const { ctx, w, h } = setupCanvas(el.sensorTopCanvas, el.sensorTopWrap);
       const sensor = SENSORS_DB[state.sensorId];
       drawGridBackground(ctx, w, h, 20);
 
-      const icLeft   = -sensor.bodyL / 2 - sensor.optOffsetX;
-      const icRight  =  sensor.bodyL / 2 - sensor.optOffsetX;
-      const icTop    =  sensor.leadSpanW / 2 - sensor.optOffsetY;
-      const icBottom = -sensor.leadSpanW / 2 - sensor.optOffsetY;
+      const ext = getModuleExtents(sensor, LENSES_DB[state.lensId]);
+      const icLeft = ext.rawIc.u1, icRight = ext.rawIc.u2;
+      const icTop = ext.rawIc.y2, icBottom = ext.rawIc.y1;
 
-      const extLeft   = Math.max(Math.abs(icLeft) + 4, state.confirmed ? state.pcbMinusX + 4 : 14);
-      const extRight  = Math.max(Math.abs(icRight) + 4, state.confirmed ? state.pcbPlusX + 4 : 14);
-      const extTop    = Math.max(Math.abs(icTop) + 4, state.confirmed ? state.pcbPlusY + 4 : 12);
-      const extBottom = Math.max(Math.abs(icBottom) + 4, state.confirmed ? state.pcbMinusY + 4 : 12);
+      const rotDeg = ext.rotDeg;
+      const rawExtLeft   = Math.max(Math.abs(icLeft) + 4, state.confirmed ? state.pcbMinusX + 4 : 14);
+      const rawExtRight  = Math.max(Math.abs(icRight) + 4, state.confirmed ? state.pcbPlusX + 4 : 14);
+      const rawExtTop    = Math.max(Math.abs(icTop) + 4, state.confirmed ? state.pcbPlusY + 4 : 12);
+      const rawExtBottom = Math.max(Math.abs(icBottom) + 4, state.confirmed ? state.pcbMinusY + 4 : 12);
+      const extBox = rotateBoxUY(-rawExtLeft, rawExtRight, -rawExtBottom, rawExtTop, rotDeg);
+      const extLeft = -extBox.u1, extRight = extBox.u2, extTop = extBox.y2, extBottom = -extBox.y1;
 
       const totalSpanX = extLeft + extRight;
       const totalSpanY = extTop + extBottom;
@@ -3346,14 +3434,12 @@
       const toX = (dxFromOpt) => optX + dxFromOpt * scale;
       const toY = (dyFromOpt) => optY - dyFromOpt * scale;
 
-      const icCx = toX(-sensor.optOffsetX);
-      const icCy = toY(-sensor.optOffsetY);
-
       if (state.confirmed) {
-        const xLeftPx  = toX(-state.pcbMinusX);
-        const xRightPx = toX(state.pcbPlusX);
-        const yTopPx   = toY(state.pcbPlusY);
-        const yBotPx   = toY(-state.pcbMinusY);
+        const pcbRotBox = ext.rotPcb;
+        const xLeftPx  = toX(pcbRotBox.u1);
+        const xRightPx = toX(pcbRotBox.u2);
+        const yTopPx   = toY(pcbRotBox.y2);
+        const yBotPx   = toY(pcbRotBox.y1);
         const pcbPxW   = xRightPx - xLeftPx;
         const pcbPxH   = yBotPx - yTopPx;
 
@@ -3368,8 +3454,8 @@
 
         const pcbGeoCx = (xLeftPx + xRightPx) / 2;
         const pcbGeoCy = (yTopPx + yBotPx) / 2;
-        const offXc = (state.pcbPlusX - state.pcbMinusX) / 2;
-        const offYc = (state.pcbPlusY - state.pcbMinusY) / 2;
+        const offXc = (pcbRotBox.u1 + pcbRotBox.u2) / 2;
+        const offYc = (pcbRotBox.y1 + pcbRotBox.y2) / 2;
         if (Math.hypot(offXc, offYc) > 0.05) {
           ctx.save();
           ctx.strokeStyle = '#34d399';
@@ -3384,18 +3470,22 @@
 
         const yDimHoriz = yTopPx - 14;
         const tightHoriz = (xRightPx - xLeftPx) < 120;
-        drawLineDimH(ctx, xLeftPx, optX, yDimHoriz, yTopPx, optY, `-X=${state.pcbMinusX.toFixed(2)}`, '#22d3ee', tightHoriz ? -18 : -10);
-        drawLineDimH(ctx, optX, xRightPx, yDimHoriz, optY, yTopPx, `+X=${state.pcbPlusX.toFixed(2)}`, '#22d3ee', tightHoriz ? -4 : -10);
+        drawLineDimH(ctx, xLeftPx, optX, yDimHoriz, yTopPx, optY, `-X=${(-pcbRotBox.u1).toFixed(2)}`, '#22d3ee', tightHoriz ? -18 : -10);
+        drawLineDimH(ctx, optX, xRightPx, yDimHoriz, optY, yTopPx, `+X=${pcbRotBox.u2.toFixed(2)}`, '#22d3ee', tightHoriz ? -4 : -10);
 
         const xDimVert = xRightPx + 14;
-        drawLineDimV(ctx, yTopPx, optY, xDimVert, xRightPx, optX, `+Y=${state.pcbPlusY.toFixed(2)}`, '#34d399', 'right');
-        drawLineDimV(ctx, optY, yBotPx, xDimVert, optX, xRightPx, `-Y=${state.pcbMinusY.toFixed(2)}`, '#34d399', 'right');
+        drawLineDimV(ctx, yTopPx, optY, xDimVert, xRightPx, optX, `+Y=${pcbRotBox.y2.toFixed(2)}`, '#34d399', 'right');
+        drawLineDimV(ctx, optY, yBotPx, xDimVert, optX, xRightPx, `-Y=${(-pcbRotBox.y1).toFixed(2)}`, '#34d399', 'right');
 
+        const swapLW = (rotDeg % 180) === 90;
+        const dispL = swapLW ? state.sensorPcbW : state.sensorPcbL;
+        const dispW = swapLW ? state.sensorPcbL : state.sensorPcbW;
+        const rotSuffix = rotDeg !== 0 ? ` ｜ ${t('轉向 {a}°', { a: rotDeg })}` : '';
         drawTag(
           ctx,
           (xLeftPx + xRightPx) / 2,
           yBotPx + 13,
-          `PCB L=${state.sensorPcbL.toFixed(2)} × W=${state.sensorPcbW.toFixed(2)} × T=${state.sensorPcbT.toFixed(2)} mm`,
+          `PCB L=${dispL.toFixed(2)} × W=${dispW.toFixed(2)} × T=${state.sensorPcbT.toFixed(2)} mm${rotSuffix}`,
           '#6ee7b7',
           'rgba(11,17,26,0.92)',
           '#10b981'
@@ -3404,6 +3494,12 @@
 
       const halfL = sensor.bodyL / 2;
       const halfW = sensor.bodyW / 2;
+
+      ctx.save();
+      ctx.translate(optX, optY);
+      ctx.rotate((rotDeg * Math.PI) / 180);
+      const localIcCx = -sensor.optOffsetX * scale;
+      const localIcCy =  sensor.optOffsetY * scale;
 
       if (sensor.pkgType !== '8-LGA (無透鏡)' && sensor.pkgType !== '8-Ball SMD') {
         const pinsPerSide = sensor.pinCount / 2;
@@ -3419,34 +3515,39 @@
         for (let i = 0; i < pinsPerSide; i++) {
           const pxTop = startX + i * sensor.pinPitch;
           const pxBot = pxTop + sensor.pinStagger;
-          ctx.fillRect(icCx + pxTop * scale - pinWidPx / 2, icCy - halfW * scale - pinLenMm * scale, pinWidPx, pinLenMm * scale);
-          ctx.fillRect(icCx + pxBot * scale - pinWidPx / 2, icCy + halfW * scale, pinWidPx, pinLenMm * scale);
+          ctx.fillRect(localIcCx + pxTop * scale - pinWidPx / 2, localIcCy - halfW * scale - pinLenMm * scale, pinWidPx, pinLenMm * scale);
+          ctx.fillRect(localIcCx + pxBot * scale - pinWidPx / 2, localIcCy + halfW * scale, pinWidPx, pinLenMm * scale);
         }
       }
 
       const bodyPxL = sensor.bodyL * scale;
       const bodyPxW = sensor.bodyW * scale;
-      ctx.save();
       ctx.fillStyle = 'rgba(30, 41, 59, 0.92)';
       ctx.strokeStyle = '#38bdf8';
       ctx.lineWidth = 1.8;
-      roundRect(ctx, icCx - bodyPxL / 2, icCy - bodyPxW / 2, bodyPxL, bodyPxW, 4);
+      roundRect(ctx, localIcCx - bodyPxL / 2, localIcCy - bodyPxW / 2, bodyPxL, bodyPxW, 4);
       ctx.fill();
       ctx.stroke();
       ctx.restore();
 
-      const pin1DirSign = state.pin1Side === 'right' ? 1 : -1;
-      const pin1X = icCx + pin1DirSign * (halfL - Math.min(1.5, sensor.bodyL * 0.14)) * scale;
-      const pin1Y = icCy - (halfW - Math.min(1.5, sensor.bodyW * 0.18)) * scale;
+      // Pin 1 基準位置（0° 朝左 -U、上側角）繞光心旋轉；標籤維持正向
+      const rawPin1U = -sensor.optOffsetX - (halfL - Math.min(1.5, sensor.bodyL * 0.14));
+      const rawPin1Y = -sensor.optOffsetY + (halfW - Math.min(1.5, sensor.bodyW * 0.18));
+      const rotPin1 = rotateUY(rawPin1U, rawPin1Y, rotDeg);
+      const pin1X = toX(rotPin1.u);
+      const pin1Y = toY(rotPin1.y);
       ctx.beginPath();
       ctx.arc(pin1X, pin1Y, Math.max(2.5, 0.35 * scale), 0, Math.PI * 2);
       ctx.fillStyle = '#38bdf8';
       ctx.fill();
-      drawTag(ctx, pin1X + pin1DirSign * 16, pin1Y - 11, 'PIN 1', '#7dd3fc', 'rgba(11,17,26,0.9)');
+      drawTag(ctx, pin1X + (rotPin1.u >= 0 ? 16 : -16), pin1Y + (rotDeg === 270 ? 16 : -11), 'PIN 1', '#7dd3fc', 'rgba(11,17,26,0.9)');
 
-      const srcX = icCx + sensor.sourceOffsetX * scale;
-      const srcY = icCy - sensor.sourceOffsetY * scale;
-      if (Math.hypot(sensor.sourceOffsetX - sensor.optOffsetX, sensor.sourceOffsetY - sensor.optOffsetY) > 0.3) {
+      const rawSrcU = sensor.sourceOffsetX - sensor.optOffsetX;
+      const rawSrcY = sensor.sourceOffsetY - sensor.optOffsetY;
+      const rotSrc = rotateUY(rawSrcU, rawSrcY, rotDeg);
+      const srcX = toX(rotSrc.u);
+      const srcY = toY(rotSrc.y);
+      if (Math.hypot(rawSrcU, rawSrcY) > 0.3) {
         ctx.save();
         ctx.fillStyle = 'rgba(251, 191, 36, 0.25)';
         ctx.strokeStyle = '#fbbf24';
@@ -3526,6 +3627,10 @@
         ctx.restore();
         drawTag(ctx, cx, cy - 12, t('無透鏡（裸晶直照）'), '#38bdf8', 'rgba(11,17,26,0.95)', '#38bdf8');
         drawTag(ctx, cx, cy + 14, t('PAT9125EL 內建 850nm VCSEL · 直接量測球面'), '#94a3b8');
+        const rotDegNoLens = normalizeRotDeg(state.sensorRotDeg);
+        if (rotDegNoLens !== 0) {
+          drawTag(ctx, cx, cy + 40, t('透鏡三視圖未套用轉向 {a}°（未轉向參考）', { a: rotDegNoLens }), '#fda4af', 'rgba(11,17,26,0.92)', '#fb7185');
+        }
         return;
       }
 
@@ -3693,6 +3798,11 @@
       drawTag(ctx, infoCx, infoCy - 18, `L = ${lens.length.toFixed(2)} mm`, '#fbbf24', 'rgba(15,23,36,0.95)', '#324666');
       drawTag(ctx, infoCx, infoCy + 4,  `W = ${lens.width.toFixed(2)} mm`, '#fbbf24', 'rgba(15,23,36,0.95)', '#324666');
       drawTag(ctx, infoCx, infoCy + 26, `H = ${lens.height.toFixed(2)} mm`, '#22d3ee', 'rgba(15,23,36,0.95)', '#324666');
+
+      const rotDegLens = normalizeRotDeg(state.sensorRotDeg);
+      if (rotDegLens !== 0) {
+        drawTag(ctx, w * 0.5, h - 12, t('透鏡三視圖未套用轉向 {a}°（未轉向參考）', { a: rotDegLens }), '#fda4af', 'rgba(11,17,26,0.92)', '#fb7185');
+      }
     }
 
     // =========================================================================
@@ -3707,23 +3817,17 @@
       const thetaRad = (state.sensorAngleDeg * Math.PI) / 180;
       const nx = -Math.sin(thetaRad), ny = Math.cos(thetaRad);
       const ux = -Math.cos(thetaRad), uy = -Math.sin(thetaRad);
-      const pinSign = state.pin1Side === 'right' ? 1 : -1;
-      const lensStackH = lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4);
+      // 模組外廓統一由 getModuleExtents() 提供（0° = Pin 1 朝左 -U，
+      // 方向唯一由 sensorRotDeg 繞光心旋轉決定，無舊版 Pin 1 左右鏡像）
+      const ext = getModuleExtents(sensor, lens);
+      const { rotDeg, rotPcb, rotIc, rotLens, rotPrism } = ext;
       const orbitN = R + ds;
-      const pcbN1 = orbitN + lensStackH;
+      const pcbN1 = orbitN + ext.lensStackH;
       const pcbN2 = pcbN1 + state.sensorPcbT;
-      const pcbU1 = pinSign < 0 ? -state.pcbMinusX : -state.pcbPlusX;
-      const pcbU2 = pinSign < 0 ?  state.pcbPlusX  :  state.pcbMinusX;
-      const icCenterU = pinSign * sensor.optOffsetX;
-      const icU1 = icCenterU - sensor.bodyL / 2;
-      const icU2 = icCenterU + sensor.bodyL / 2;
       const icN2 = pcbN2 + sensor.pcbToTopH;
-      const lensOptShift = pinSign * lens.optOffsetX;
-      const lU1 = -lens.length / 2 - lensOptShift;
-      const lU2 =  lens.length / 2 - lensOptShift;
 
       const worldY = (u, n) => u * uy + n * ny;
-      const sensorPcbCenterY = worldY((pcbU1 + pcbU2) / 2, (pcbN1 + pcbN2) / 2);
+      const sensorPcbCenterY = worldY((rotPcb.u1 + rotPcb.u2) / 2, (pcbN1 + pcbN2) / 2);
 
       const baseY = -(R + state.ballBaseD);
       const isZeroAngle = Math.abs(state.sensorAngleDeg) <= 0.01;
@@ -3733,7 +3837,7 @@
       const fitActive = state.perfectFitPcb && linkAngleAllowed;
       const linkActive = state.linkMainPcb && !fitActive && linkAngleAllowed;
 
-      const sensorPcbYs = [[pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]].map(c => worldY(c[0], c[1]));
+      const sensorPcbYs = [[rotPcb.u1, pcbN1], [rotPcb.u2, pcbN1], [rotPcb.u1, pcbN2], [rotPcb.u2, pcbN2]].map(c => worldY(c[0], c[1]));
       const sensorPcbMinY = Math.min(...sensorPcbYs);
       const sensorPcbMaxY = Math.max(...sensorPcbYs);
       const fitDw = sensorPcbMinY - baseY;
@@ -3752,36 +3856,34 @@
       const mainPcbBottomY = baseY + dw;
       const mainPcbTopY = baseY + du;
 
-      // 3D 空間邊界盒（含 Y 向寬度範圍，供 Step 6 逐顆 3D 干涉判定與俯視圖投影）
+      // 3D 空間邊界盒（旋轉後 U/Y 範圍，供 Step 6 逐顆 3D 干涉判定與俯視圖投影）
       const corners = [];
       const sensorBoxes3D = [];
-      const pcbYMin = -state.pcbMinusY;
-      const pcbYMax =  state.pcbPlusY;
-      const lensYMin = -lens.width / 2;
-      const lensYMax =  lens.width / 2;
-      const icYMin = -sensor.optOffsetY - sensor.leadSpanW / 2;
-      const icYMax = -sensor.optOffsetY + sensor.leadSpanW / 2;
+      const pcbYMin = rotPcb.y1;
+      const pcbYMax = rotPcb.y2;
+      const lensYMin = rotLens.y1;
+      const lensYMax = rotLens.y2;
 
       if (lens.style !== 'no_lens') {
-        corners.push([lU1, orbitN], [lU2, orbitN], [lU1, orbitN + lens.height], [lU2, orbitN + lens.height]);
-        sensorBoxes3D.push({ name: '透鏡', u1: lU1, u2: lU2, n1: orbitN, n2: orbitN + lens.height, y1: lensYMin, y2: lensYMax });
+        corners.push([rotLens.u1, orbitN], [rotLens.u2, orbitN], [rotLens.u1, orbitN + lens.height], [rotLens.u2, orbitN + lens.height]);
+        sensorBoxes3D.push({ name: '透鏡', u1: rotLens.u1, u2: rotLens.u2, n1: orbitN, n2: orbitN + lens.height, y1: lensYMin, y2: lensYMax });
         if (lens.prismProt > 0.05) {
           corners.push([0, orbitN - lens.prismProt]);
-          sensorBoxes3D.push({ name: '透鏡稜鏡', u1: -1.4, u2: 1.4, n1: orbitN - lens.prismProt, n2: orbitN, y1: -1.4, y2: 1.4 });
+          sensorBoxes3D.push({ name: '透鏡稜鏡', u1: rotPrism.u1, u2: rotPrism.u2, n1: orbitN - lens.prismProt, n2: orbitN, y1: rotPrism.y1, y2: rotPrism.y2 });
         }
       }
-      corners.push([pcbU1, pcbN1], [pcbU2, pcbN1], [pcbU1, pcbN2], [pcbU2, pcbN2]);
-      sensorBoxes3D.push({ name: '感應器PCB', u1: pcbU1, u2: pcbU2, n1: pcbN1, n2: pcbN2, y1: pcbYMin, y2: pcbYMax });
-      corners.push([icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]);
-      sensorBoxes3D.push({ name: '感應器IC', u1: icU1, u2: icU2, n1: pcbN2, n2: icN2, y1: icYMin, y2: icYMax });
+      corners.push([rotPcb.u1, pcbN1], [rotPcb.u2, pcbN1], [rotPcb.u1, pcbN2], [rotPcb.u2, pcbN2]);
+      sensorBoxes3D.push({ name: '感應器PCB', u1: rotPcb.u1, u2: rotPcb.u2, n1: pcbN1, n2: pcbN2, y1: pcbYMin, y2: pcbYMax });
+      corners.push([rotIc.u1, pcbN2], [rotIc.u2, pcbN2], [rotIc.u1, icN2], [rotIc.u2, icN2]);
+      sensorBoxes3D.push({ name: '感應器IC', u1: rotIc.u1, u2: rotIc.u2, n1: pcbN2, n2: icN2, y1: rotIc.y1, y2: rotIc.y2 });
 
-      // 俯視平面 (X, Y) 投影範圍
-      const pcbWorldXs = [pcbU1 * ux + pcbN1 * nx, pcbU2 * ux + pcbN1 * nx, pcbU1 * ux + pcbN2 * nx, pcbU2 * ux + pcbN2 * nx];
+      // 俯視平面 (X, Y) 投影範圍（旋轉後）
+      const pcbWorldXs = [rotPcb.u1 * ux + pcbN1 * nx, rotPcb.u2 * ux + pcbN1 * nx, rotPcb.u1 * ux + pcbN2 * nx, rotPcb.u2 * ux + pcbN2 * nx];
       const pcbProjXMin = Math.min(...pcbWorldXs);
       const pcbProjXMax = Math.max(...pcbWorldXs);
 
       const lensWorldXs = lens.style !== 'no_lens'
-        ? [lU1 * ux + orbitN * nx, lU2 * ux + orbitN * nx, lU1 * ux + (orbitN + lens.height) * nx, lU2 * ux + (orbitN + lens.height) * nx]
+        ? [rotLens.u1 * ux + orbitN * nx, rotLens.u2 * ux + orbitN * nx, rotLens.u1 * ux + (orbitN + lens.height) * nx, rotLens.u2 * ux + (orbitN + lens.height) * nx]
         : [0];
       const lensProjXMin = Math.min(...lensWorldXs);
       const lensProjXMax = Math.max(...lensWorldXs);
@@ -3790,7 +3892,7 @@
       const moduleMinY = Math.min(...moduleYs);
       const moduleMaxY = Math.max(...moduleYs);
 
-      const icMinY = Math.min(...[[icU1, pcbN2], [icU2, pcbN2], [icU1, icN2], [icU2, icN2]].map(c => worldY(c[0], c[1])));
+      const icMinY = Math.min(...[[rotIc.u1, pcbN2], [rotIc.u2, pcbN2], [rotIc.u1, icN2], [rotIc.u2, icN2]].map(c => worldY(c[0], c[1])));
       const sensorBodyTouchesBase = icMinY <= baseY + 0.001;
 
       const closestY = Math.max(mainPcbBottomY, Math.min(mainPcbTopY, 0));
@@ -3798,6 +3900,7 @@
 
       return {
         R, baseY, nx, ny, ux, uy, sensorBoxes3D,
+        rotPcb, rotIc, rotLens, rotDeg,
         pcbProjXMin, pcbProjXMax, pcbYMin, pcbYMax,
         lensProjXMin, lensProjXMax, lensYMin, lensYMax,
         sensorPcbCenterY, sensorPcbMinY, sensorPcbMaxY,
@@ -4058,9 +4161,10 @@
         }
         return false;
       };
+      const yHalfSpan = Math.max(Math.abs(g5.rotPcb.y1), Math.abs(g5.rotPcb.y2));
       const normalHitsSensor =
-        checkBoxOverlapSensor(-halfOpen - lenA, -halfOpen, zBot, zTopA, Math.max(state.pcbPlusY, state.pcbMinusY)) ||
-        checkBoxOverlapSensor(halfOpen, halfOpen + lenB, zBot, zTopB, Math.max(state.pcbPlusY, state.pcbMinusY));
+        checkBoxOverlapSensor(-halfOpen - lenA, -halfOpen, zBot, zTopA, yHalfSpan) ||
+        checkBoxOverlapSensor(halfOpen, halfOpen + lenB, zBot, zTopB, yHalfSpan);
 
       // 2) 進階設定：單一對稱球形開口（球心原點）＋ 旋轉光學感應器 PCB 最小包覆值
       const dirDeg = state.sphOpenDirDeg;
@@ -4085,11 +4189,11 @@
       const orbitN = R + ds;
       const pcbN1 = orbitN + lensStackH;
       const pcbN2 = pcbN1 + state.sensorPcbT;
-      const pinSign = state.pin1Side === 'right' ? 1 : -1;
-      const pcbU1 = pinSign < 0 ? -state.pcbMinusX : -state.pcbPlusX;
-      const pcbU2 = pinSign < 0 ?  state.pcbPlusX  :  state.pcbMinusX;
-      const pcbY1 = -state.pcbMinusY;
-      const pcbY2 =  state.pcbPlusY;
+      // 包覆半徑用旋轉後 extents（矩形繞光心旋轉，角點到球心距離集合不變，數值應與未轉向相同）
+      const pcbU1 = g5.rotPcb.u1;
+      const pcbU2 = g5.rotPcb.u2;
+      const pcbY1 = g5.rotPcb.y1;
+      const pcbY2 = g5.rotPcb.y2;
 
       // 計算感應器 PCB 8 個 3D 頂點到球心的最大半徑，以及整個感應器模組（含 IC/透鏡）的最大半徑
       let maxSensorPcbRad3D = 0;
@@ -4169,11 +4273,10 @@
       const ux = -Math.cos(thetaRad);
       const uy = -Math.sin(thetaRad);
 
-      const pinSign = state.pin1Side === 'right' ? 1 : -1;
-
       const lensStackH = lens.style === 'no_lens' ? 0 : Math.max(2.0, lens.height - 2.4);
       const totalStackOut = R + ds + lensStackH + pcbT + sensor.pcbToTopH + 4;
       const g5 = computeStep5Geometry();
+      const rotDeg = g5.rotDeg;
       const g6 = computeStep6Geometry(g5);
       const g7 = computeStep7Geometry(g5);
 
@@ -4186,7 +4289,8 @@
           : Math.max(g7.rOuter + 10, g7.minWrapModRadius + 8))
         : 0;
       const baseExtent = Math.max(Math.abs(g5.baseY), Math.abs(g5.mainPcbTopY), Math.abs(g5.moduleMaxY), supExtent, capExtent) + 8;
-      const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, Math.max(state.sensorPcbL, lens.length) + 16, baseExtent * 1.5);
+      const rotSpanU = Math.max(g5.rotPcb.u2 - g5.rotPcb.u1, g5.rotLens.u2 - g5.rotLens.u1, g5.rotIc.u2 - g5.rotIc.u1);
+      const maxExtent = Math.max(ballDia + 18, totalStackOut * 1.45, rotSpanU + 16, baseExtent * 1.5);
 
       const baseScale = Math.min((h - 60) / maxExtent, (w - 140) / maxExtent, 9.5);
       const scale = baseScale * (state.sideZoom / 100);
@@ -4258,8 +4362,9 @@
       drawTag(ctx, ballCx + rPx * 0.45, ballCy - rPx * 0.35, `Ø${ballDia.toFixed(2)} mm`, '#38bdf8', 'rgba(11,17,26,0.9)', '#38bdf8');
 
       // 3) 繪製法蘭基準面 (n = R + ds) 與明確的「法蘭基準面」Tag
-      const flgLeftU  = -Math.max(state.pcbMinusX, state.pcbPlusX, lens.length / 2) - 4;
-      const flgRightU =  Math.max(state.pcbMinusX, state.pcbPlusX, lens.length / 2) + 4;
+      const flgHalfU  = Math.max(-g5.rotPcb.u1, g5.rotPcb.u2, (g5.rotLens.u2 - g5.rotLens.u1) / 2);
+      const flgLeftU  = -flgHalfU - 4;
+      const flgRightU =  flgHalfU + 4;
       const pFlgL = toScreen(flgLeftU, orbitN);
       const pFlgR = toScreen(flgRightU, orbitN);
 
@@ -4284,11 +4389,10 @@
         '#22d3ee'
       );
 
-      // 4) 繪製透鏡模組
+      // 4) 繪製透鏡模組（U 範圍為轉向後投影）
       if (lens.style !== 'no_lens') {
-        const lensOptShift = pinSign * lens.optOffsetX;
-        const lU1 = -lens.length / 2 - lensOptShift;
-        const lU2 =  lens.length / 2 - lensOptShift;
+        const lU1 = g5.rotLens.u1;
+        const lU2 = g5.rotLens.u2;
         drawLocalPoly(
           [
             { u: lU1, n: orbitN },
@@ -4315,11 +4419,11 @@
         }
       }
 
-      // 5) 繪製感應器 PCB
+      // 5) 繪製感應器 PCB（U 範圍為轉向後投影）
       const pcbN1 = orbitN + lensStackH;
       const pcbN2 = pcbN1 + pcbT;
-      const pcbU1 = pinSign < 0 ? -state.pcbMinusX : -state.pcbPlusX;
-      const pcbU2 = pinSign < 0 ?  state.pcbPlusX  :  state.pcbMinusX;
+      const pcbU1 = g5.rotPcb.u1;
+      const pcbU2 = g5.rotPcb.u2;
 
       drawLocalPoly(
         [
@@ -4333,10 +4437,9 @@
         1.5
       );
 
-      // 6) 繪製感應器 IC 本體與 Pin 1 方向標記
-      const icCenterU = pinSign * sensor.optOffsetX;
-      const icU1 = icCenterU - sensor.bodyL / 2;
-      const icU2 = icCenterU + sensor.bodyL / 2;
+      // 6) 繪製感應器 IC 本體與 Pin 1 方向標記（U 範圍為轉向後投影）
+      const icU1 = g5.rotIc.u1;
+      const icU2 = g5.rotIc.u2;
       const icN1 = pcbN2;
       const icN2 = pcbN2 + sensor.pcbToTopH;
 
@@ -4352,14 +4455,21 @@
         1.5
       );
 
-      const pin1EndU = pinSign < 0 ? icU1 : icU2;
-      const pPin1Dot = toScreen(pin1EndU - pinSign * 0.6, (icN1 + icN2) / 2);
-      const pPin1Tag = toScreen(pin1EndU + pinSign * 4.5, icN2 + 2.8);
+      const rawIcCenterU = -sensor.optOffsetX;
+      const rawPin1EndU = rawIcCenterU - sensor.bodyL / 2;
+      const rawPin1Y = -sensor.optOffsetY + (sensor.bodyW / 2 - Math.min(1.5, sensor.bodyW * 0.18));
+      const rotPin1Dot = rotateUY(rawPin1EndU + 0.6, rawPin1Y, rotDeg);
+      const rotPin1End = rotateUY(rawPin1EndU, rawPin1Y, rotDeg);
+      const pin1IsFar = rotDeg === 90;
+      const pin1TagDirU = rotDeg === 0 ? -1 : (rotDeg === 180 ? 1 : (rotPin1End.u >= 0 ? 1 : -1));
+      const pPin1Dot = toScreen(rotPin1Dot.u, (icN1 + icN2) / 2);
+      const pPin1Tag = toScreen(rotPin1End.u + pin1TagDirU * 4.5, icN2 + 2.8);
 
       ctx.save();
+      if (pin1IsFar) ctx.setLineDash([3, 2]);
       ctx.beginPath();
       ctx.arc(pPin1Dot.x, pPin1Dot.y, Math.max(3.2, 0.45 * scale), 0, Math.PI * 2);
-      ctx.fillStyle = '#fb7185';
+      ctx.fillStyle = pin1IsFar ? 'rgba(251, 113, 133, 0.42)' : '#fb7185';
       ctx.fill();
       ctx.strokeStyle = '#ffe4e6';
       ctx.lineWidth = 1.0;
@@ -4373,8 +4483,14 @@
       ctx.stroke();
       ctx.restore();
 
-      const pin1DirText = state.pin1Side === 'left' ? 'PIN 1 ◀ (-U)' : 'PIN 1 ▶ (+U)';
+      const pin1DirText = t(rotDeg === 0 ? 'PIN 1 ◀ (-U)'
+        : rotDeg === 90 ? 'PIN 1 (+V · 遠端)'
+        : rotDeg === 180 ? 'PIN 1 ▶ (+U)'
+        : 'PIN 1 (-V · 近端)');
+      ctx.save();
+      if (pin1IsFar) ctx.setLineDash([3, 2]);
       drawTag(ctx, pPin1Tag.x, pPin1Tag.y, pin1DirText, '#fda4af', 'rgba(11,17,26,0.95)', '#fb7185');
+      ctx.restore();
 
       // 7) 球心至感應器光軸虛線與方位角標示
       const pBallCenter = toScreen(0, 0);
@@ -5372,6 +5488,12 @@
         b.classList.toggle('active', Math.abs(parseFloat(b.dataset.pcbt) - state.sensorPcbT) < 1e-3);
       });
 
+      const rotDegUI = normalizeRotDeg(state.sensorRotDeg);
+      el.lblSensorRotVal.textContent = `${rotDegUI}°`;
+      document.querySelectorAll('.sensor-rot-btn').forEach(b => {
+        b.classList.toggle('active', parseInt(b.dataset.srot, 10) === rotDegUI);
+      });
+
       // 5) 更新 Step 4 軌跡球直徑、180° 方位角、Pin 1 方向與側視縮放 UI
       el.lblBallStepBadge.textContent = `Ø${state.ballDia.toFixed(2)} / ${state.sensorAngleDeg.toFixed(2)}°`;
       el.lblBallRad.textContent = (state.ballDia / 2).toFixed(2);
@@ -5398,9 +5520,12 @@
         b.classList.toggle('active', Math.abs(parseFloat(b.dataset.ang) - state.sensorAngleDeg) < 0.1);
       });
 
-      el.lblPin1DirVal.textContent = state.pin1Side === 'left' ? t('Pin 1 朝左 (-U)') : t('Pin 1 朝右 (+U)');
+      el.lblPin1DirVal.textContent = t(rotDegUI === 0 ? 'Pin 1 朝左 (-U)'
+        : rotDegUI === 90 ? 'Pin 1 朝 +V 側'
+        : rotDegUI === 180 ? 'Pin 1 朝右 (+U)'
+        : 'Pin 1 朝 -V 側');
       document.querySelectorAll('.pin1-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.pin1 === state.pin1Side);
+        b.classList.toggle('active', parseInt(b.dataset.pin1, 10) === rotDegUI);
       });
 
       // 6) 更新 Step 5 底面 d、主 PCB 與三種統一模式 UI
@@ -6058,6 +6183,14 @@
         });
       });
 
+      // Step 3：感應器＋PCB 安裝轉向四態（繞射出光中心，從球面看順時鐘）
+      document.querySelectorAll('.sensor-rot-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.sensorRotDeg = parseInt(b.dataset.srot, 10) || 0;
+          updateAll();
+        });
+      });
+
       // Step 4：軌跡球直徑輸入與常用預設按鈕
       el.sliderBallDia.addEventListener('input', () => {
         state.ballDia = parseFloat(el.sliderBallDia.value);
@@ -6110,10 +6243,10 @@
         });
       });
 
-      // Step 4：Pin 1 左右交替切換
+      // Step 4：Pin 1 朝向快捷（設定 Step 3 轉向 0° / 180°，與四態同步）
       document.querySelectorAll('.pin1-btn').forEach(b => {
         b.addEventListener('click', () => {
-          state.pin1Side = b.dataset.pin1;
+          state.sensorRotDeg = parseInt(b.dataset.pin1, 10) || 0;
           updateAll();
         });
       });
