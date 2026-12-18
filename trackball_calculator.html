@@ -5718,12 +5718,18 @@
             else if (state.sphOpenDirDeg > 0.1) dirHint = t(' (偏右側 +X)');
             el.lblSphOpenDirVal.textContent = `${state.sphOpenDirDeg.toFixed(2)}°${dirHint}`;
             el.sliderSphOpenDir.value = Math.min(90, Math.max(-90, state.sphOpenDirDeg));
+            document.querySelectorAll('.sph-dir-btn').forEach(b => {
+              b.classList.toggle('active-fuchsia', Math.abs(parseFloat(b.dataset.sdir) - state.sphOpenDirDeg) < 0.1);
+            });
             if (document.activeElement !== el.inputSphOpenDir) {
               el.inputSphOpenDir.value = state.sphOpenDirDeg.toFixed(3);
             }
 
             el.lblSphOpenChordVal.textContent = t("{a}° (弦長 Ø{b} mm)", {a: g7.spanDeg.toFixed(1), b: g7.sphOpenChordDia.toFixed(2)});
             el.sliderSphOpenSpan.value = Math.min(170, Math.max(20, state.sphOpenSpanDeg));
+            document.querySelectorAll('.sph-span-btn').forEach(b => {
+              b.classList.toggle('active-fuchsia', Math.abs(parseFloat(b.dataset.sspan) - state.sphOpenSpanDeg) < 0.1);
+            });
             if (document.activeElement !== el.inputSphOpenSpan) {
               el.inputSphOpenSpan.value = state.sphOpenSpanDeg.toFixed(3);
             }
