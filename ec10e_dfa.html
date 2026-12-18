@@ -249,6 +249,12 @@
       background: rgba(56, 189, 248, 0.1);
     }
 
+    .preset-btn.active {
+      border-color: var(--sky);
+      background: rgba(56, 189, 248, 0.18);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.25);
+    }
+
     .preset-btn strong {
       display: block;
       font-size: 0.78rem;
@@ -291,6 +297,7 @@
     }
 
     /* 分段按鈕 */
+    .seg-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
     .seg-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .seg-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
 
@@ -428,6 +435,12 @@
       color: #fff;
     }
 
+    .mini-btn.active {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: var(--amber);
+      color: #fde68a;
+    }
+
     .action-btn {
       width: 100%;
       background: rgba(56, 189, 248, 0.16);
@@ -448,6 +461,14 @@
     .action-btn:hover {
       background: rgba(56, 189, 248, 0.26);
       color: #fff;
+    }
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .action-btn:disabled:hover {
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
     }
 
     /* 鎖定欄位 (A 區 3.80mm) */
@@ -498,23 +519,6 @@
     .status-notice.warn { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
     .status-notice.fail { background: rgba(244, 63, 94, 0.15); border-color: rgba(251, 113, 133, 0.6); color: #fecdd3; }
 
-    .toggle-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-family: var(--font-mono);
-      color: #93c5fd;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .toggle-label input[type="checkbox"] {
-      accent-color: #60a5fa;
-      width: 14px;
-      height: 14px;
-      cursor: pointer;
-    }
 
     /* 右側主區域（儀表板 + 雙視圖） */
     .main-stage {
@@ -775,8 +779,6 @@
     .locked-box > .hint-text { margin-left: auto; }
     .locked-badge { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: center; }
     .amber-notice, .status-notice { overflow-wrap: break-word; }
-    .toggle-label { min-width: 0; overflow-wrap: anywhere; }
-    .toggle-label input[type="checkbox"] { flex-shrink: 0; }
     .metric-card { min-width: 0; }
     .card-top { flex-wrap: wrap; }
     .card-title { min-width: 0; overflow-wrap: break-word; }
@@ -804,11 +806,9 @@
     html[lang="en"] .preset-btn span { font-size: 0.62rem; }
     html[lang="en"] .action-btn { font-size: 0.74rem; }
     html[lang="en"] .viewport-header h3 { font-size: 0.76rem; }
-    html[lang="en"] .toggle-label { font-size: 0.68rem; }
     html[lang="en"] .hint-text { font-size: 0.66rem; }
     html[lang="ja"] .brand h1 { font-size: 0.95rem; }
     html[lang="ja"] .panel-title { font-size: 0.76rem; }
-    html[lang="ja"] .toggle-label { font-size: 0.68rem; }
   </style>
 </head>
 <body>
@@ -864,13 +864,13 @@
         <div class="preset-grid">
           <button id="presetMR0017" type="button" class="preset-btn">
             <strong>MR-0017 原廠規格</strong>
-            <span>Ø24.00 | A3.8 B2.5 C8 D9.2</span>
-            <span>ØD 7.0 | 總長 23.5mm</span>
+            <span>Ø24.00 | A3.80 B2.50 C8.00 D9.20</span>
+            <span>ØD 7.00 | 總長 23.50mm</span>
           </button>
           <button id="presetLight03" type="button" class="preset-btn">
             <strong>Light03 客製矮輪</strong>
-            <span>Ø19.05 | A3.8 B0.4 C8 D9.0</span>
-            <span>ØD 5.0 | 總長 21.2mm</span>
+            <span>Ø19.05 | A3.80 B0.40 C8.00 D9.00</span>
+            <span>ØD 5.00 | 總長 21.20mm</span>
           </button>
         </div>
       </section>
@@ -889,8 +889,8 @@
           </div>
           <div class="seg-grid-3" id="btnGroup">
             <button type="button" class="seg-btn" data-btn="0">無按鈕<small>0 mm</small></button>
-            <button type="button" class="seg-btn" data-btn="4.3">6×6×4.3<small>4.3 mm</small></button>
-            <button type="button" class="seg-btn" data-btn="7.3">6×6×7.3<small>7.3 mm</small></button>
+            <button type="button" class="seg-btn" data-btn="4.3">6×6×4.3<small>4.30 mm</small></button>
+            <button type="button" class="seg-btn" data-btn="7.3">6×6×7.3<small>7.30 mm</small></button>
           </div>
         </div>
 
@@ -910,9 +910,9 @@
             <span class="hint-text">半徑 <strong id="lblRadC" style="color: var(--cyan);">9.53</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderDiaC" type="range" min="12.00" max="28.00" step="0.05" value="19.05" />
+            <input id="sliderDiaC" type="range" min="12.00" max="28.00" step="0.01" value="19.05" />
             <div class="num-wrap">
-              <input id="inputDiaC" type="number" min="12.00" max="28.00" step="0.01" value="19.05" />
+              <input id="inputDiaC" type="number" min="12.000" max="28.000" step="0.001" value="19.050" />
               <span>mm</span>
             </div>
           </div>
@@ -931,9 +931,9 @@
             <span class="hint-text">底面 Z=<strong id="lblShaftBot" style="color: var(--lime);">4.50</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderDiaD" type="range" min="5.0" max="7.0" step="0.1" value="5.0" />
+            <input id="sliderDiaD" type="range" min="5.0" max="7.0" step="0.01" value="5.0" />
             <div class="num-wrap">
-              <input id="inputDiaD" type="number" min="5.0" max="7.0" step="0.1" value="5.0" />
+              <input id="inputDiaD" type="number" min="5.000" max="7.000" step="0.001" value="5.000" />
               <span>mm</span>
             </div>
           </div>
@@ -946,10 +946,10 @@
             <span id="lblE" class="ctrl-val">1.60 mm</span>
           </div>
           <div class="seg-grid-4" id="pcbGroup">
-            <button type="button" class="seg-btn" data-pcb="0.8">0.8</button>
-            <button type="button" class="seg-btn" data-pcb="1.0">1.0</button>
-            <button type="button" class="seg-btn" data-pcb="1.2">1.2</button>
-            <button type="button" class="seg-btn" data-pcb="1.6">1.6</button>
+            <button type="button" class="seg-btn" data-pcb="0.8">0.80</button>
+            <button type="button" class="seg-btn" data-pcb="1.0">1.00</button>
+            <button type="button" class="seg-btn" data-pcb="1.2">1.20</button>
+            <button type="button" class="seg-btn" data-pcb="1.6">1.60</button>
           </div>
         </div>
       </section>
@@ -980,9 +980,9 @@
             <span class="hint-text">Ø3mm 軸肩</span>
           </div>
           <div class="slider-row">
-            <input id="sliderSegB" type="range" min="0.40" max="5.00" step="0.10" value="0.40" />
+            <input id="sliderSegB" type="range" min="0.40" max="5.00" step="0.01" value="0.40" />
             <div class="num-wrap">
-              <input id="inputSegB" type="number" min="0.40" max="5.00" step="0.10" value="0.40" />
+              <input id="inputSegB" type="number" min="0.400" max="5.000" step="0.001" value="0.400" />
               <span>mm</span>
             </div>
           </div>
@@ -992,12 +992,12 @@
         <div class="ctrl-group">
           <div class="ctrl-head">
             <label for="inputSegC" class="ctrl-label">C 區 — 主輪厚度 (MMC 銳邊)</label>
-            <span class="hint-text">4.0 ~ 12.0 mm</span>
+            <span class="hint-text">4.00 ~ 12.00 mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderSegC" type="range" min="4.00" max="12.00" step="0.10" value="8.00" />
+            <input id="sliderSegC" type="range" min="4.00" max="12.00" step="0.01" value="8.00" />
             <div class="num-wrap">
-              <input id="inputSegC" type="number" min="4.00" max="12.00" step="0.10" value="8.00" />
+              <input id="inputSegC" type="number" min="4.000" max="12.000" step="0.001" value="8.000" />
               <span>mm</span>
             </div>
           </div>
@@ -1007,12 +1007,12 @@
         <div class="ctrl-group">
           <div class="ctrl-head">
             <label for="inputSegD" class="ctrl-label">D 區 — 底部接觸軸芯長度</label>
-            <span class="hint-text">4.0 ~ 16.0 mm</span>
+            <span class="hint-text">4.00 ~ 16.00 mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderSegD" type="range" min="4.00" max="16.00" step="0.10" value="9.00" />
+            <input id="sliderSegD" type="range" min="4.00" max="16.00" step="0.01" value="9.00" />
             <div class="num-wrap">
-              <input id="inputSegD" type="number" min="4.00" max="16.00" step="0.10" value="9.00" />
+              <input id="inputSegD" type="number" min="4.000" max="16.000" step="0.001" value="9.000" />
               <span>mm</span>
             </div>
           </div>
@@ -1029,12 +1029,12 @@
         <div class="ctrl-group">
           <div class="ctrl-head">
             <label for="inputOpenX" class="ctrl-label">PCB 軸向開口 X (聯動開關右緣)</label>
-            <span class="hint-text">gapL=<strong id="lblGapL" style="color: var(--emerald);">4.20</strong> mm</span>
+            <span class="hint-text">靜態 gapL=<strong id="lblGapL" style="color: var(--emerald);">4.20</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderOpenX" type="range" min="8.0" max="25.0" step="0.1" value="12.6" />
+            <input id="sliderOpenX" type="range" min="8.0" max="25.0" step="0.01" value="12.6" />
             <div class="num-wrap">
-              <input id="inputOpenX" type="number" min="8.0" max="25.0" step="0.1" value="12.6" />
+              <input id="inputOpenX" type="number" min="8.000" max="25.000" step="0.001" value="12.600" />
               <span>mm</span>
             </div>
           </div>
@@ -1052,9 +1052,9 @@
             <span class="hint-text">最小 <strong id="lblMinY" style="color: var(--sky);">13.92</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderOpenY" type="range" min="10.0" max="30.0" step="0.1" value="15.0" />
+            <input id="sliderOpenY" type="range" min="10.0" max="30.0" step="0.01" value="15.0" />
             <div class="num-wrap">
-              <input id="inputOpenY" type="number" min="10.0" max="30.0" step="0.1" value="15.0" />
+              <input id="inputOpenY" type="number" min="10.000" max="30.000" step="0.001" value="15.000" />
               <span>mm</span>
             </div>
           </div>
@@ -1072,12 +1072,13 @@
             <span id="lblExtract" class="ctrl-val" style="color: var(--amber);">0.00 mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderExtract" class="amber-slider" type="range" min="0.00" max="4.20" step="0.05" value="0.00" />
+            <input id="sliderExtract" class="amber-slider" type="range" min="0.00" max="4.20" step="0.01" value="0.00" />
           </div>
           <div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px;">
             <button id="extract0Btn" type="button" class="mini-btn">0.00mm (安裝定位)</button>
             <button id="extract42Btn" type="button" class="mini-btn">4.20mm (完全脫離)</button>
           </div>
+          <div class="hint-text" style="text-align: left;">幾何預覽：判定以安裝定位的靜態值為準，不隨滑桿改變（不含上蓋）</div>
         </div>
       </section>
 
@@ -1085,10 +1086,19 @@
       <section class="panel">
         <div class="panel-header">
           <div class="panel-title"><span class="dot" style="background: #60a5fa;"></span>4. 上蓋輪體開口 (H+3.6+N 基準)</div>
-          <label class="toggle-label">
-            <input id="chkTopCase" type="checkbox" checked />
-            啟用上蓋模擬
-          </label>
+          <span id="lblTopCaseBadge" class="hint-text">模擬開啟</span>
+        </div>
+
+        <!-- 開關切換（與軌跡球模擬器相同風格：雙 seg-btn + 狀態標籤） -->
+        <div class="ctrl-group">
+          <div class="ctrl-head">
+            <span class="ctrl-label">上蓋模擬開關</span>
+            <span id="lblTopCaseState" class="ctrl-val" style="color: #60a5fa;">模擬開啟</span>
+          </div>
+          <div class="seg-grid-2">
+            <button type="button" class="seg-btn top-enable-btn active" data-top-en="on">開啟模擬<small>顯示上蓋開口與檢核</small></button>
+            <button type="button" class="seg-btn top-enable-btn" data-top-en="off">關閉模擬<small>隱藏上蓋層</small></button>
+          </div>
         </div>
 
         <!-- EC10E 頂部淨空 N (基準點 H + 3.6 + N) -->
@@ -1098,9 +1108,9 @@
             <span class="hint-text">內底 <strong id="lblTopDatum" style="color: #60a5fa;">11.10</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderTopN" type="range" min="-1.00" max="5.00" step="0.05" value="0.50" />
+            <input id="sliderTopN" type="range" min="-1.00" max="5.00" step="0.01" value="0.50" />
             <div class="num-wrap">
-              <input id="inputTopN" type="number" min="-1.00" max="5.00" step="0.05" value="0.50" />
+              <input id="inputTopN" type="number" min="-1.000" max="5.000" step="0.001" value="0.500" />
               <span>mm</span>
             </div>
           </div>
@@ -1113,9 +1123,9 @@
             <span class="hint-text">頂面 <strong id="lblTopSurf" style="color: #60a5fa;">13.10</strong> ｜ 露出 <strong id="lblExposure" style="color: var(--emerald);">+3.43</strong></span>
           </div>
           <div class="slider-row">
-            <input id="sliderTopT" type="range" min="0.50" max="6.00" step="0.10" value="2.00" />
+            <input id="sliderTopT" type="range" min="0.50" max="6.00" step="0.01" value="2.00" />
             <div class="num-wrap">
-              <input id="inputTopT" type="number" min="0.50" max="6.00" step="0.10" value="2.00" />
+              <input id="inputTopT" type="number" min="0.500" max="6.000" step="0.001" value="2.000" />
               <span>mm</span>
             </div>
           </div>
@@ -1133,9 +1143,9 @@
             <span class="hint-text">雙邊 <strong id="lblDoubleTol" style="color: var(--emerald);">+1.00</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderTopTol" type="range" min="0.50" max="2.00" step="0.05" value="0.50" />
+            <input id="sliderTopTol" type="range" min="0.50" max="2.00" step="0.01" value="0.50" />
             <div class="num-wrap">
-              <input id="inputTopTol" type="number" min="0.50" max="2.00" step="0.05" value="0.50" />
+              <input id="inputTopTol" type="number" min="0.500" max="2.000" step="0.001" value="0.500" />
               <span>mm</span>
             </div>
           </div>
@@ -1148,9 +1158,9 @@
             <span class="hint-text">最小 <strong id="lblMinTopX" style="color: #60a5fa;">9.00</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderTopOpenX" type="range" min="5.0" max="18.0" step="0.1" value="9.0" />
+            <input id="sliderTopOpenX" type="range" min="5.0" max="18.0" step="0.01" value="9.0" />
             <div class="num-wrap">
-              <input id="inputTopOpenX" type="number" min="5.0" max="18.0" step="0.1" value="9.0" />
+              <input id="inputTopOpenX" type="number" min="5.000" max="18.000" step="0.001" value="9.000" />
               <span>mm</span>
             </div>
           </div>
@@ -1163,9 +1173,9 @@
             <span class="hint-text">最小 <strong id="lblMinTopY" style="color: #60a5fa;">18.92</strong> mm</span>
           </div>
           <div class="slider-row">
-            <input id="sliderTopOpenY" type="range" min="8.0" max="30.0" step="0.1" value="19.0" />
+            <input id="sliderTopOpenY" type="range" min="8.0" max="30.0" step="0.01" value="19.0" />
             <div class="num-wrap">
-              <input id="inputTopOpenY" type="number" min="8.0" max="30.0" step="0.1" value="19.0" />
+              <input id="inputTopOpenY" type="number" min="8.000" max="30.000" step="0.001" value="19.000" />
               <span>mm</span>
             </div>
           </div>
@@ -1217,11 +1227,11 @@
           </div>
         </article>
 
-        <!-- 卡片 3：D 區下壓有效 & 理想範圍 -->
+        <!-- 卡片 3：D 連桿左端落點（理想區 1.25~4.75，安全延伸至超出開關左緣 2mm 的 8.00） -->
         <article id="card3" class="metric-card">
           <div class="card-top">
-            <span class="card-title">3. D 區下壓範圍 (對齊開關中心 3.0mm)</span>
-            <span id="c3Badge" class="badge badge-ok">IDEAL</span>
+            <span class="card-title">3. D 區下壓範圍 (對齊開關中心 3.0mm)（靜態判定）</span>
+            <span id="c3Badge" class="badge badge-ok">SAFE 安全落點</span>
           </div>
           <div class="metric-big">
             <span id="c3Val" class="num">4.80</span>
@@ -1229,14 +1239,14 @@
           </div>
           <div class="metric-lines">
             <div id="c3Desc">相對 3.0mm 中心：+1.80 mm</div>
-            <div id="c3Sub" class="mono">有效: 7.20~11.20 ｜ 理想: 8.95~10.20 mm</div>
+            <div id="c3Sub" class="mono">理想 D: 5.45~8.95 ｜ 安全: 7.20~12.20mm</div>
           </div>
         </article>
 
         <!-- 卡片 4：DFA 抽出與 PCB 開口總檢核 -->
         <article id="card4" class="metric-card">
           <div class="card-top">
-            <span class="card-title">4. DFA 4.20mm 抽出 &amp; 開口總檢核</span>
+            <span class="card-title">4. DFA 4.20mm 抽出 &amp; 開口總檢核（靜態判定）</span>
             <span id="c4Badge" class="badge badge-ok">PASS</span>
           </div>
           <div class="metric-big">
@@ -1244,8 +1254,8 @@
             <span id="c4Unit" class="unit">mm 裕度</span>
           </div>
           <div class="metric-lines">
-            <div id="c4Desc">水平抽出 4.20mm 無碰撞</div>
-            <div id="c4Sub" class="mono">gapL=4.20 ｜ Y 裕度 +1.08 mm</div>
+            <div id="c4Desc">水平抽出 4.20mm 無碰撞（不含上蓋）</div>
+            <div id="c4Sub" class="mono">靜態 gapL=4.20mm (需≧4.20) ｜ Y 裕度 +1.08mm</div>
           </div>
         </article>
 
@@ -1260,8 +1270,8 @@
             <span id="c5Unit" class="unit">mm 露出</span>
           </div>
           <div class="metric-lines">
-            <div id="c5Desc">軸向 X: 9.0 (需≧ 9.00)</div>
-            <div id="c5Sub" class="mono">徑向 Y: 19.0 (需≧ 18.92) ｜ 單邊公差 min 0.50mm</div>
+            <div id="c5Desc">軸向 X: 9.00 (需≧ 9.00)</div>
+            <div id="c5Sub" class="mono">徑向 Y: 19.00 (需≧ 18.92) ｜ 單邊公差 min 0.50mm</div>
           </div>
         </article>
 
@@ -1299,7 +1309,10 @@
           </div>
           <div class="legend-bar">
             <div class="legend-item"><span class="swatch" style="background: rgba(251,191,36,0.16); border: 1px dashed #fbbf24;"></span>4.20mm 抽出掃掠包絡 (MMC)</div>
-            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.25); border: 1px solid #34d399;"></span>D 理想區 (4.75~6.0mm)</div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.32); border: 1px solid #34d399;"></span>D 左端安全區（軸心左側 3.00~8.00mm）</div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(52,211,153,0.12); border: 1px dashed #fbbf24;"></span>D 連桿超出警告界線（8.00mm，超出開關左緣 2mm）</div>
+            <div class="legend-item"><span class="swatch" style="background: rgba(251,191,36,0.28); border: 1px solid #fbbf24;"></span>D 左端稍短警告區（軸心右側 1.25~3.00mm）</div>
+            <div class="legend-item"><span class="swatch" style="background: transparent; border: none; border-left: 2px solid #a3e635; width: 6px;"></span>D 左端指示線</div>
             <div class="legend-item"><span class="swatch" style="background: rgba(56,189,248,0.25); border: 1px dashed #38bdf8;"></span>開關 3.0mm 中心線</div>
             <div class="legend-item"><span class="swatch" style="background: rgba(30,58,138,0.7); border: 1px solid #60a5fa;"></span>上蓋剖面 (Upper Case)</div>
             <div class="legend-item"><span class="swatch" style="background: rgba(244,63,94,0.48); border: 1px solid #fb7185;"></span>碰撞 / 干涉高亮</div>
@@ -1341,9 +1354,9 @@
 "快速規格預設": ["Quick spec presets", "クイック規格プリセット"],
 "一鍵套用": ["One-click apply", "ワンクリック適用"],
 "MR-0017 原廠規格": ["MR-0017 stock spec", "MR-0017 純正規格"],
-"ØD 7.0 | 總長 23.5mm": ["ØD 7.0 | Length 23.5mm", "ØD 7.0 | 全長 23.5mm"],
+"ØD 7.00 | 總長 23.50mm": ["ØD 7.00 | Length 23.50mm", "ØD 7.00 | 全長 23.50mm"],
 "Light03 客製矮輪": ["Light03 custom low wheel", "Light03 カスタム低ホイール"],
-"ØD 5.0 | 總長 21.2mm": ["ØD 5.0 | Length 21.2mm", "ØD 5.0 | 全長 21.2mm"],
+"ØD 5.00 | 總長 21.20mm": ["ØD 5.00 | Length 21.20mm", "ØD 5.00 | 全長 21.20mm"],
 "1. Z 軸堆疊基本參數": ["1. Z Stack-Up Basics", "1. Z軸スタックアップ基本パラメータ"],
 "按鈕規格 (A 選項)": ["Button spec (Option A)", "ボタン規格 (Aオプション)"],
 "無按鈕": ["No button", "ボタンなし"],
@@ -1372,8 +1385,16 @@
 "即時向左抽出測試 (DFA 模擬)": ["Live leftward extraction test (DFA sim)", "リアルタイム左引き抜きテスト (DFAシミュレーション)"],
 "0.00mm (安裝定位)": ["0.00mm (installed)", "0.00mm (取付位置)"],
 "4.20mm (完全脫離)": ["4.20mm (fully released)", "4.20mm (完全離脱)"],
+"靜態 gapL=": ["Static gapL=", "静的 gapL="],
+"幾何預覽：判定以安裝定位的靜態值為準，不隨滑桿改變（不含上蓋）": ["Geometry preview: verdicts use static installed-position values and do not change with the slider (top case excluded)", "幾何プレビュー：判定は取付位置の静的値基準で、スライダーでは変わりません（トップケース除く）"],
 "4. 上蓋輪體開口 (H+3.6+N 基準)": ["4. Top-Case Wheel Cutout (H+3.6+N datum)", "4. トップケースホイール開口部 (H+3.6+N基準)"],
-"啟用上蓋模擬": ["Enable top-case simulation", "トップケースシミュレーション有効化"],
+"上蓋模擬開關": ["Top-case simulation toggle", "トップケースシミュレーション切り替え"],
+"開啟模擬": ["Enable simulation", "シミュレーションオン"],
+"關閉模擬": ["Disable simulation", "シミュレーションオフ"],
+"顯示上蓋開口與檢核": ["Show top-case cutout & checks", "トップケース開口部と検証を表示"],
+"隱藏上蓋層": ["Hide top-case layer", "トップケース層を非表示"],
+"模擬開啟": ["Simulation on", "シミュレーションオン"],
+"模擬關閉": ["Simulation off", "シミュレーションオフ"],
 "基準淨空 N (內底面 H+3.6+N)": ["Datum clearance N (inner bottom H+3.6+N)", "基準クリアランス N (内底面 H+3.6+N)"],
 "內底": ["Inner bottom", "内底"],
 "上蓋壁厚 T (頂面 H+3.6+N+T)": ["Top-case wall T (top H+3.6+N+T)", "トップケース壁厚 T (上面 H+3.6+N+T)"],
@@ -1393,18 +1414,18 @@
 "理想公差": ["Ideal tolerance", "理想公差"],
 "EC10E 頂高 (H+3.6) = 10.60 mm": ["EC10E top (H+3.6) = 10.60 mm", "EC10E頂高 (H+3.6) = 10.60 mm"],
 "滾輪頂高 = 16.53 mm ｜ 軸芯底面 = 4.50 mm": ["Wheel top = 16.53 mm | Shaft bottom = 4.50 mm", "ホイール頂高 = 16.53 mm ｜ 軸底面 = 4.50 mm"],
-"3. D 區下壓範圍 (對齊開關中心 3.0mm)": ["3. Zone D press range (switch center 3.0mm)", "3. D区押下範囲 (スイッチ中心3.0mm)"],
+"3. D 區下壓範圍 (對齊開關中心 3.0mm)（靜態判定）": ["3. Zone D press range (switch center 3.0mm) (static)", "3. D区押下範囲 (スイッチ中心3.0mm)（静的判定）"],
 "mm 重疊": ["mm overlap", "mm 重なり"],
 "相對 3.0mm 中心：+1.80 mm": ["Vs 3.0mm center: +1.80 mm", "3.0mm中心比：+1.80 mm"],
-"有效: 7.20~11.20 ｜ 理想: 8.95~10.20 mm": ["Effective: 7.20~11.20 | Ideal: 8.95~10.20 mm", "有効: 7.20~11.20 ｜ 理想: 8.95~10.20 mm"],
-"4. DFA 4.20mm 抽出 & 開口總檢核": ["4. DFA 4.20mm Extraction & Cutout Check", "4. DFA 4.20mm引き抜き & 開口部総合チェック"],
+"理想 D: 5.45~8.95 ｜ 安全: 7.20~8.95mm": ["Ideal D: 5.45~8.95 | Safe: 7.20~8.95mm", "理想D: 5.45~8.95 ｜ 安全: 7.20~8.95mm"],
+"4. DFA 4.20mm 抽出 & 開口總檢核（靜態判定）": ["4. DFA 4.20mm Extraction & Cutout Check (static)", "4. DFA 4.20mm引き抜き & 開口部総合チェック（静的判定）"],
 "mm 裕度": ["mm margin", "mm マージン"],
 "水平抽出 4.20mm 無碰撞": ["4.20mm horizontal extraction, no collision", "水平引き抜き4.20mm衝突なし"],
-"gapL=4.20 ｜ Y 裕度 +1.08 mm": ["gapL=4.20 | Y margin +1.08 mm", "gapL=4.20 ｜ Yマージン +1.08 mm"],
+"靜態 gapL=4.20mm (需≧4.20) ｜ Y 裕度 +1.08mm": ["Static gapL=4.20mm (need ≧4.20) | Y margin +1.08mm", "静的 gapL=4.20mm (要≧4.20) ｜ Yマージン +1.08mm"],
 "5. 上蓋輪體開口檢核 (ØC & C)": ["5. Top-Case Wheel Cutout Check (ØC & C)", "5. トップケースホイール開口部チェック (ØC & C)"],
 "mm 露出": ["mm exposure", "mm 露出"],
-"軸向 X: 9.0 (需≧ 9.00)": ["Axial X: 9.0 (need ≧ 9.00)", "軸方向 X: 9.0 (要≧ 9.00)"],
-"徑向 Y: 19.0 (需≧ 18.92) ｜ 單邊公差 min 0.50mm": ["Radial Y: 19.0 (need ≧ 18.92) | Per-side tolerance min 0.50mm", "径方向 Y: 19.0 (要≧ 18.92) ｜ 片側公差 min 0.50mm"],
+"軸向 X: 9.00 (需≧ 9.00)": ["Axial X: 9.00 (need ≧ 9.00)", "軸方向 X: 9.00 (要≧ 9.00)"],
+"徑向 Y: 19.00 (需≧ 18.92) ｜ 單邊公差 min 0.50mm": ["Radial Y: 19.00 (need ≧ 18.92) | Per-side tolerance min 0.50mm", "径方向 Y: 19.00 (要≧ 18.92) ｜ 片側公差 min 0.50mm"],
 "正面視圖 (Front View — 徑向弦長與 Z 軸)": ["Front View — radial chord & Z axis", "正面図 (Front View — 径方向弦長とZ軸)"],
 "EC10E 寬 9.8mm ｜ 開口 Y 與輪底/上蓋干涉": ["EC10E width 9.8mm | Cutout Y vs wheel-bottom/top-case interference", "EC10E幅9.8mm ｜ 開口部Yとホイール底/トップケース干渉"],
 "滾輪 ØC": ["Wheel ØC", "ホイール ØC"],
@@ -1415,7 +1436,10 @@
 "側面視圖 (Side View — 軸向 A/B/C/D 與 DFA 抽出)": ["Side View — axial A/B/C/D & DFA extraction", "側面図 (Side View — 軸方向A/B/C/DとDFA引き抜き)"],
 "拖曳平移 ｜ 滾輪縮放 ｜ 格線 1mm / 5mm": ["Drag to pan | Scroll to zoom | Grid 1mm / 5mm", "ドラッグ移動 ｜ スクロールズーム ｜ グリッド1mm / 5mm"],
 "4.20mm 抽出掃掠包絡 (MMC)": ["4.20mm extraction sweep envelope (MMC)", "4.20mm引き抜き掃引包絡 (MMC)"],
-"D 理想區 (4.75~6.0mm)": ["D ideal zone (4.75~6.0mm)", "D理想区 (4.75~6.0mm)"],
+"D 左端安全區（軸心左側 3.00~8.00mm）": ["D tip safe zone (left of axis 3.00~8.00mm)", "D左端安全区（軸心左側 3.00~8.00mm）"],
+"D 連桿超出警告界線（8.00mm，超出開關左緣 2mm）": ["D linkage overhang warning boundary (8.00mm, 2mm beyond switch left edge)", "Dリンク超過警告境界（8.00mm、スイッチ左縁から2mm超過）"],
+"D 左端稍短警告區（軸心右側 1.25~3.00mm）": ["D tip slightly-short warning zone (right of axis 1.25~3.00mm)", "D左端やや短い警告区（軸心右側 1.25~3.00mm）"],
+"D 左端指示線": ["D tip indicator line", "D左端指示線"],
 "開關 3.0mm 中心線": ["Switch 3.0mm centerline", "スイッチ3.0mm中心線"],
 "碰撞 / 干涉高亮": ["Collision / interference highlight", "衝突 / 干渉ハイライト"],
 "全部展開": ["Expand all", "すべて展開"],
@@ -1424,7 +1448,7 @@
 "總長 {a} mm": ["Length {a} mm", "全長 {a} mm"],
 "免開口": ["No cutout needed", "開口部不要"],
 "無交集": ["No intersection", "交差なし"],
-"上蓋模擬已隱藏，勾選右上方開關可啟用檢核。": ["Top-case simulation hidden; enable the toggle to check.", "トップケースシミュレーション非表示。トグルを有効化すると検証できます。"],
+"上蓋模擬已隱藏，開啟上方開關可啟用檢核。": ["Top-case simulation hidden; enable the toggle above to check.", "トップケースシミュレーション非表示。上のトグルをオンにすると検証できます。"],
 "N={a}mm < 0（上蓋內壁撞擊 EC10E，除非內側挖讓位槽）": ["N={a}mm < 0 (top-case inner wall hits EC10E unless a relief pocket is cut)", "N={a}mm < 0（トップケース内壁がEC10Eに衝突。逃げ溝が必要）"],
 "上蓋頂面 ({a}mm) 已超過輪頂 ({b}mm)，滾輪沒入無法操作": ["Top-case top ({a}mm) exceeds wheel top ({b}mm); wheel buried, unusable", "トップケース上面 ({a}mm) がホイール頂 ({b}mm) を超過。ホイールが埋没し操作不可"],
 "N={a}mm < 0.30mm（3D 列印 Z 軸公差易頂到編碼器）": ["N={a}mm < 0.30mm (3D-print Z tolerance may hit encoder)", "N={a}mm < 0.30mm（3DプリントZ公差でエンコーダに当たる恐れ）"],
@@ -1450,14 +1474,22 @@
 "滾輪頂高 = {a} mm ｜ 軸芯底面 = {b} mm": ["Wheel top = {a} mm | Shaft bottom = {b} mm", "ホイール頂高 = {a} mm ｜ 軸底面 = {b} mm"],
 "目前未配置微動開關（僅供幾何參考）": ["No microswitch configured (geometry reference only)", "マイクロスイッチ未配置（幾何参考のみ）"],
 "相對開關 3.0mm 中心偏移：{a}{b} mm": ["Offset vs switch 3.0mm center: {a}{b} mm", "スイッチ3.0mm中心比オフセット：{a}{b} mm"],
-"SHORT 未達中心": ["SHORT not reaching center", "SHORT 中心未達"],
-"IDEAL 理想覆蓋": ["IDEAL coverage", "IDEAL 理想カバー"],
-"EFFECTIVE 有效": ["EFFECTIVE", "EFFECTIVE 有効"],
-"OVERHANG 過長": ["OVERHANG too long", "OVERHANG 過長"],
-"有效 D: {a}~{b} ｜ 理想: {c}~{d}mm": ["Effective D: {a}~{b} | Ideal: {c}~{d}mm", "有効D: {a}~{b} ｜ 理想: {c}~{d}mm"],
+"WARN 連桿稍短": ["WARN linkage slightly short", "WARN リンクやや短い"],
+"WARN 連桿超出開關 2mm 以上": ["WARN linkage overhangs switch by 2mm+", "WARN リンクがスイッチを2mm以上超過"],
+"SAFE 安全落點": ["SAFE tip position", "SAFE 安全位置"],
+"FAIL 不在理想區": ["FAIL outside ideal zone", "FAIL 理想区外"],
+"理想 D: {a}~{b} ｜ 安全: {c}~{d}mm": ["Ideal D: {a}~{b} | Safe: {c}~{d}mm", "理想D: {a}~{b} ｜ 安全: {c}~{d}mm"],
 "PASS 通過": ["PASS", "PASS 合格"],
-"4.20mm 水平抽出安全，無開關/PCB 碰撞": ["4.20mm horizontal extraction safe, no switch/PCB collision", "4.20mm水平引き抜き安全、スイッチ/PCB衝突なし"],
-"gapL={a}mm (需≧{b}) ｜ Y 裕度 {c}": ["gapL={a}mm (need ≧{b}) | Y margin {c}", "gapL={a}mm (要≧{b}) ｜ Yマージン {c}"],
+"4.20mm 水平抽出安全（不含上蓋），無開關/PCB 碰撞": ["4.20mm horizontal extraction safe (top case excluded), no switch/PCB collision", "4.20mm水平引き抜き安全（トップケース除く）、スイッチ/PCB衝突なし"],
+"{a}mm 水平抽出安全（不含上蓋），無開關/PCB 碰撞": ["{a}mm horizontal extraction safe (top case excluded), no switch/PCB collision", "{a}mm水平引き抜き安全（トップケース除く）、スイッチ/PCB衝突なし"],
+"無需抽出，gapL 間距安全（需≧{a}mm，不含上蓋），無開關/PCB 碰撞": ["No extraction needed; gapL clearance safe (need ≧{a}mm, top case excluded), no switch/PCB collision", "引き抜き不要、gapL間隔安全（要≧{a}mm、トップケース除く）、スイッチ/PCB衝突なし"],
+"水平抽出 4.20mm 無碰撞（不含上蓋）": ["4.20mm horizontal extraction, no collision (top case excluded)", "4.20mm水平引き抜き、衝突なし（トップケース除く）"],
+"未達開關": ["Does not reach switch", "スイッチに届かない"],
+"D 軸未伸至開關上方，Z 公差僅供參考": ["Shaft D does not reach above the switch; Z clearance is reference only", "D軸はスイッチ上方に届かず、Z公差は参考値のみ"],
+"WARN 公差不足": ["WARN tolerance short", "WARN 公差不足"],
+"gapL不足": ["gapL short", "gapL不足"],
+"一鍵開口受上限截斷：需求 X {a} / Y {b}mm，已套用上限仍未滿足，請放大開口上限或調整參數。": ["One-click cutout clamped by limits: required X {a} / Y {b}mm; limits applied but still not satisfied. Raise the cutout limits or adjust parameters.", "ワンクリック開口部が上限で切り捨てられました：必要 X {a} / Y {b}mm、上限適用後も未充足。開口上限を上げるかパラメータを調整してください。"],
+"靜態 gapL={a}mm (需≧{b}) ｜ Y 裕度 {c}": ["Static gapL={a}mm (need ≧{b}) | Y margin {c}", "静的 gapL={a}mm (要≧{b}) ｜ Yマージン {c}"],
 "FAIL 干涉": ["FAIL interference", "FAIL 干渉"],
 "靜態撞擊": ["static collision", "静的衝突"],
 "PCB左緣": ["PCB left edge", "PCB左縁"],
@@ -1465,9 +1497,9 @@
 "抽出撞{a}": ["extraction hits {a}", "引き抜きで{a}に衝突"],
 "Y開口不足": ["Y cutout insufficient", "Y開口部不足"],
 "mm 不足": ["mm short", "mm 不足"],
-"gapL={a}mm (需≧{b}) ｜ Y={c}mm": ["gapL={a}mm (need ≧{b}) | Y={c}mm", "gapL={a}mm (要≧{b}) ｜ Y={c}mm"],
+"靜態 gapL={a}mm (需≧{b}) ｜ Y={c}mm": ["Static gapL={a}mm (need ≧{b}) | Y={c}mm", "静的 gapL={a}mm (要≧{b}) ｜ Y={c}mm"],
 "已關閉": ["Off", "オフ"],
-"上蓋模擬已隱藏（勾選左側可啟用）": ["Top-case simulation hidden (enable on the left)", "トップケースシミュレーション非表示（左で有効化）"],
+"上蓋模擬已隱藏（開啟左側開關可啟用）": ["Top-case simulation hidden (enable the toggle on the left)", "トップケースシミュレーション非表示（左のトグルをオンで有効化）"],
 "基準 H+3.6+N={a}mm ｜ 單邊公差 {b}mm": ["Datum H+3.6+N={a}mm | Per-side tolerance {b}mm", "基準 H+3.6+N={a}mm ｜ 片側公差 {b}mm"],
 "開口干涉": ["cutout interference", "開口部干渉"],
 "超過輪頂": ["above wheel top", "ホイール頂超過"],
@@ -1486,12 +1518,14 @@
 "開口 Y={a}mm": ["Cutout Y={a}mm", "開口部 Y={a}mm"],
 "上蓋 Y={a}mm": ["Top-case Y={a}mm", "トップケース Y={a}mm"],
 "露出+{a}": ["Exposure +{a}", "露出+{a}"],
-"中心3.0 ｜ 綠:理想區": ["Center 3.0 | Green: ideal zone", "中心3.0 ｜ 緑:理想区"],
-"間距 {a}": ["Gap {a}", "間隔 {a}"],
+"D左端理想區（柱塞範圍）": ["D tip ideal zone (plunger range)", "D左端理想区（プランジャ範囲）"],
+"警告界線 8.00": ["Warning boundary 8.00", "警告境界 8.00"],
+"靜態間距 {a}": ["Static gap {a}", "静的間隔 {a}"],
 "開口 X={a}mm": ["Cutout X={a}mm", "開口部 X={a}mm"],
 "上蓋 X={a}mm": ["Top-case X={a}mm", "トップケース X={a}mm"],
 "干涉 {a}": ["Interference {a}", "干渉 {a}"],
 "Z公差 +{a}": ["Z tolerance +{a}", "Z公差 +{a}"],
+"Z公差 {a}": ["Z clearance {a}", "Z公差 {a}"],
 "軸底 {a}": ["Shaft bottom {a}", "軸底 {a}"],
 "EC10E 滑鼠滾輪機構 Z 軸堆疊與 DFA 抽出干涉模擬器": ["EC10E Scroll Wheel Z Stack-Up & DFA Extraction Interference Simulator", "EC10E スクロールホイール機構 Z軸スタックアップとDFA引き抜き干渉シミュレータ"]
     };
@@ -1563,7 +1597,8 @@
     const EXTRACT_SAFE = 4.20;      // 安全水平抽出距離（3.80 + 0.40 安全裕度）
     const SWITCH_W = 6.00;          // 6×6 微動開關寬度
     const SWITCH_CENTER = 3.00;     // 開關按鍵中心距右緣距離
-    const PLUNGER_W = 3.50;         // 開關柱塞直徑 (1.25 ~ 4.75 mm)
+    const PLUNGER_W = 3.50;         // 開關柱塞直徑；柱塞範圍距開關右緣 1.25~4.75mm = D 左端理想區，軸心 3.00 分界
+    const OVERHANG_ALLOW = 2.00;    // D 連桿超出 6mm 開關左緣的容許量；超過（overlapD>8.00）警告不報錯
     const ENC_SIDE_W = 4.40;        // EC10E 側面殼體寬度
     const ENC_FRONT_W = 9.80;       // EC10E 正面殼體寬度
     const ENC_TOP_OFFSET = 3.60;    // EC10E 軸心至頂部距離
@@ -1597,6 +1632,7 @@
       panFrontY: 0,
       panSideX: 0,
       panSideY: 0,
+      topClampWarn: null, // 一鍵上蓋開口截斷警告 {needX, needY}，由 state 推導顯示
     };
 
     // DOM 元素快取
@@ -1638,7 +1674,8 @@
       extract42Btn: document.getElementById('extract42Btn'),
 
       // 上蓋控制項
-      chkTopCase: document.getElementById('chkTopCase'),
+      lblTopCaseBadge: document.getElementById('lblTopCaseBadge'),
+      lblTopCaseState: document.getElementById('lblTopCaseState'),
       lblTopDatum: document.getElementById('lblTopDatum'),
       sliderTopN: document.getElementById('sliderTopN'),
       inputTopN: document.getElementById('inputTopN'),
@@ -1728,16 +1765,29 @@
       const shaftBottomZ = H - rD;
       const shaftTopZ = H + rD;
       const switchClearanceZ = btnH > 0 ? (shaftBottomZ - btnH) : null;
+      // D 軸（靜態）與 6×6 開關在 X 方向是否重疊；未重疊時 Z 公差不構成干涉
+      const shaftLeftX = -(segB + segC + segD);
+      const shaftRightX = -(segB + segC);
+      const switchLeftX = -openingX - SWITCH_W;
+      const switchRightX = -openingX;
+      const shaftOverlapsSwitchX = btnH > 0 && shaftLeftX < switchRightX - 1e-6 && shaftRightX > switchLeftX + 1e-6;
+      const switchHitZ = shaftOverlapsSwitchX && switchClearanceZ < -1e-4;
 
-      // 3. X 軸分段與 D 區有效／理想範圍
+      // 3. X 軸分段與 D 連桿左端落點判定（連桿觸發原理）
+      // 理想區 = 柱塞範圍（距開關右緣 1.25~4.75mm，軸心 3.00 ± 柱塞半徑 1.75）；
+      // <1.25 未達柱塞報錯；1.25~<3.00 軸心右側連桿稍短警告；
+      // 3.00~8.00 軸心左側安全（含超出開關左緣 2mm 內）；>8.00 超出警告不報錯。
       const gapL = openingX - (segB + segC);
-      const overlapD = segD - gapL; // D 區伸入 6×6 開關本體的長度
+      const overlapD = segD - gapL; // D 左端距開關右緣向左伸入的距離
       const centerOffset = overlapD - SWITCH_CENTER;
+      const idealOverlapMin = SWITCH_CENTER - PLUNGER_W / 2; // 1.25
+      const idealOverlapMax = SWITCH_CENTER + PLUNGER_W / 2; // 4.75
 
-      const dEffMin = Math.max(0, gapL + 3.00);
-      const dEffMax = Math.max(0, gapL + 7.00);
-      const dIdealMin = Math.max(0, gapL + 4.75);
-      const dIdealMax = Math.max(0, gapL + 6.00);
+      const dIdealMin = Math.max(0, gapL + idealOverlapMin);
+      const dIdealMax = Math.max(0, gapL + idealOverlapMax);
+      const safeOverlapMax = SWITCH_W + OVERHANG_ALLOW; // 8.00
+      const dSafeMin = Math.max(0, gapL + SWITCH_CENTER);
+      const dSafeMax = Math.max(0, gapL + safeOverlapMax);
 
       // 4. DFA 4.20 mm 水平抽出與靜態干涉檢查 (MMC 銳邊包絡)
       const wheelHitsSwitchZ = (btnH > 0) && (wheelBottomZ < btnH - 1e-6);
@@ -1749,15 +1799,11 @@
       const extractHitSwitch = wheelHitsSwitchZ && (gapL < EXTRACT_SAFE - 1e-6);
       const hitPCB_Y = cutsIntoPCB && (openingY < minOpeningY - 1e-6);
 
-      const liveGapL = gapL - extractOffset;
-      const liveHitPCB = cutsIntoPCB && (liveGapL < -1e-6);
-      const liveHitSwitch = wheelHitsSwitchZ && (liveGapL < -1e-6);
-
       const needExtractX = cutsIntoPCB || wheelHitsSwitchZ;
       const reqGapL = needExtractX ? EXTRACT_SAFE : 0.40;
       const marginX = gapL - reqGapL;
       const marginY = cutsIntoPCB ? (openingY - minOpeningY) : (openingY - 10.0);
-      const dfaPass = !staticCollision && !extractHitPCB && !extractHitSwitch && !hitPCB_Y;
+      const dfaPass = !staticCollision && !extractHitPCB && !extractHitSwitch && !hitPCB_Y && gapL >= reqGapL - 1e-6;
 
       // 5. 上蓋輪體開口幾何與干涉計算 (基準點：內底面 = H + 3.6 + N，頂面 = 內底面 + T)
       const topBotZ = encTopZ + topN;
@@ -1787,27 +1833,29 @@
       const physicalHitTopY = showTopCase && (topChordY > 0) && (topOpenY < topChordY - 1e-6);
 
       // 三層非強制警戒狀態
-      const hitEncTop = showTopCase && (topN < -1e-6);
+      // 上蓋開口若在 X/Y 兩向都完整涵蓋 EC10E footprint，N<0 也不撞（開口已讓位）
+      const topWheelCenterX = -(segB + segC / 2);
+      const encCoveredByTopOpen = (topWheelCenterX - topOpenX / 2 <= 1e-6)
+        && (topWheelCenterX + topOpenX / 2 >= ENC_SIDE_W - 1e-6)
+        && (topOpenY >= ENC_FRONT_W - 1e-6);
+      const hitEncTop = showTopCase && (topN < -1e-6) && !encCoveredByTopOpen;
       const warnN_tight = showTopCase && (topN >= -1e-6 && topN < 0.30 - 1e-6);
       const warnT_thin = showTopCase && (topCaseT < 1.20 - 1e-6);
       const topBuried = showTopCase && (exposureZ <= 1e-6);
       const warnExp_low = showTopCase && (exposureZ > 1e-6 && exposureZ < 1.80 - 1e-6);
       const infoExp_high = showTopCase && (exposureZ > 4.50 + 1e-6);
 
-      const topPass = !hitTopX && !hitTopY && !topBuried && !hitEncTop;
-
       return {
         rC, rD,
         wheelBottomZ, wheelTopZ, protrusionBelowPCB, cutsIntoPCB, encTopZ,
         chordY, minOpeningY,
-        shaftBottomZ, shaftTopZ, switchClearanceZ,
-        gapL, overlapD, centerOffset, dEffMin, dEffMax, dIdealMin, dIdealMax,
+        shaftBottomZ, shaftTopZ, switchClearanceZ, shaftOverlapsSwitchX, switchHitZ,
+        gapL, overlapD, centerOffset, idealOverlapMin, idealOverlapMax, safeOverlapMax, dIdealMin, dIdealMax, dSafeMin, dSafeMax,
         wheelHitsSwitchZ, staticCollision, extractHitPCB, extractHitSwitch, hitPCB_Y,
-        liveGapL, liveHitPCB, liveHitSwitch,
         needExtractX, reqGapL, marginX, marginY, dfaPass,
         topBotZ, topCaseZ, wheelInTopSlab, exposureZ, topChordY, minTopOpenX, minTopOpenY,
         hitTopX, physicalHitTopX, hitTopY, physicalHitTopY,
-        hitEncTop, warnN_tight, warnT_thin, topBuried, warnExp_low, infoExp_high, topPass,
+        hitEncTop, encCoveredByTopOpen, warnN_tight, warnT_thin, topBuried, warnExp_low, infoExp_high,
         totalLen: segA + segB + segC + segD,
       };
     }
@@ -1815,6 +1863,29 @@
     // =========================================================================
     // 更新左側控制 UI 與 5 張儀表板
     // =========================================================================
+    function fmtSigned(v) {
+      const a = Math.abs(v) < 0.005 ? 0 : v;
+      return `${a >= 0 ? '+' : ''}${a.toFixed(2)}`;
+    }
+
+    // 預設組態（點擊套用與高亮同步共用同一份定義）
+    const PRESETS = {
+      mr0017: {
+        btnH: 4.3, H: 8.0, diaC: 24.00, diaD: 7.0, pcbE: 1.6,
+        segB: 2.50, segC: 8.00, segD: 9.20,
+        openingX: 14.7, openingY: 19.0, extractOffset: 0.0, showTopCase: true,
+        topN: 0.50, topCaseT: 2.00, topTol: 0.50, topOpenX: 9.0, topOpenY: 24.0,
+      },
+      light03: {
+        btnH: 4.3, H: 7.0, diaC: 19.05, diaD: 5.0, pcbE: 1.6,
+        segB: 0.40, segC: 8.00, segD: 9.00,
+        openingX: 12.6, openingY: 15.0, extractOffset: 0.0, showTopCase: true,
+        topN: 0.50, topCaseT: 2.00, topTol: 0.50, topOpenX: 9.0, topOpenY: 19.0,
+      },
+    };
+    const matchesPreset = (preset) => Object.entries(preset).every(([k, v]) =>
+      typeof v === 'boolean' ? state[k] === v : Math.abs(state[k] - v) < 1e-4);
+
     function updateUI(m) {
       // 同步左側數值標籤
       el.lblBtnH.textContent = state.btnH === 0 ? t('無按鈕 (0 mm)') : `${state.btnH.toFixed(2)} mm`;
@@ -1824,24 +1895,31 @@
       el.lblE.textContent = `${state.pcbE.toFixed(2)} mm`;
       el.lblTotalLen.textContent = t('總長 {a} mm', {a: m.totalLen.toFixed(2)});
       el.lblGapL.textContent = m.gapL.toFixed(2);
-      el.lblGapL.style.color = m.gapL < (m.needExtractX ? EXTRACT_SAFE : 0) ? 'var(--rose)' : 'var(--emerald)';
+      el.lblGapL.style.color = m.gapL < m.reqGapL - 1e-6 ? 'var(--rose)' : 'var(--emerald)';
       el.lblMinY.textContent = m.cutsIntoPCB ? m.minOpeningY.toFixed(2) : t('免開口');
+      el.lblMinY.style.color = !m.cutsIntoPCB ? 'var(--text-muted)' : (state.openingY < m.minOpeningY - 1e-6 ? 'var(--rose)' : 'var(--emerald)');
       el.lblExtract.textContent = `${state.extractOffset.toFixed(2)} mm`;
 
-      // 上蓋側邊欄標籤
+      // 上蓋側邊欄標籤（關閉模擬時一律中性色，不表態）
+      const topOff = !state.showTopCase;
       el.lblTopDatum.textContent = m.topBotZ.toFixed(2);
-      el.lblTopDatum.style.color = m.hitEncTop ? 'var(--rose)' : (m.warnN_tight ? 'var(--amber)' : '#60a5fa');
+      el.lblTopDatum.style.color = topOff ? 'var(--text-muted)' : (m.hitEncTop ? 'var(--rose)' : (m.warnN_tight ? 'var(--amber)' : '#60a5fa'));
       el.lblTopSurf.textContent = m.topCaseZ.toFixed(2);
+      el.lblTopSurf.style.color = topOff ? 'var(--text-muted)' : '#60a5fa';
       el.lblExposure.textContent = `${m.exposureZ >= 0 ? '+' : ''}${m.exposureZ.toFixed(2)}`;
-      el.lblExposure.style.color = m.topBuried ? 'var(--rose)' : (m.warnExp_low ? 'var(--amber)' : (m.infoExp_high ? 'var(--sky)' : 'var(--emerald)'));
+      el.lblExposure.style.color = topOff ? 'var(--text-muted)' : (m.topBuried ? 'var(--rose)' : (m.warnExp_low ? 'var(--amber)' : (m.infoExp_high ? 'var(--sky)' : 'var(--emerald)')));
       el.lblDoubleTol.textContent = `+${(state.topTol * 2).toFixed(2)}`;
+      el.lblDoubleTol.style.color = topOff ? 'var(--text-muted)' : 'var(--emerald)';
       el.lblMinTopX.textContent = m.minTopOpenX.toFixed(2);
+      el.lblMinTopX.style.color = topOff ? 'var(--text-muted)' : (state.topOpenX < m.minTopOpenX - 1e-6 ? (m.physicalHitTopX ? 'var(--rose)' : 'var(--amber)') : 'var(--emerald)');
       el.lblMinTopY.textContent = m.topChordY > 0 ? m.minTopOpenY.toFixed(2) : t('無交集');
+      el.lblMinTopY.style.color = (topOff || m.topChordY <= 0) ? 'var(--text-muted)' : (state.topOpenY < m.minTopOpenY - 1e-6 ? (m.physicalHitTopY ? 'var(--rose)' : 'var(--amber)') : 'var(--emerald)');
+      el.autoTopOpenBtn.disabled = topOff;
 
       // 左側即時警戒提示（自由設定不鎖死，僅提醒）
       if (!state.showTopCase) {
         el.topWarnBox.className = 'status-notice info';
-        el.topWarnBox.textContent = t('上蓋模擬已隱藏，勾選右上方開關可啟用檢核。');
+        el.topWarnBox.textContent = t('上蓋模擬已隱藏，開啟上方開關可啟用檢核。');
       } else {
         const errs = [];
         const warns = [];
@@ -1852,6 +1930,17 @@
         if (m.warnT_thin) warns.push(t('壁厚 T={a}mm < 1.20mm（開口邊緣偏薄，易變形斷裂）', {a: state.topCaseT.toFixed(2)}));
         if (m.warnExp_low) warns.push(t('滾輪僅露出 +{a}mm (< 1.80mm，手指撥動不易施力)', {a: m.exposureZ.toFixed(2)}));
         if (m.infoExp_high) infos.push(t('滾輪露出 +{a}mm (> 4.50mm，突出明顯請留意防誤觸)', {a: m.exposureZ.toFixed(2)}));
+        // 一鍵開口截斷警告：由 state 推導持久顯示，需求回到上限內即自動解除
+        if (state.topClampWarn) {
+          const needX = Math.ceil(m.minTopOpenX * 10) / 10;
+          const needY = m.topChordY > 0 ? Math.ceil(m.minTopOpenY * 10) / 10 : 0;
+          if (needX > 18.0 + 1e-6 || needY > 30.0 + 1e-6) {
+            warns.unshift(t('一鍵開口受上限截斷：需求 X {a} / Y {b}mm，已套用上限仍未滿足，請放大開口上限或調整參數。',
+              {a: needX.toFixed(2), b: (m.topChordY > 0 ? needY : state.topClampWarn.needY).toFixed(2)}));
+          } else {
+            state.topClampWarn = null;
+          }
+        }
 
         if (errs.length > 0) {
           el.topWarnBox.className = 'status-notice fail';
@@ -1878,6 +1967,15 @@
       document.querySelectorAll('[data-pcb]').forEach(b => {
         b.classList.toggle('active', Math.abs(parseFloat(b.dataset.pcb) - state.pcbE) < 1e-4);
       });
+      document.querySelectorAll('[data-top-en]').forEach(b => {
+        b.classList.toggle('active', (b.dataset.topEn === 'on') === state.showTopCase);
+      });
+      el.lblTopCaseState.textContent = t(state.showTopCase ? '模擬開啟' : '模擬關閉');
+      el.lblTopCaseBadge.textContent = t(state.showTopCase ? '模擬開啟' : '模擬關閉');
+      el.presetMR0017.classList.toggle('active', matchesPreset(PRESETS.mr0017));
+      el.presetLight03.classList.toggle('active', matchesPreset(PRESETS.light03));
+      el.extract0Btn.classList.toggle('active', Math.abs(state.extractOffset) < 1e-4);
+      el.extract42Btn.classList.toggle('active', Math.abs(state.extractOffset - EXTRACT_SAFE) < 1e-4);
 
       // --- 卡片 1：輪底超出 PCB 背面 ---
       if (m.protrusionBelowPCB > 1e-4) {
@@ -1906,6 +2004,11 @@
         el.c2Val.textContent = 'N/A';
         el.c2Unit.textContent = '';
         el.c2Val.style.color = 'var(--text-muted)';
+      } else if (!m.shaftOverlapsSwitchX) {
+        setCardState(el.card2, el.c2Badge, 'info', t('未達開關'));
+        el.c2Val.textContent = fmtSigned(m.switchClearanceZ);
+        el.c2Unit.textContent = 'mm';
+        el.c2Val.style.color = 'var(--sky)';
       } else if (m.switchClearanceZ < -1e-4) {
         setCardState(el.card2, el.c2Badge, 'fail', t('干涉壓死'));
         el.c2Val.textContent = m.switchClearanceZ.toFixed(2);
@@ -1922,10 +2025,12 @@
         el.c2Unit.textContent = 'mm';
         el.c2Val.style.color = 'var(--amber)';
       }
-      el.c2Desc.textContent = t('EC10E 頂高 (H+3.6) = {a} mm', {a: m.encTopZ.toFixed(2)});
+      el.c2Desc.textContent = (state.btnH > 0 && !m.shaftOverlapsSwitchX)
+        ? t('D 軸未伸至開關上方，Z 公差僅供參考')
+        : t('EC10E 頂高 (H+3.6) = {a} mm', {a: m.encTopZ.toFixed(2)});
       el.c2Sub.textContent = t('滾輪頂高 = {a} mm ｜ 軸芯底面 = {b} mm', {a: m.wheelTopZ.toFixed(2), b: m.shaftBottomZ.toFixed(2)});
 
-      // --- 卡片 3：D 區下壓有效 & 理想範圍 ---
+      // --- 卡片 3：D 連桿左端落點（理想區 1.25~4.75，安全至 8.00，超出警告） ---
       if (state.btnH === 0) {
         setCardState(el.card3, el.c3Badge, 'muted', t('無按鈕'));
         el.c3Val.textContent = `${m.overlapD.toFixed(2)}`;
@@ -1936,31 +2041,33 @@
         const sign = m.centerOffset >= 0 ? '+' : '';
         el.c3Desc.textContent = t('相對開關 3.0mm 中心偏移：{a}{b} mm', {a: sign, b: m.centerOffset.toFixed(2)});
 
-        if (m.overlapD < 3.00 - 1e-4) {
-          setCardState(el.card3, el.c3Badge, 'fail', t('SHORT 未達中心'));
+        if (m.overlapD < m.idealOverlapMin - 1e-4) {
+          setCardState(el.card3, el.c3Badge, 'fail', t('FAIL 不在理想區'));
           el.c3Val.style.color = 'var(--rose)';
-        } else if (m.overlapD >= 4.75 - 1e-4 && m.overlapD <= 6.00 + 1e-4) {
-          setCardState(el.card3, el.c3Badge, 'ok', t('IDEAL 理想覆蓋'));
+        } else if (m.overlapD < SWITCH_CENTER - 1e-4) {
+          setCardState(el.card3, el.c3Badge, 'warn', t('WARN 連桿稍短'));
+          el.c3Val.style.color = 'var(--amber)';
+        } else if (m.overlapD <= m.safeOverlapMax + 1e-4) {
+          setCardState(el.card3, el.c3Badge, 'ok', t('SAFE 安全落點'));
           el.c3Val.style.color = 'var(--emerald)';
-        } else if (m.overlapD <= 7.00 + 1e-4) {
-          setCardState(el.card3, el.c3Badge, 'info', t('EFFECTIVE 有效'));
-          el.c3Val.style.color = 'var(--sky)';
         } else {
-          setCardState(el.card3, el.c3Badge, 'warn', t('OVERHANG 過長'));
+          setCardState(el.card3, el.c3Badge, 'warn', t('WARN 連桿超出開關 2mm 以上'));
           el.c3Val.style.color = 'var(--amber)';
         }
       }
-      el.c3Sub.textContent = t('有效 D: {a}~{b} ｜ 理想: {c}~{d}mm', {a: m.dEffMin.toFixed(2), b: m.dEffMax.toFixed(2), c: m.dIdealMin.toFixed(2), d: m.dIdealMax.toFixed(2)});
+      el.c3Sub.textContent = t('理想 D: {a}~{b} ｜ 安全: {c}~{d}mm', {a: m.dIdealMin.toFixed(2), b: m.dIdealMax.toFixed(2), c: m.dSafeMin.toFixed(2), d: m.dSafeMax.toFixed(2)});
 
       // --- 卡片 4：DFA 抽出與 PCB 開口總檢核 ---
       if (m.dfaPass) {
         const minMargin = m.cutsIntoPCB ? Math.min(m.marginX, m.marginY) : m.marginX;
         setCardState(el.card4, el.c4Badge, 'ok', t('PASS 通過'));
-        el.c4Val.textContent = `+${minMargin.toFixed(2)}`;
+        el.c4Val.textContent = fmtSigned(minMargin);
         el.c4Unit.textContent = t('mm 裕度');
         el.c4Val.style.color = 'var(--emerald)';
-        el.c4Desc.textContent = t('4.20mm 水平抽出安全，無開關/PCB 碰撞');
-        el.c4Sub.textContent = t('gapL={a}mm (需≧{b}) ｜ Y 裕度 {c}', {a: m.gapL.toFixed(2), b: m.reqGapL.toFixed(2), c: m.cutsIntoPCB ? '+' + m.marginY.toFixed(2) + 'mm' : 'N/A'});
+        el.c4Desc.textContent = m.needExtractX
+          ? t('{a}mm 水平抽出安全（不含上蓋），無開關/PCB 碰撞', {a: m.reqGapL.toFixed(2)})
+          : t('無需抽出，gapL 間距安全（需≧{a}mm，不含上蓋），無開關/PCB 碰撞', {a: m.reqGapL.toFixed(2)});
+        el.c4Sub.textContent = t('靜態 gapL={a}mm (需≧{b}) ｜ Y 裕度 {c}', {a: m.gapL.toFixed(2), b: m.reqGapL.toFixed(2), c: m.cutsIntoPCB ? fmtSigned(m.marginY) + 'mm' : 'N/A'});
       } else {
         setCardState(el.card4, el.c4Badge, 'fail', t('FAIL 干涉'));
         const reasons = [];
@@ -1976,6 +2083,10 @@
           reasons.push(t('抽出撞{a}', {a: targets.join('/')}));
           worstShortfall = Math.max(worstShortfall, EXTRACT_SAFE - m.gapL);
         }
+        if (!m.needExtractX && m.gapL < m.reqGapL - 1e-6) {
+          reasons.push(t('gapL不足'));
+          worstShortfall = Math.max(worstShortfall, m.reqGapL - m.gapL);
+        }
         if (m.hitPCB_Y) {
           reasons.push(t('Y開口不足'));
           worstShortfall = Math.max(worstShortfall, m.minOpeningY - state.openingY);
@@ -1984,7 +2095,7 @@
         el.c4Unit.textContent = t('mm 不足');
         el.c4Val.style.color = 'var(--rose)';
         el.c4Desc.textContent = reasons.join(' ＋ ');
-        el.c4Sub.textContent = t('gapL={a}mm (需≧{b}) ｜ Y={c}mm', {a: m.gapL.toFixed(2), b: m.reqGapL.toFixed(2), c: state.openingY.toFixed(1)});
+        el.c4Sub.textContent = t('靜態 gapL={a}mm (需≧{b}) ｜ Y={c}mm', {a: m.gapL.toFixed(2), b: m.reqGapL.toFixed(2), c: state.openingY.toFixed(2)});
       }
 
       // --- 卡片 5：上蓋輪體開口檢核 (ØC & C) ---
@@ -1993,16 +2104,16 @@
         el.c5Val.textContent = 'OFF';
         el.c5Unit.textContent = '';
         el.c5Val.style.color = 'var(--text-muted)';
-        el.c5Desc.textContent = t('上蓋模擬已隱藏（勾選左側可啟用）');
+        el.c5Desc.textContent = t('上蓋模擬已隱藏（開啟左側開關可啟用）');
         el.c5Sub.textContent = t('基準 H+3.6+N={a}mm ｜ 單邊公差 {b}mm', {a: m.topBotZ.toFixed(2), b: state.topTol.toFixed(2)});
-      } else if (m.hitTopX || m.hitTopY || m.topBuried || m.hitEncTop) {
+      } else if (m.physicalHitTopX || m.physicalHitTopY || m.topBuried || m.hitEncTop) {
         const failReasons = [];
-        if (m.hitTopX || m.hitTopY) failReasons.push(t('開口干涉'));
+        if (m.physicalHitTopX || m.physicalHitTopY) failReasons.push(t('開口干涉'));
         if (m.topBuried) failReasons.push(t('超過輪頂'));
         if (m.hitEncTop) failReasons.push(t('撞EC10E'));
         setCardState(el.card5, el.c5Badge, 'fail', `FAIL ${failReasons[0]}`);
 
-        if (m.hitTopX || m.hitTopY) {
+        if (m.physicalHitTopX || m.physicalHitTopY) {
           const shortX = m.hitTopX ? (m.minTopOpenX - state.topOpenX) : 0;
           const shortY = m.hitTopY ? (m.minTopOpenY - state.topOpenY) : 0;
           el.c5Val.textContent = `-${Math.max(shortX, shortY).toFixed(2)}`;
@@ -2015,30 +2126,40 @@
           el.c5Unit.textContent = t('mm 撞擊');
         }
         el.c5Val.style.color = 'var(--rose)';
-        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ 露出 {c}{d}mm', {a: state.topOpenX.toFixed(1), b: m.minTopOpenX.toFixed(2), c: m.exposureZ >= 0 ? '+' : '', d: m.exposureZ.toFixed(2)});
-        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(1), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
+        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ 露出 {c}{d}mm', {a: state.topOpenX.toFixed(2), b: m.minTopOpenX.toFixed(2), c: m.exposureZ >= 0 ? '+' : '', d: m.exposureZ.toFixed(2)});
+        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(2), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
+      } else if (m.hitTopX || m.hitTopY) {
+        // 開口比輪體大、只是單邊公差 < topTol：WARN 而非 FAIL
+        setCardState(el.card5, el.c5Badge, 'warn', t('WARN 公差不足'));
+        const shortX = m.hitTopX ? (m.minTopOpenX - state.topOpenX) : 0;
+        const shortY = m.hitTopY ? (m.minTopOpenY - state.topOpenY) : 0;
+        el.c5Val.textContent = `-${Math.max(shortX, shortY).toFixed(2)}`;
+        el.c5Unit.textContent = t('mm 不足');
+        el.c5Val.style.color = 'var(--amber)';
+        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ 露出 {c}{d}mm', {a: state.topOpenX.toFixed(2), b: m.minTopOpenX.toFixed(2), c: m.exposureZ >= 0 ? '+' : '', d: m.exposureZ.toFixed(2)});
+        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(2), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
       } else if (m.warnN_tight || m.warnT_thin || m.warnExp_low) {
         const warnLabel = t(m.warnExp_low ? 'WARN 露出過低' : (m.warnT_thin ? 'WARN 壁厚偏薄' : 'WARN N過緊'));
         setCardState(el.card5, el.c5Badge, 'warn', warnLabel);
         el.c5Val.textContent = `+${m.exposureZ.toFixed(2)}`;
         el.c5Unit.textContent = t('mm 露出');
         el.c5Val.style.color = 'var(--amber)';
-        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ N={c} T={d}', {a: state.topOpenX.toFixed(1), b: m.minTopOpenX.toFixed(2), c: state.topN.toFixed(2), d: state.topCaseT.toFixed(1)});
-        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(1), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
+        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ N={c} T={d}', {a: state.topOpenX.toFixed(2), b: m.minTopOpenX.toFixed(2), c: state.topN.toFixed(2), d: state.topCaseT.toFixed(2)});
+        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(2), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
       } else if (m.infoExp_high) {
         setCardState(el.card5, el.c5Badge, 'info', t('INFO 露出偏高'));
         el.c5Val.textContent = `+${m.exposureZ.toFixed(2)}`;
         el.c5Unit.textContent = t('mm 露出');
         el.c5Val.style.color = 'var(--sky)';
-        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ N={c} T={d}', {a: state.topOpenX.toFixed(1), b: m.minTopOpenX.toFixed(2), c: state.topN.toFixed(2), d: state.topCaseT.toFixed(1)});
-        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(1), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
+        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ N={c} T={d}', {a: state.topOpenX.toFixed(2), b: m.minTopOpenX.toFixed(2), c: state.topN.toFixed(2), d: state.topCaseT.toFixed(2)});
+        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(2), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
       } else {
         setCardState(el.card5, el.c5Badge, 'ok', t('PASS 理想'));
         el.c5Val.textContent = `+${m.exposureZ.toFixed(2)}`;
         el.c5Unit.textContent = t('mm 露出');
         el.c5Val.style.color = 'var(--emerald)';
-        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ N={c} T={d}', {a: state.topOpenX.toFixed(1), b: m.minTopOpenX.toFixed(2), c: state.topN.toFixed(2), d: state.topCaseT.toFixed(1)});
-        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(1), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
+        el.c5Desc.textContent = t('軸向 X: {a} (≧{b}) ｜ N={c} T={d}', {a: state.topOpenX.toFixed(2), b: m.minTopOpenX.toFixed(2), c: state.topN.toFixed(2), d: state.topCaseT.toFixed(2)});
+        el.c5Sub.textContent = t('徑向 Y: {a} (≧{b}) ｜ 頂面 {c}mm', {a: state.topOpenY.toFixed(2), b: m.minTopOpenY.toFixed(2), c: m.topCaseZ.toFixed(2)});
       }
     }
 
@@ -2371,6 +2492,7 @@
       const topCasePat = createHatchPattern(ctx, 'rgba(30,58,138,0.68)', 'rgba(96,165,250,0.42)', -45, 5, 1.1);
       const wheelPat = createHatchPattern(ctx, 'rgba(34,211,238,0.11)', 'rgba(34,211,238,0.22)', 30, 6, 1);
       const errPat = createHatchPattern(ctx, 'rgba(244,63,94,0.40)', '#fb7185', -45, 5, 1.4);
+      const warnPat = createHatchPattern(ctx, 'rgba(251,191,36,0.38)', '#fbbf24', -45, 5, 1.4);
 
       drawCadGrid(ctx, w, h, ox, oy, px, false);
 
@@ -2473,14 +2595,15 @@
         ctx.fillRect(topCutR, topYpx, Math.max(0, w - topCutR), topHpx);
         ctx.strokeRect(topCutR, topYpx, Math.max(0, w - topCutR), topHpx);
 
-        // 若違反上蓋徑向公差或實體碰撞，以紅色斜紋高亮交集（含單邊公差包絡 rC + topTol）
+        // 若違反上蓋徑向公差或實體碰撞，以斜紋高亮交集（含單邊公差包絡 rC + topTol）
+        // 實體碰撞紅色、僅公差不足琥珀色，與卡片/尺寸線分級一致
         if (m.hitTopY) {
           ctx.save();
           ctx.beginPath();
           ctx.arc(toX(0), toY(H), (m.rC + topTol) * px, 0, Math.PI * 2);
           ctx.clip();
-          ctx.fillStyle = errPat;
-          ctx.strokeStyle = '#fb7185';
+          ctx.fillStyle = m.physicalHitTopY ? errPat : warnPat;
+          ctx.strokeStyle = m.physicalHitTopY ? '#fb7185' : '#fbbf24';
           ctx.lineWidth = 1.6;
           ctx.fillRect(0, topYpx, Math.max(0, topCutL), topHpx);
           ctx.strokeRect(0, topYpx, Math.max(0, topCutL), topHpx);
@@ -2517,7 +2640,7 @@
           ctx.strokeRect(toX(-PLUNGER_W / 2), toY(btnH), PLUNGER_W * px, plungH * px);
         }
 
-        if (m.switchClearanceZ < -1e-4) {
+        if (m.switchHitZ) {
           ctx.save();
           ctx.beginPath();
           ctx.arc(toX(0), toY(H), rDpx, 0, Math.PI * 2);
@@ -2548,9 +2671,9 @@
       const dimL = -Math.max(m.rC, halfY, 6) - 3.2;
       const dimR = Math.max(m.rC, halfY, 6) + 3.2;
 
-      drawDimV(ctx, toX, toY, -encHalf, 0, dimL, 0, H, `H=${H.toFixed(1)}`, '#38bdf8', 'left');
+      drawDimV(ctx, toX, toY, -encHalf, 0, dimL, 0, H, `H=${H.toFixed(2)}`, '#38bdf8', 'left');
       drawDimV(ctx, toX, toY, 0, 0, dimR, H, m.encTopZ, `3.6`, '#94a3b8', 'right');
-      drawDimV(ctx, toX, toY, dimL + 1.5, dimL + 1.5, dimL, 0, -pcbE, `E=${pcbE.toFixed(1)}`, '#10b981', 'left');
+      drawDimV(ctx, toX, toY, dimL + 1.5, dimL + 1.5, dimL, 0, -pcbE, `E=${pcbE.toFixed(2)}`, '#10b981', 'left');
 
       if (m.protrusionBelowPCB > 1e-4) {
         drawDimV(ctx, toX, toY, 0, 0, dimR, -pcbE, m.wheelBottomZ, t('超出+{a}', {a: m.protrusionBelowPCB.toFixed(2)}), '#fbbf24', 'right');
@@ -2559,24 +2682,24 @@
       if (m.cutsIntoPCB) {
         const yDimZ = Math.min(m.wheelBottomZ, -pcbE) - 3.2;
         const yCol = m.hitPCB_Y ? '#fb7185' : '#34d399';
-        drawDimH(ctx, toX, toY, -pcbE, -pcbE, yDimZ, -halfY, halfY, t('開口 Y={a}mm', {a: openingY.toFixed(1)}), yCol, 14);
+        drawDimH(ctx, toX, toY, -pcbE, -pcbE, yDimZ, -halfY, halfY, t('開口 Y={a}mm', {a: openingY.toFixed(2)}), yCol, 14);
       }
 
       // 上蓋徑向開口 Y 與滾輪露出高度標註
       if (showTopCase) {
         const halfTopY = topOpenY / 2;
-        const topYCol = m.hitTopY ? '#fb7185' : '#60a5fa';
+        const topYCol = m.physicalHitTopY ? '#fb7185' : (m.hitTopY ? '#fbbf24' : '#60a5fa');
         const topDimZ = Math.max(topCaseZ, m.wheelTopZ) + 2.8;
-        drawDimH(ctx, toX, toY, topCaseZ, topCaseZ, topDimZ, -halfTopY, halfTopY, t('上蓋 Y={a}mm', {a: topOpenY.toFixed(1)}), topYCol, -14);
+        drawDimH(ctx, toX, toY, topCaseZ, topCaseZ, topDimZ, -halfTopY, halfTopY, t('上蓋 Y={a}mm', {a: topOpenY.toFixed(2)}), topYCol, -14);
 
         if (m.exposureZ > 0.001) {
-          drawDimV(ctx, toX, toY, 0, halfTopY, dimR, topCaseZ, m.wheelTopZ, t('露出+{a}', {a: m.exposureZ.toFixed(2)}), '#60a5fa', 'right');
+          drawDimV(ctx, toX, toY, 0, halfTopY, dimR, topCaseZ, m.wheelTopZ, t('露出+{a}', {a: m.exposureZ.toFixed(2)}), m.warnExp_low ? '#fbbf24' : (m.infoExp_high ? '#38bdf8' : '#60a5fa'), 'right');
         }
       }
 
       // ØC 與 ØD 簡潔標籤
       drawTag(ctx, toX(0), toY(m.wheelTopZ) - 12, `ØC ${diaC.toFixed(2)}`, '#22d3ee', 'rgba(11,17,26,0.92)', '#22d3ee');
-      drawTag(ctx, toX(0), toY(m.shaftTopZ) - 10, `ØD ${diaD.toFixed(1)}`, '#a3e635', 'rgba(11,17,26,0.92)', '#a3e635');
+      drawTag(ctx, toX(0), toY(m.shaftTopZ) - 10, `ØD ${diaD.toFixed(2)}`, '#a3e635', 'rgba(11,17,26,0.92)', '#a3e635');
     }
 
     // =========================================================================
@@ -2601,6 +2724,7 @@
       const topCasePat = createHatchPattern(ctx, 'rgba(30,58,138,0.68)', 'rgba(96,165,250,0.42)', -45, 5, 1.1);
       const wheelPat = createHatchPattern(ctx, 'rgba(34,211,238,0.14)', 'rgba(34,211,238,0.26)', 30, 6, 1);
       const errPat = createHatchPattern(ctx, 'rgba(244,63,94,0.46)', '#fb7185', -45, 5, 1.5);
+      const warnPat = createHatchPattern(ctx, 'rgba(251,191,36,0.40)', '#fbbf24', -45, 5, 1.5);
 
       drawCadGrid(ctx, w, h, ox, oy, px, true);
 
@@ -2718,21 +2842,52 @@
         ctx.stroke();
         ctx.restore();
 
-        // 在 D 軸上方繪製「有效區」與「理想區」指示帶
+        // 在 D 軸上方繪製理想區落點帶（=柱塞範圍 1.25~4.75mm），軸心 3.00 分界：
+        // 右半 1.25~3.00 琥珀（連桿稍短警告），左半 3.00~4.75 綠（安全），
+        // 安全延伸淡綠至 8.00（超出開關左緣 2mm），界線外警告不報錯
         const bandZ = m.shaftTopZ + 1.4;
-        ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
-        ctx.fillRect(toX(swRightX - 7.0), toY(bandZ + 1.1), 4.0 * px, 1.1 * px);
-        ctx.strokeStyle = 'rgba(56, 189, 248, 0.6)';
-        ctx.lineWidth = 0.9;
-        ctx.strokeRect(toX(swRightX - 7.0), toY(bandZ + 1.1), 4.0 * px, 1.1 * px);
+        ctx.fillStyle = 'rgba(251, 191, 36, 0.28)';
+        ctx.fillRect(toX(swCenterX), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.0;
+        ctx.strokeRect(toX(swCenterX), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
 
         ctx.fillStyle = 'rgba(52, 211, 153, 0.32)';
-        ctx.fillRect(toX(swRightX - 6.0), toY(bandZ + 1.1), 1.25 * px, 1.1 * px);
+        ctx.fillRect(toX(swRightX - m.idealOverlapMax), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
         ctx.strokeStyle = '#34d399';
         ctx.lineWidth = 1.2;
-        ctx.strokeRect(toX(swRightX - 6.0), toY(bandZ + 1.1), 1.25 * px, 1.1 * px);
+        ctx.strokeRect(toX(swRightX - m.idealOverlapMax), toY(bandZ + 1.1), (PLUNGER_W / 2) * px, 1.1 * px);
 
-        drawTag(ctx, toX(swCenterX), toY(bandZ + 2.6), t('中心3.0 ｜ 綠:理想區'), '#7dd3fc', 'rgba(11,17,26,0.9)', 'rgba(56,189,248,0.45)');
+        // 安全延伸帶：理想區左緣 4.75 至超出開關左緣 2mm 的警告界線 8.00（淡綠）
+        const safeExtW = m.safeOverlapMax - m.idealOverlapMax; // 3.25
+        ctx.fillStyle = 'rgba(52, 211, 153, 0.12)';
+        ctx.fillRect(toX(swRightX - m.safeOverlapMax), toY(bandZ + 1.1), safeExtW * px, 1.1 * px);
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.65)';
+        ctx.lineWidth = 1.0;
+        ctx.strokeRect(toX(swRightX - m.safeOverlapMax), toY(bandZ + 1.1), safeExtW * px, 1.1 * px);
+        // 超出警告界線 8.00：琥珀虛線貫穿落點帶
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(swRightX - m.safeOverlapMax), toY(bandZ + 1.55));
+        ctx.lineTo(toX(swRightX - m.safeOverlapMax), toY(bandZ - 0.45));
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, toX(swRightX - m.safeOverlapMax), toY(bandZ - 0.95), t('警告界線 8.00'), '#fcd34d', 'rgba(11,17,26,0.9)', 'rgba(251,191,36,0.55)');
+
+        // 標籤置於理想區帶中心（軸心 3.00mm），引線連到帶上緣
+        const idealBandCx = swCenterX;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+        ctx.lineWidth = 1.0;
+        ctx.beginPath();
+        ctx.moveTo(toX(idealBandCx), toY(bandZ + 1.1));
+        ctx.lineTo(toX(idealBandCx), toY(bandZ + 2.6) + 10);
+        ctx.stroke();
+        ctx.restore();
+        drawTag(ctx, toX(idealBandCx), toY(bandZ + 2.6), t('D左端理想區（柱塞範圍）'), '#6ee7b7', 'rgba(11,17,26,0.9)', 'rgba(52,211,153,0.55)');
       }
 
       // 5) 繪製 MR-0017 滾輪總成 A / B / C / D 四段
@@ -2827,8 +2982,8 @@
         const ovZTop = Math.min(topCaseZ, m.wheelTopZ);
         const ovZBot = Math.max(m.topBotZ, m.wheelBottomZ);
         if (ovZTop > ovZBot) {
-          ctx.fillStyle = errPat;
-          ctx.strokeStyle = '#fb7185';
+          ctx.fillStyle = m.physicalHitTopX ? errPat : warnPat;
+          ctx.strokeStyle = m.physicalHitTopX ? '#fb7185' : '#fbbf24';
           ctx.lineWidth = 1.8;
           if (envL < topCutLX) {
             ctx.fillRect(toX(envL), toY(ovZTop), (topCutLX - envL) * px, (ovZTop - ovZBot) * px);
@@ -2856,6 +3011,33 @@
         }
       }
 
+      // D 軸左端（tip）垂直指示線：貫穿落點帶與 D 軸，跟隨幾何 tip（抽出預覽時移動，靜態落點帶不動）
+      if (btnH > 0) {
+        const tipBandZ = m.shaftTopZ + 1.4;
+        ctx.save();
+        ctx.strokeStyle = 'rgba(11, 17, 26, 0.85)';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        ctx.moveTo(toX(segDL), toY(tipBandZ + 1.1));
+        ctx.lineTo(toX(segDL), toY(m.shaftBottomZ));
+        ctx.stroke();
+        ctx.strokeStyle = '#a3e635';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(toX(segDL), toY(tipBandZ + 1.1));
+        ctx.lineTo(toX(segDL), toY(m.shaftBottomZ));
+        ctx.stroke();
+        // 帶上 tip 位置點
+        ctx.beginPath();
+        ctx.arc(toX(segDL), toY(tipBandZ + 0.55), 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = '#a3e635';
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(11, 17, 26, 0.9)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
       // 軸心水平中心線
       ctx.save();
       ctx.setLineDash([7, 3, 1.5, 3]);
@@ -2868,26 +3050,26 @@
       ctx.restore();
 
       // 7) 區段標籤 (A / B / C / D)
-      drawTag(ctx, toX((segAL + segAR) / 2), toY(H + 3.1), `A:${segA.toFixed(1)}`, '#c4b5fd', 'rgba(11,17,26,0.9)', '#a78bfa');
-      drawTag(ctx, toX((segBL + segBR) / 2), toY(H - (segB >= 1.2 ? 3.2 : 3.6)), `B:${segB.toFixed(1)}`, '#7dd3fc', 'rgba(11,17,26,0.9)', '#38bdf8');
-      drawTag(ctx, toX((segCL + segCR) / 2), toY(m.wheelTopZ) - 12, `C:${segC.toFixed(1)}`, '#22d3ee', 'rgba(11,17,26,0.92)', '#22d3ee');
-      drawTag(ctx, toX((segDL + segDR) / 2), toY(H), `D:${segD.toFixed(1)}`, '#a3e635', 'rgba(11,17,26,0.88)', '#a3e635');
+      drawTag(ctx, toX((segAL + segAR) / 2), toY(H + 3.1), `A:${segA.toFixed(2)}`, '#c4b5fd', 'rgba(11,17,26,0.9)', '#a78bfa');
+      drawTag(ctx, toX((segBL + segBR) / 2), toY(H - (segB >= 1.2 ? 3.2 : 3.6)), `B:${segB.toFixed(2)}`, '#7dd3fc', 'rgba(11,17,26,0.9)', '#38bdf8');
+      drawTag(ctx, toX((segCL + segCR) / 2), toY(m.wheelTopZ) - 12, `C:${segC.toFixed(2)}`, '#22d3ee', 'rgba(11,17,26,0.92)', '#22d3ee');
+      drawTag(ctx, toX((segDL + segDR) / 2), toY(H), `D:${segD.toFixed(2)}`, '#a3e635', 'rgba(11,17,26,0.88)', '#a3e635');
 
       // 8) 動態 CAD 尺寸標註線
-      const gapCol = (m.extractHitPCB || m.extractHitSwitch || m.staticCollision) ? '#fb7185' : '#34d399';
-      drawDimH(ctx, toX, toY, m.shaftBottomZ, m.shaftBottomZ, Math.max(btnH + 0.8, 2.2), swRightX, staticWheelL, t('間距 {a}', {a: m.gapL.toFixed(2)}), gapCol, 0);
+      const gapCol = (m.extractHitPCB || m.extractHitSwitch || m.staticCollision || m.gapL < m.reqGapL - 1e-6) ? '#fb7185' : '#34d399';
+      drawDimH(ctx, toX, toY, m.shaftBottomZ, m.shaftBottomZ, Math.max(btnH + 0.8, 2.2), swRightX, staticWheelL, t('靜態間距 {a}', {a: m.gapL.toFixed(2)}), gapCol, 0);
 
       const openDimZ = Math.min(m.wheelBottomZ, -pcbE) - 3.4;
-      const openCol = (m.extractHitPCB || m.staticCollision) ? '#fb7185' : '#34d399';
-      drawDimH(ctx, toX, toY, -pcbE, -pcbE, openDimZ, pcbLeftX, 0, t('開口 X={a}mm', {a: openingX.toFixed(1)}), openCol, 15);
+      const openCol = (m.extractHitPCB || m.staticCollision || m.gapL < m.reqGapL - 1e-6) ? '#fb7185' : '#34d399';
+      drawDimH(ctx, toX, toY, -pcbE, -pcbE, openDimZ, pcbLeftX, 0, t('開口 X={a}mm', {a: openingX.toFixed(2)}), openCol, 15);
 
       if (showTopCase) {
         const topDimZ = Math.max(topCaseZ, m.wheelTopZ) + 2.8;
-        const topXCol = m.hitTopX ? '#fb7185' : '#60a5fa';
-        drawDimH(ctx, toX, toY, topCaseZ, topCaseZ, topDimZ, topCutLX, topCutRX, t('上蓋 X={a}mm', {a: topOpenX.toFixed(1)}), topXCol, -14);
+        const topXCol = m.physicalHitTopX ? '#fb7185' : (m.hitTopX ? '#fbbf24' : '#60a5fa');
+        drawDimH(ctx, toX, toY, topCaseZ, topCaseZ, topDimZ, topCutLX, topCutRX, t('上蓋 X={a}mm', {a: topOpenX.toFixed(2)}), topXCol, -14);
       }
 
-      drawDimV(ctx, toX, toY, ENC_SIDE_W, ENC_SIDE_W, ENC_SIDE_W + 2.8, 0, m.encTopZ, `H+3.6=${m.encTopZ.toFixed(1)}`, '#38bdf8', 'right');
+      drawDimV(ctx, toX, toY, ENC_SIDE_W, ENC_SIDE_W, ENC_SIDE_W + 2.8, 0, m.encTopZ, `H+3.6=${m.encTopZ.toFixed(2)}`, '#38bdf8', 'right');
 
       const leftDimX = Math.min(segDL, swLeftX) - 2.4;
       if (showTopCase) {
@@ -2896,12 +3078,12 @@
         drawDimV(ctx, toX, toY, ENC_SIDE_W, ENC_SIDE_W, ENC_SIDE_W + 2.8, m.encTopZ, m.topBotZ, nTxt, nCol, 'right');
 
         const tCol = m.warnT_thin ? '#fbbf24' : '#60a5fa';
-        drawDimV(ctx, toX, toY, topCutLX, topCutLX, leftDimX, m.topBotZ, topCaseZ, `T=${topCaseT.toFixed(1)}`, tCol, 'left');
+        drawDimV(ctx, toX, toY, topCutLX, topCutLX, leftDimX, m.topBotZ, topCaseZ, `T=${topCaseT.toFixed(2)}`, tCol, 'left');
       }
 
       if (btnH > 0) {
-        const clrCol = m.switchClearanceZ < -1e-4 ? '#fb7185' : (m.switchClearanceZ <= 0.3001 ? '#34d399' : '#fbbf24');
-        const clrTxt = m.switchClearanceZ < -1e-4 ? t('干涉 {a}', {a: m.switchClearanceZ.toFixed(2)}) : t('Z公差 +{a}', {a: m.switchClearanceZ.toFixed(2)});
+        const clrCol = m.switchHitZ ? '#fb7185' : (!m.shaftOverlapsSwitchX ? '#38bdf8' : (m.switchClearanceZ <= 0.3001 ? '#34d399' : '#fbbf24'));
+        const clrTxt = m.switchHitZ ? t('干涉 {a}', {a: m.switchClearanceZ.toFixed(2)}) : t('Z公差 {a}', {a: fmtSigned(m.switchClearanceZ)});
         drawDimV(ctx, toX, toY, swLeftX, segDL, leftDimX, btnH, m.shaftBottomZ, clrTxt, clrCol, 'left');
       } else {
         drawDimV(ctx, toX, toY, segDL, segDL, leftDimX, 0, m.shaftBottomZ, t('軸底 {a}', {a: m.shaftBottomZ.toFixed(2)}), '#a3e635', 'left');
@@ -2914,32 +3096,31 @@
     function updateAll(syncInputs = true) {
       if (syncInputs) {
         el.sliderDiaC.value = state.diaC;
-        el.inputDiaC.value = state.diaC.toFixed(2);
+        el.inputDiaC.value = state.diaC.toFixed(3);
         el.sliderDiaD.value = state.diaD;
-        el.inputDiaD.value = state.diaD.toFixed(1);
+        el.inputDiaD.value = state.diaD.toFixed(3);
         el.sliderSegB.value = state.segB;
-        el.inputSegB.value = state.segB.toFixed(2);
+        el.inputSegB.value = state.segB.toFixed(3);
         el.sliderSegC.value = state.segC;
-        el.inputSegC.value = state.segC.toFixed(2);
+        el.inputSegC.value = state.segC.toFixed(3);
         el.sliderSegD.value = state.segD;
-        el.inputSegD.value = state.segD.toFixed(2);
+        el.inputSegD.value = state.segD.toFixed(3);
         el.sliderOpenX.value = state.openingX;
-        el.inputOpenX.value = state.openingX.toFixed(1);
+        el.inputOpenX.value = state.openingX.toFixed(3);
         el.sliderOpenY.value = state.openingY;
-        el.inputOpenY.value = state.openingY.toFixed(1);
+        el.inputOpenY.value = state.openingY.toFixed(3);
         el.sliderExtract.value = state.extractOffset;
 
-        el.chkTopCase.checked = state.showTopCase;
         el.sliderTopN.value = state.topN;
-        el.inputTopN.value = state.topN.toFixed(2);
+        el.inputTopN.value = state.topN.toFixed(3);
         el.sliderTopT.value = state.topCaseT;
-        el.inputTopT.value = state.topCaseT.toFixed(2);
+        el.inputTopT.value = state.topCaseT.toFixed(3);
         el.sliderTopTol.value = state.topTol;
-        el.inputTopTol.value = state.topTol.toFixed(2);
+        el.inputTopTol.value = state.topTol.toFixed(3);
         el.sliderTopOpenX.value = state.topOpenX;
-        el.inputTopOpenX.value = state.topOpenX.toFixed(1);
+        el.inputTopOpenX.value = state.topOpenX.toFixed(3);
         el.sliderTopOpenY.value = state.topOpenY;
-        el.inputTopOpenY.value = state.topOpenY.toFixed(1);
+        el.inputTopOpenY.value = state.topOpenY.toFixed(3);
       }
       const metrics = computeMetrics();
       updateUI(metrics);
@@ -2965,7 +3146,7 @@
       });
       input.addEventListener('blur', () => {
         const v = parseFloat(input.value);
-        state[key] = isNaN(v) ? min : Math.min(max, Math.max(min, v));
+        state[key] = isNaN(v) ? state[key] : Math.min(max, Math.max(min, v)); // 清空 blur 還原舊值，不跳最小值
         input.value = state[key].toFixed(decimals);
         slider.value = state[key];
         updateAll(false);
@@ -3105,52 +3286,44 @@
           updateAll();
         });
       });
-      el.chkTopCase.addEventListener('change', () => {
-        state.showTopCase = el.chkTopCase.checked;
-        updateAll(false);
+      document.querySelectorAll('[data-top-en]').forEach(b => {
+        b.addEventListener('click', () => {
+          state.showTopCase = b.dataset.topEn === 'on';
+          updateAll(false);
+        });
       });
 
       // 雙向綁定所有滑桿與輸入框
-      bindPair(el.sliderDiaC, el.inputDiaC, 'diaC', 12.00, 28.00, 2);
-      bindPair(el.sliderDiaD, el.inputDiaD, 'diaD', 5.0, 7.0, 1);
-      bindPair(el.sliderSegB, el.inputSegB, 'segB', 0.40, 5.00, 2);
-      bindPair(el.sliderSegC, el.inputSegC, 'segC', 4.00, 12.00, 2);
-      bindPair(el.sliderSegD, el.inputSegD, 'segD', 4.00, 16.00, 2);
-      bindPair(el.sliderOpenX, el.inputOpenX, 'openingX', 8.0, 25.0, 1);
-      bindPair(el.sliderOpenY, el.inputOpenY, 'openingY', 10.0, 30.0, 1);
-      bindPair(el.sliderTopN, el.inputTopN, 'topN', -1.00, 5.00, 2);
-      bindPair(el.sliderTopT, el.inputTopT, 'topCaseT', 0.50, 6.00, 2);
-      bindPair(el.sliderTopTol, el.inputTopTol, 'topTol', 0.50, 2.00, 2);
-      bindPair(el.sliderTopOpenX, el.inputTopOpenX, 'topOpenX', 5.0, 18.0, 1);
-      bindPair(el.sliderTopOpenY, el.inputTopOpenY, 'topOpenY', 8.0, 30.0, 1);
+      bindPair(el.sliderDiaC, el.inputDiaC, 'diaC', 12.00, 28.00, 3);
+      bindPair(el.sliderDiaD, el.inputDiaD, 'diaD', 5.0, 7.0, 3);
+      bindPair(el.sliderSegB, el.inputSegB, 'segB', 0.40, 5.00, 3);
+      bindPair(el.sliderSegC, el.inputSegC, 'segC', 4.00, 12.00, 3);
+      bindPair(el.sliderSegD, el.inputSegD, 'segD', 4.00, 16.00, 3);
+      bindPair(el.sliderOpenX, el.inputOpenX, 'openingX', 8.0, 25.0, 3);
+      bindPair(el.sliderOpenY, el.inputOpenY, 'openingY', 10.0, 30.0, 3);
+      bindPair(el.sliderTopN, el.inputTopN, 'topN', -1.00, 5.00, 3);
+      bindPair(el.sliderTopT, el.inputTopT, 'topCaseT', 0.50, 6.00, 3);
+      bindPair(el.sliderTopTol, el.inputTopTol, 'topTol', 0.50, 2.00, 3);
+      bindPair(el.sliderTopOpenX, el.inputTopOpenX, 'topOpenX', 5.0, 18.0, 3);
+      bindPair(el.sliderTopOpenY, el.inputTopOpenY, 'topOpenY', 8.0, 30.0, 3);
 
       // ØC 微調步進鍵
       document.querySelectorAll('.step-c').forEach(b => {
         b.addEventListener('click', () => {
           const d = parseFloat(b.dataset.delta);
-          state.diaC = Math.round(Math.min(28, Math.max(12, state.diaC + d)) * 100) / 100;
+          state.diaC = Math.round(Math.min(28, Math.max(12, state.diaC + d)) * 1000) / 1000;
           updateAll();
         });
       });
 
       // 預設組態切換
       el.presetMR0017.addEventListener('click', () => {
-        Object.assign(state, {
-          btnH: 4.3, H: 8.0, diaC: 24.00, diaD: 7.0, pcbE: 1.6,
-          segB: 2.50, segC: 8.00, segD: 9.20,
-          openingX: 14.7, openingY: 19.0, extractOffset: 0.0,
-          topN: 0.50, topCaseT: 2.00, topTol: 0.50, topOpenX: 9.0, topOpenY: 24.0,
-        });
+        Object.assign(state, PRESETS.mr0017);
         updateAll();
       });
 
       el.presetLight03.addEventListener('click', () => {
-        Object.assign(state, {
-          btnH: 4.3, H: 7.0, diaC: 19.05, diaD: 5.0, pcbE: 1.6,
-          segB: 0.40, segC: 8.00, segD: 9.00,
-          openingX: 12.6, openingY: 15.0, extractOffset: 0.0,
-          topN: 0.50, topCaseT: 2.00, topTol: 0.50, topOpenX: 9.0, topOpenY: 19.0,
-        });
+        Object.assign(state, PRESETS.light03);
         updateAll();
       });
 
@@ -3159,7 +3332,7 @@
         const m = computeMetrics();
         const reqX = (m.cutsIntoPCB || m.wheelHitsSwitchZ)
           ? (state.segB + state.segC + EXTRACT_SAFE)
-          : (state.segB + state.segC + 0.50);
+          : (state.segB + state.segC + m.reqGapL);
         state.openingX = Math.min(25.0, Math.max(8.0, Math.ceil(reqX * 10) / 10));
         if (m.cutsIntoPCB) {
           state.openingY = Math.min(30.0, Math.max(10.0, Math.ceil(m.minOpeningY * 10) / 10));
@@ -3169,11 +3342,15 @@
 
       // 一鍵套用上蓋最小安全開口
       el.autoTopOpenBtn.addEventListener('click', () => {
+        if (!state.showTopCase) return;
         const m = computeMetrics();
-        state.topOpenX = Math.min(18.0, Math.max(5.0, Math.ceil(m.minTopOpenX * 10) / 10));
+        const needX = Math.ceil(m.minTopOpenX * 10) / 10;
+        const needY = m.topChordY > 0 ? Math.ceil(m.minTopOpenY * 10) / 10 : state.topOpenY;
+        state.topOpenX = Math.min(18.0, Math.max(5.0, needX));
         if (m.topChordY > 0) {
-          state.topOpenY = Math.min(30.0, Math.max(8.0, Math.ceil(m.minTopOpenY * 10) / 10));
+          state.topOpenY = Math.min(30.0, Math.max(8.0, needY));
         }
+        state.topClampWarn = (needX > 18.0 + 1e-6 || needY > 30.0 + 1e-6) ? { needX, needY } : null;
         updateAll();
       });
 
