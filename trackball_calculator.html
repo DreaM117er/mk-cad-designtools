@@ -1289,17 +1289,6 @@
           </div>
         </div>
 
-        <!-- 功能二附屬：Pin 1 朝向快捷（設定 Step 3 轉向 0° / 180°，與四態同步） -->
-        <div class="ctrl-group" style="padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-          <div class="ctrl-head">
-            <span class="ctrl-label" data-i18n="pin1DirLabel">感應器 Pin 1 朝向切換</span>
-            <span id="lblPin1DirVal" class="ctrl-val">Pin 1 朝左 (-U)</span>
-          </div>
-          <div class="offset-grid-2">
-            <button type="button" class="seg-btn pin1-btn active" data-pin1="0">Pin 1 朝左 (-U)<small>轉向 0°</small></button>
-            <button type="button" class="seg-btn pin1-btn" data-pin1="180">Pin 1 朝右 (+U)<small>轉向 180°</small></button>
-          </div>
-        </div>
       </section>
 
       <!-- 步驟 5：底面基準（球心高 = r + d）與主 PCB 聯動 -->
@@ -2082,8 +2071,6 @@
       "PMW3360DM-T2QU + LM19-LSI ｜ ds = 2.20 mm (限制 2.20~2.60)": ["PMW3360DM-T2QU + LM19-LSI ｜ ds = 2.20 mm (limit 2.20~2.60)", "PMW3360DM-T2QU + LM19-LSI ｜ ds = 2.20 mm (制限 2.20~2.60)"],
       "PNLR-00012 (鏡面反射透鏡)": ["PNLR-00012 (mirror-reflection lens)", "PNLR-00012（ミラー反射レンズ）"],
       "PNSR-015-RB3 (超薄紅外透鏡)": ["PNSR-015-RB3 (ultra-thin infrared lens)", "PNSR-015-RB3（超薄型赤外レンズ）"],
-      "Pin 1 朝右 (+U)": ["Pin 1 facing right (+U)", "Pin 1 右向き (+U)"],
-      "Pin 1 朝左 (-U)": ["Pin 1 facing left (-U)", "Pin 1 左向き (-U)"],
       "SMD 晶片幾何中心 (0.00, 0.00)": ["SMD chip geometric center (0.00, 0.00)", "SMD チップ幾何中心 (0.00, 0.00)"],
       "Step 6 模擬關閉（待機）": ["Step 6 simulation off (standby)", "Step 6 シミュレーションオフ（待機）"],
       "Step 6 滾珠 / 軸承模擬尚未開啟": ["Step 6 support ball / bearing simulation is not yet on", "Step 6 支持ボール / ベアリングシミュレーションは未オン"],
@@ -2222,7 +2209,6 @@
       "感應器 PCB / 透鏡俯視投影": ["Sensor PCB / lens top-view projection", "センサーPCB / レンズ上面投影"],
       "感應器 PCB 完美貼合主 PCB": ["Sensor PCB perfect fit to main PCB", "センサー PCB をメインPCBに完全密着"],
       "感應器 PCB 範圍": ["Sensor PCB area", "センサー PCB 範囲"],
-      "感應器 Pin 1 朝向切換": ["Sensor Pin 1 orientation toggle", "センサー Pin 1 向き切り替え"],
       "感應器IC": ["Sensor IC", "センサーIC"],
       "感應器PCB": ["Sensor PCB", "センサーPCB"],
       "感應器到球面距離 ds (法蘭底面→球面)": ["Sensor-to-ball surface distance ds (flange underside → ball surface)", "センサーからボール表面までの距離 ds（フランジ下面→ボール表面）"],
@@ -2362,10 +2348,6 @@
       "感應器＋PCB 安裝轉向": ["Sensor + PCB mounting rotation", "センサー＋PCB 取付回転"],
       "定義基準：從球面看向感應器，整個感應器＋PCB 繞射出光中心 (0, 0) 順時鐘轉向（0° = Pin 1 朝左 -U）；±X / ±Y 與 L / W 輸入維持未轉向的模組座標，俯視／側視與干涉盒顯示轉向後實際位置。": ["Datum: viewed from the ball toward the sensor, the whole sensor + PCB rotates clockwise about the optical center (0, 0) (0° = Pin 1 facing left, -U); ±X / ±Y and L / W inputs stay in unrotated module coordinates, while top/side views and interference boxes show the rotated position.", "基準定義：ボール側からセンサーを見て、センサー＋PCB 全体を光学中心 (0, 0) を中心に時計回りに回転します（0° = Pin 1 左向き -U）。±X / ±Y と L / W 入力は未回転のモジュール座標のままで、上面図／側面図と干渉ボックスは回転後の実位置を表示します。"],
       "韌體提示：轉向 ±90°（90° / 270°）後輸出 X/Y 軸互換且一軸反向，韌體需做方向補償，否則游標方向會轉 90°。": ["Firmware note: at ±90° rotation (90° / 270°) the output X/Y axes swap and one axis reverses; firmware direction compensation is required or the cursor direction rotates 90°.", "ファームウェア注意：±90° 回転（90° / 270°）では出力 X/Y 軸が入れ替わり一軸が反転するため、ファームウェアで方向補償が必要です。補償しないとカーソル方向が 90° 回転します。"],
-      "Pin 1 朝 +V 側": ["Pin 1 facing +V side", "Pin 1 +V 側向き"],
-      "Pin 1 朝 -V 側": ["Pin 1 facing -V side", "Pin 1 -V 側向き"],
-      "轉向 0°": ["Rotation 0°", "回転 0°"],
-      "轉向 180°": ["Rotation 180°", "回転 180°"],
       "轉向 {a}°": ["Rotation {a}°", "回転 {a}°"],
       "PIN 1 ◀ (-U)": ["PIN 1 ◀ (-U)", "PIN 1 ◀ (-U)"],
       "PIN 1 ▶ (+U)": ["PIN 1 ▶ (+U)", "PIN 1 ▶ (+U)"],
@@ -3047,7 +3029,6 @@
       lblSensorAngleVal: document.getElementById('lblSensorAngleVal'),
       sliderSensorAngle: document.getElementById('sliderSensorAngle'),
       inputSensorAngle: document.getElementById('inputSensorAngle'),
-      lblPin1DirVal: document.getElementById('lblPin1DirVal'),
 
       // Step 5 元素
       lblBaseStepBadge: document.getElementById('lblBaseStepBadge'),
@@ -5494,7 +5475,7 @@
         b.classList.toggle('active', parseInt(b.dataset.srot, 10) === rotDegUI);
       });
 
-      // 5) 更新 Step 4 軌跡球直徑、180° 方位角、Pin 1 方向與側視縮放 UI
+      // 5) 更新 Step 4 軌跡球直徑、180° 方位角與側視縮放 UI
       el.lblBallStepBadge.textContent = `Ø${state.ballDia.toFixed(2)} / ${state.sensorAngleDeg.toFixed(2)}°`;
       el.lblBallRad.textContent = (state.ballDia / 2).toFixed(2);
       if (document.activeElement !== el.inputBallDia) {
@@ -5518,14 +5499,6 @@
 
       document.querySelectorAll('.angle-btn').forEach(b => {
         b.classList.toggle('active', Math.abs(parseFloat(b.dataset.ang) - state.sensorAngleDeg) < 0.1);
-      });
-
-      el.lblPin1DirVal.textContent = t(rotDegUI === 0 ? 'Pin 1 朝左 (-U)'
-        : rotDegUI === 90 ? 'Pin 1 朝 +V 側'
-        : rotDegUI === 180 ? 'Pin 1 朝右 (+U)'
-        : 'Pin 1 朝 -V 側');
-      document.querySelectorAll('.pin1-btn').forEach(b => {
-        b.classList.toggle('active', parseInt(b.dataset.pin1, 10) === rotDegUI);
       });
 
       // 6) 更新 Step 5 底面 d、主 PCB 與三種統一模式 UI
@@ -6239,14 +6212,6 @@
       document.querySelectorAll('.angle-btn').forEach(b => {
         b.addEventListener('click', () => {
           state.sensorAngleDeg = parseFloat(b.dataset.ang);
-          updateAll();
-        });
-      });
-
-      // Step 4：Pin 1 朝向快捷（設定 Step 3 轉向 0° / 180°，與四態同步）
-      document.querySelectorAll('.pin1-btn').forEach(b => {
-        b.addEventListener('click', () => {
-          state.sensorRotDeg = parseInt(b.dataset.pin1, 10) || 0;
           updateAll();
         });
       });
