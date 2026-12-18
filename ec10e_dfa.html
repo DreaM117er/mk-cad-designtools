@@ -519,7 +519,6 @@
     .status-notice.warn { background: rgba(251, 191, 36, 0.1); border-color: rgba(251, 191, 36, 0.45); color: #fde68a; }
     .status-notice.fail { background: rgba(244, 63, 94, 0.15); border-color: rgba(251, 113, 133, 0.6); color: #fecdd3; }
 
-
     /* 右側主區域（儀表板 + 雙視圖） */
     .main-stage {
       display: flex;
@@ -741,10 +740,7 @@
       font-family: var(--font-mono);
     }
 
-    /* ===== i18n layout hardening (en/ja long strings) =====
-       Generic guards only take effect when content would overflow, so the
-       zh layout is unchanged; en/ja-only size tweaks are scoped with
-       html[lang="en"] / html[lang="ja"] (setLang sets documentElement.lang). */
+    /* ===== i18n layout hardening (en/ja long strings) ===== */
     .brand, .brand > div { min-width: 0; }
     .brand h1 { overflow-wrap: break-word; }
     .brand p { overflow-wrap: anywhere; }
@@ -1338,13 +1334,8 @@
      * =========================================================================
      */
 
-
     /* ============================================================
        i18n: 繁體中文 (source) / English / 日本語
-       Same architecture as index.html: dictionary keyed by the zh
-       source string; t(zh, params) for parameterized sentences;
-       applyI18n() translates zh-rendered labels in-place (exact
-       text-node match). Language: ?lang= > localStorage (mkcad-lang, shared) > browser language > zh.
        ============================================================ */
     const I18N = {
 "EC10E 滑鼠滾輪機構 Z 軸堆疊 & DFA 抽出干涉模擬器": ["EC10E Scroll Wheel Z Stack-Up & DFA Extraction Interference Simulator", "EC10E スクロールホイール機構 Z軸スタックアップ & DFA引き抜き干渉シミュレータ"],
@@ -1417,7 +1408,7 @@
 "3. D 區下壓範圍 (對齊開關中心 3.0mm)（靜態判定）": ["3. Zone D press range (switch center 3.0mm) (static)", "3. D区押下範囲 (スイッチ中心3.0mm)（静的判定）"],
 "mm 重疊": ["mm overlap", "mm 重なり"],
 "相對 3.0mm 中心：+1.80 mm": ["Vs 3.0mm center: +1.80 mm", "3.0mm中心比：+1.80 mm"],
-"理想 D: 5.45~8.95 ｜ 安全: 7.20~8.95mm": ["Ideal D: 5.45~8.95 | Safe: 7.20~8.95mm", "理想D: 5.45~8.95 ｜ 安全: 7.20~8.95mm"],
+"理想 D: 5.45~8.95 ｜ 安全: 7.20~12.20mm": ["Ideal D: 5.45~8.95 | Safe: 7.20~12.20mm", "理想D: 5.45~8.95 ｜ 安全: 7.20~12.20mm"],
 "4. DFA 4.20mm 抽出 & 開口總檢核（靜態判定）": ["4. DFA 4.20mm Extraction & Cutout Check (static)", "4. DFA 4.20mm引き抜き & 開口部総合チェック（静的判定）"],
 "mm 裕度": ["mm margin", "mm マージン"],
 "水平抽出 4.20mm 無碰撞": ["4.20mm horizontal extraction, no collision", "水平引き抜き4.20mm衝突なし"],
@@ -1740,7 +1731,7 @@
     // =========================================================================
     function computeMetrics() {
       const {
-        btnH, H, diaC, diaD, pcbE, segA, segB, segC, segD, openingX, openingY, extractOffset,
+        btnH, H, diaC, diaD, pcbE, segA, segB, segC, segD, openingX, openingY,
         showTopCase, topN, topCaseT, topTol, topOpenX, topOpenY
       } = state;
       const rC = diaC / 2;
@@ -2277,11 +2268,7 @@
       drawTag(ctx, 44, oy - 10, 'Z = 0.00', '#fbbf24', 'rgba(11,17,26,0.9)', 'rgba(251,191,36,0.45)');
     }
 
-    // 繪製圓角文字標籤
-    // i18n 防護：量測文字寬度，超出畫布可用寬度時先縮字級（下限 8px）、
-    // 仍超出則依詞換行（無空格的 ja 長詞逐字斷），最後把標籤 clamp 在
-    // 畫布內，避免長英文標籤（如 "Center 3.0 | Green: ideal zone"）被截斷。
-    // 單行且在界內時（zh 常態）尺寸與位置與原版完全相同。
+    // 繪製圓角文字標籤（含 i18n 長字串縮字/換行/畫布邊界防截斷）
     function drawTag(ctx, cx, cy, text, color, bg = 'rgba(11,17,26,0.92)', border = null) {
       ctx.save();
       const padX = 6;
@@ -2289,7 +2276,6 @@
       const setFont = () => { ctx.font = `600 ${fontPx}px "JetBrains Mono", monospace`; };
       setFont();
 
-      // 邏輯（CSS px）畫布尺寸 = backing store / 目前 transform 縮放（dpr）
       let viewW = 0, viewH = 0;
       try {
         const tr = ctx.getTransform();
@@ -2297,7 +2283,7 @@
         const sy = tr && tr.d ? Math.abs(tr.d) : 1;
         viewW = ctx.canvas.width / sx;
         viewH = ctx.canvas.height / sy;
-      } catch (e) { /* 無法取得尺寸時不 clamp，維持原行為 */ }
+      } catch (e) { /* 無法取得尺寸時不 clamp */ }
       const maxTextW = viewW > 0 ? Math.max(40, viewW - 16 - padX * 2) : Infinity;
 
       let lines = [String(text)];
@@ -2520,6 +2506,15 @@
       const encBot = Math.max(0, H - 5.0);
       const shoulderZ = H + 1.4;
 
+      const traceEncBodyPath = () => {
+        ctx.beginPath();
+        ctx.moveTo(toX(-encHalf), toY(encBot));
+        ctx.lineTo(toX(-encHalf), toY(shoulderZ));
+        ctx.quadraticCurveTo(toX(0), toY(m.encTopZ + 2.2), toX(encHalf), toY(shoulderZ));
+        ctx.lineTo(toX(encHalf), toY(encBot));
+        ctx.closePath();
+      };
+
       ctx.fillStyle = '#334155';
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1;
@@ -2536,12 +2531,7 @@
       ctx.fillStyle = 'rgba(30, 41, 59, 0.9)';
       ctx.strokeStyle = '#94a3b8';
       ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(toX(-encHalf), toY(encBot));
-      ctx.lineTo(toX(-encHalf), toY(shoulderZ));
-      ctx.quadraticCurveTo(toX(0), toY(m.encTopZ + 2.2), toX(encHalf), toY(shoulderZ));
-      ctx.lineTo(toX(encHalf), toY(encBot));
-      ctx.closePath();
+      traceEncBodyPath();
       ctx.fill();
       ctx.stroke();
 
@@ -2596,7 +2586,6 @@
         ctx.strokeRect(topCutR, topYpx, Math.max(0, w - topCutR), topHpx);
 
         // 若違反上蓋徑向公差或實體碰撞，以斜紋高亮交集（含單邊公差包絡 rC + topTol）
-        // 實體碰撞紅色、僅公差不足琥珀色，與卡片/尺寸線分級一致
         if (m.hitTopY) {
           ctx.save();
           ctx.beginPath();
@@ -2604,6 +2593,21 @@
           ctx.clip();
           ctx.fillStyle = m.physicalHitTopY ? errPat : warnPat;
           ctx.strokeStyle = m.physicalHitTopY ? '#fb7185' : '#fbbf24';
+          ctx.lineWidth = 1.6;
+          ctx.fillRect(0, topYpx, Math.max(0, topCutL), topHpx);
+          ctx.strokeRect(0, topYpx, Math.max(0, topCutL), topHpx);
+          ctx.fillRect(topCutR, topYpx, Math.max(0, w - topCutR), topHpx);
+          ctx.strokeRect(topCutR, topYpx, Math.max(0, w - topCutR), topHpx);
+          ctx.restore();
+        }
+
+        // 若上蓋內底面撞擊 EC10E 編碼器頂部 (N < 0 且未讓位)，於正面視圖同步以紅色斜紋高亮交集
+        if (m.hitEncTop) {
+          ctx.save();
+          traceEncBodyPath();
+          ctx.clip();
+          ctx.fillStyle = errPat;
+          ctx.strokeStyle = '#fb7185';
           ctx.lineWidth = 1.6;
           ctx.fillRect(0, topYpx, Math.max(0, topCutL), topHpx);
           ctx.strokeRect(0, topYpx, Math.max(0, topCutL), topHpx);
@@ -2923,11 +2927,11 @@
       ctx.strokeRect(toX(segDL), toY(m.shaftTopZ), segD * px, diaD * px);
 
       // 6) 碰撞干涉區域紅色斜紋高亮
-      // (a) Z 軸：D 軸與 6×6 開關重疊
+      // (a) Z 軸：D 軸與 6×6 開關重疊（靜態時等價於 m.switchHitZ；抽出預覽時亦即時反映移動中的 X 重疊）
       if (btnH > 0 && m.switchClearanceZ < -1e-4) {
         const ovX1 = Math.max(segDL, swLeftX);
         const ovX2 = Math.min(segDR, swRightX);
-        if (ovX2 > ovX1) {
+        if (ovX2 > ovX1 + 1e-6) {
           const ovZTop = btnH;
           const ovZBot = Math.max(0, m.shaftBottomZ);
           ctx.fillStyle = errPat;
@@ -3193,10 +3197,7 @@
 
     // 初始化所有事件與 UI
     function init() {
-      // Collapsible panels (consistent with index.html accordion):
-      // wrap each panel's content in .panel-body, header click toggles,
-      // chevron button provides keyboard/aria semantics. State persisted,
-      // default all collapsed (only saved === true expands).
+      // Collapsible panels (consistent with index.html accordion)
       const panelToggles = [];
       const savePanelState = () => {
         try {
@@ -3289,6 +3290,7 @@
       document.querySelectorAll('[data-top-en]').forEach(b => {
         b.addEventListener('click', () => {
           state.showTopCase = b.dataset.topEn === 'on';
+          if (!state.showTopCase) state.topClampWarn = null;
           updateAll(false);
         });
       });
@@ -3318,12 +3320,12 @@
 
       // 預設組態切換
       el.presetMR0017.addEventListener('click', () => {
-        Object.assign(state, PRESETS.mr0017);
+        Object.assign(state, PRESETS.mr0017, { topClampWarn: null });
         updateAll();
       });
 
       el.presetLight03.addEventListener('click', () => {
-        Object.assign(state, PRESETS.light03);
+        Object.assign(state, PRESETS.light03, { topClampWarn: null });
         updateAll();
       });
 
