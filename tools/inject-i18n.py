@@ -12,7 +12,7 @@ Usage:
     python3 tools/inject-i18n.py inject  [tool]   # i18n/*.json -> HTML
     python3 tools/inject-i18n.py --check [tool]   # verify, write nothing
 
-Default tool: ec10e. Exit code is non-zero on any parity, placeholder,
+Tools: ec10e, index, trackball (default: ec10e). Exit code is non-zero on any parity, placeholder,
 duplicate-key, </script> or drift problem; nothing is written on failure.
 """
 import json
@@ -25,9 +25,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BEGIN = "/* I18N:BEGIN generated from i18n/ — do not edit */"
 END = "/* I18N:END */"
 
-# tool name -> (html file, injected languages in positional order)
+# tool name -> (html file, injected languages in positional order, entry indent)
 TOOLS = {
-    "ec10e": ("ec10e_dfa.html", ["en", "ja"]),
+    "ec10e": ("ec10e_dfa.html", ["en", "ja"], ""),
+    "index": ("index.html", ["en", "ja"], ""),
+    "trackball": ("trackball_calculator.html", ["en", "ja"], "      "),
 }
 
 PLACEHOLDER = re.compile(r"\{[a-z]\}")
@@ -140,20 +142,20 @@ def validate(tool, zh, langs):
                      f"{lang}={sorted(set(PLACEHOLDER.findall(v)))}")
 
 
-def render_entries(zh, langs, lang_order):
+def render_entries(zh, langs, lang_order, indent=""):
     lines = []
     keys = list(zh.keys())
     for i, k in enumerate(keys):
         arr = [langs[lang][k] for lang in lang_order]
         comma = "," if i < len(keys) - 1 else ""
         lines.append(
-            f"{json.dumps(k, ensure_ascii=False)}: "
+            f"{indent}{json.dumps(k, ensure_ascii=False)}: "
             f"{json.dumps(arr, ensure_ascii=False)}{comma}")
     return "\n".join(lines)
 
 
 def cmd_extract(tool):
-    html_file, lang_order = TOOLS[tool]
+    html_file, lang_order, indent = TOOLS[tool]
     html_path = os.path.join(ROOT, html_file)
     with open(html_path, encoding="utf-8") as f:
         html = f.read()
@@ -173,7 +175,7 @@ def cmd_extract(tool):
 
 
 def build_injected(tool):
-    html_file, lang_order = TOOLS[tool]
+    html_file, lang_order, indent = TOOLS[tool]
     html_path = os.path.join(ROOT, html_file)
     with open(html_path, encoding="utf-8") as f:
         html = f.read()
@@ -181,7 +183,7 @@ def build_injected(tool):
     langs = {lang: load_json_pairs(os.path.join(ROOT, "i18n", f"{tool}.{lang}.json"))
              for lang in lang_order}
     validate(tool, zh, langs)
-    entries = render_entries(zh, langs, lang_order)
+    entries = render_entries(zh, langs, lang_order, indent)
     _, body_start, body_end, _ = parse_html_dict(html, tool)
     new_body = f"{BEGIN}\n{entries}\n{END}"
     return html_path, html, html[:body_start] + new_body + html[body_end:]
